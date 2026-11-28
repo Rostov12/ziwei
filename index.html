@@ -9258,10 +9258,10 @@ function scanMonth(ctx, theme, opts = {}) {
   const m = sg(ctx.mb, '月');
   const y = sg(ctx.ys.branch, '年');
   const d = ctx.dx ? sg(ctx.dx.branch, '大') : null;
-  // 流月命宮或流月同名線疊進流年那條線（四層階梯）
+  // 流月命宮疊進流年那條線（進階05；「流月同名線疊流年同名線」＝流月命疊回流年命，筆記說是誤解，昆鴻 11/28 拿掉）
   const nameOf = { 身體健康: '疾厄', 血光意外: '疾厄', 小人是非: '兄弟', 感情婚姻: '夫妻', 財運: '財帛' }[theme];
   const yl = line(ctx.ys.branch, nameOf);
-  const into = yl.includes(ctx.mb) || axis(at(ctx.mb, nameOf)) === axis(yl[0]);
+  const into = yl.includes(ctx.mb);
   let level = y && into ? (d ? 3 : 2) : m ? 1 : 0;
   const hit = m || y;
   if (level && hit?.blood) level = Math.max(level, 2);
@@ -9282,6 +9282,24 @@ function shiftCtx(ctx, shift) {
   const sh = b => b && B[(bi(b) + shift) % 12];
   return { ...ctx, chart: { ...ctx.chart, mingBranch: sh(ctx.chart.mingBranch) }, dx: ctx.dx && { ...ctx.dx, branch: sh(ctx.dx.branch) },
     ys: { ...ctx.ys, branch: sh(ctx.ys.branch) }, xx: sh(ctx.xx), mb: sh(ctx.mb) };
+}
+
+// 引動宮位（大耕進階05＋其他技巧〈引動宮位〉）：大限／小限／流年命宮疊到本命哪宮、雙羊雙陀雙忌（本＋大＋年）在哪宮，
+// 依線合併（本宮為主、對宮為副）；再看流年那條線的大限＋流年煞忌，有的話列出流月命宮走進那條線的月份（應期）。
+const SJ4 = ['羊', '陀', '火鈴', '忌'];
+function yinDong(chart, year, opts = {}) {
+  const sh = opts.shift || 0, ctx = shiftCtx(context(chart, year, 1), sh), nat = L.namesFrom(ctx.chart.mingBranch);
+  const hit = [ctx.dx?.branch, ctx.xx, ctx.ys.branch];
+  for (const k of ['羊', '陀', '忌']) for (const b of B) if (ctx.marks.filter(x => x.b === b && x.k === k && x.lay !== '月').length >= 2) hit.push(b);
+  const by = {};
+  for (const b of hit.filter(Boolean)) { const g = (by[axis(b)] ||= { n: 0, main: {} }); g.n++; g.main[b] = (g.main[b] || 0) + 1; }
+  const mbs = Array.from({ length: 12 }, (_, i) => shiftCtx(context(chart, year, i + 1), sh).mb);
+  return Object.values(by).map(({ n, main }) => {
+    const b = Object.keys(main).sort((p, q) => main[q] - main[p])[0], pal = nat[b], yl = line(ctx.ys.branch, pal);
+    const sj = Object.fromEntries(SJ4.map(k => [k, ctx.marks.filter(x => yl.includes(x.b) && x.k === k && ['大', '年'].includes(x.lay)).length]));
+    const any = Object.values(sj).some(Boolean);
+    return { pal, opp: nat[L.opposite(b)], n, sj, months: any ? mbs.map((m, i) => yl.includes(m) ? i + 1 : 0).filter(Boolean) : [] };
+  }).sort((p, q) => q.n - p.n);
 }
 
 // opts.shift：立太極，各層命宮一律往後挪 shift 宮（例：兄弟宮立太極＝挪到兄弟宮那格）；煞忌星位不動。
@@ -9452,7 +9470,7 @@ function taisui(chart, year) {
   return { gz: g.stem + g.branch, pos: nm[g.branch], hua, lu: nm[s.年祿], yang: nm[s.年羊], tuo: nm[s.年陀], risky, worse };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, layerSigns, chartTags, yearGood, goodMonths, luckTxt, moneyWay, taisui };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, goodMonths, luckTxt, moneyWay, taisui };
 })();
 
 const $ = s => document.querySelector(s);
@@ -9702,10 +9720,16 @@ function renderFocus() {
   // 客人版只留較可靠的（等級 1）前三條；沒有就給最前面一條（昆鴻 11/28：避免每年都報喜）
   const gs = YG.good.filter(g => !HIDE_LITE.includes(g[2])), gl = lite ? (gs.filter(g => g[3] === 1).slice(0, 3).length ? gs.filter(g => g[3] === 1).slice(0, 3) : gs.slice(0, 1)) : YG.good;
   const goodTxt = [...gl.map(([k, v, , t]) => `${k}：${v}${t === 2 && !lite ? '（較常見）' : ''}`), gm.length ? `感情較順的月份（推論）：農曆${gm.map(m => MONTHS[m - 1]).join('、')}月` : ''].filter(Boolean);
+  // 引動宮位：只列需要注意的宮位，不列條件（昆鴻 11/28）
+  const SJN = { 羊: '擎羊', 陀: '陀羅', 火鈴: '火鈴', 忌: '化忌' };
+  const ydL = SC.yinDong(chart, y, { shift }).map(({ pal, opp, n, sj, months }) => {
+    const bad = Object.entries(sj).filter(([, v]) => v).map(([k, v]) => SJN[k] + (v > 1 ? `×${v}` : '')).join('、');
+    return `${pal}（對宮${opp}）${n > 1 ? '　最有感' : ''}：${bad ? `流年這條線有${bad}，農曆${months.map(m => MONTHS[m - 1]).join('、')}月最容易應驗` : '流年這條線乾淨，有感但不嚴重'}`;
+  });
   const ul = a => `<ul>${a.map(t => `<li>${t}</li>`).join('')}</ul>`, bl = a => a.map(t => `\n・${t}`).join('');
-  focusText = focusTxt(S, dx, dxb, y, shift) + `\n今年重點：${bl(keyL)}\n好的方面：${goodTxt.length ? bl(goodTxt) : '沒有特別標出'}\n錢與運氣：${bl(moneyL)}`;
+  focusText = focusTxt(S, dx, dxb, y, shift) + `\n今年重點：${bl(keyL)}\n好的方面：${goodTxt.length ? bl(goodTxt) : '沒有特別標出'}\n錢與運氣：${bl(moneyL)}\n引動宮位：${bl(ydL)}`;
   el.innerHTML = `<h3><button class="fcopy" data-fcopy>複製文字</button><button class="fcopy" data-flite>${lite ? "完整版" : "客人版"}</button>這個大限、這一年要注意${shift ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3>
-    <div class="key"><div class="kh">今年重點</div>${ul(keyL)}${goodTxt.length ? `<div class="kh">好的方面</div>${ul(goodTxt)}` : ''}<div class="kh">錢與運氣</div>${ul(moneyL)}</div>
+    <div class="key"><div class="kh">今年重點</div>${ul(keyL)}${goodTxt.length ? `<div class="kh">好的方面</div>${ul(goodTxt)}` : ''}<div class="kh">錢與運氣</div>${ul(moneyL)}<div class="kh">引動宮位（今年有感的宮位）</div>${ul(ydL)}</div>
     <div class="fcols"><div><div class="fh">大限 ${palStem(dxb)}${dxb}（命主 ${dx.from}–${dx.to} 歲）</div><ul class="flist">${dxList}</ul></div>
     <div><div class="fh">流年 ${y} ${g.stem}${g.branch}</div><ul class="flist">${yList}</ul></div></div>
     <div class="muted lines">看法：那條線上有兩顆以上煞忌（各主題細則同下方應期掃描）。
@@ -9747,7 +9771,7 @@ function renderScan() {
     const sg = { c: { list: [...(r.month?.c.list || []), ...(r.year?.c.list || []), ...(r.daxian?.c.list || [])] }, note: r.note };
     h += `<div class="why"><b>${sel.year}　${MONTHS[sel.month - 1]}月　${r.label}</b><div class="say">${sayTxt(scanTheme, sg, '流月')}</div><small>${parts.join('；')}</small></div>`;
   }
-  h += `<div class="muted lines">規則：${T.rule}\n輕＝只有流月；中＝流年有且流月疊入；重＝再加大限。\n${T.test}\n小人是非、財運、身體健康回測未過，暫不顯示。</div>`;
+  h += `<div class="muted lines">規則：${T.rule}\n輕＝只有流月；中＝流年有且流月命宮走進流年那條線；重＝再加大限。\n${T.test}\n小人是非、財運、身體健康回測未過，暫不顯示。</div>`;
   el.innerHTML = h;
 }
 $('#scan').addEventListener('click', e => {
