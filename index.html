@@ -9488,6 +9488,29 @@ function loanTxt(chart, year, shift = 0) {
   const collect = n('陀') >= 2 || (n('陀') && n('忌')) ? '借出去或該收的錢：今年容易拿不到，要有走法律途徑的準備。' : n('陀') ? '借出去或該收的錢：會拖延，但不一定拿不到。' : '';
   return [borrow, collect].filter(Boolean);
 }
+// 暗合＝地支六合；36 組宮位組合的意思照 Notion〈暗合〉筆記（六張圖＝命宮六種位置）
+const LIUHE = { 子: '丑', 丑: '子', 寅: '亥', 亥: '寅', 卯: '戌', 戌: '卯', 辰: '酉', 酉: '辰', 巳: '申', 申: '巳', 午: '未', 未: '午' };
+const SH1 = { 命宮: '命', 兄弟: '兄', 夫妻: '夫', 子女: '子', 財帛: '財', 疾厄: '疾', 遷移: '遷', 交友: '友', 官祿: '官', 田宅: '田', 福德: '福', 父母: '父' };
+const AMHE = {
+  命兄: '受母親和兄弟姊妹的影響比較大（相對於父親）', 父夫: '感情觀念受父親影響；夫妻有陀羅＝感情對象父親不太喜歡',
+  子福: '心情受小孩影響，喜歡小孩、吃喝享受；有小孩會帶來賺錢機會（小孩要進第一大限才算）', 財田: '錢的由來和存錢能力跟家世有關；田宅有祿＝能從家裡拿錢，財帛有祿＝賺的錢用在家裡',
+  疾官: '願意用身體換工作，或工作會影響身體', 遷友: '出門在外受朋友影響',
+  命父: '受父親影響比較多', 兄福: '重視兄弟姊妹；福德有祿＝祖產給兄弟姊妹', 夫田: '希望感情對家庭有幫助，在乎感情會不會影響家庭',
+  子官: '希望小孩跟自己做一樣的工作，或用工作影響小孩', 財友: '可以借錢給朋友，或朋友會給錢', 疾遷: '遷移有煞＝出門在外身體容易有狀況；疾厄有煞＝身體影響外出遠行',
+  命田: '不希望離家太遠，出門在外心繫家裡', 父福: '跟父親關係不錯，父親影響精神；來財可能來自父親、繼承家業（看運限盤）', 兄官: '把工作夥伴當兄弟姊妹，或想跟兄弟姊妹一起工作',
+  夫友: '感情受朋友影響；交友有桃花星＝容易從朋友變戀人；夫妻有煞＝有異性沒人性', 子遷: '出門在外在乎小孩，或在意吃住', 財疾: '用身體的方式跟賺錢花錢有關；疾厄有祿＝用身體賺錢，財帛有祿＝錢花在身體上',
+  命友: '整個人生受朋友圈影響很大，要看星曜', 福田: '重視家人', 父官: '繼承家業，或工作受父親影響', 兄遷: '出門在外重視兄弟姊妹或母親',
+  夫疾: '感情建立在身體上，床頭吵床尾和；夫妻有化忌＝容易當工具人', 子財: '花錢受小孩、吃喝享受影響；子女有祿＝小孩帶財，子女破損＝錢花在小孩身上',
+  命疾: '人生受身體影響；疾厄有問題＝常年或遺傳性的毛病；重視身體、願意動手做事', 父遷: '父親影響在外的人際', 福友: '重視朋友',
+  田官: '可能繼承家業，或不希望工作離家太遠（田宅有煞除外）', 兄財: '賺錢花錢跟兄弟姊妹、母親有關，看星曜判斷誰讓誰破財', 夫子: '感情受小孩、性生活影響，床頭吵床尾和',
+  命子: '喜歡小孩、收藏東西或出去玩', 兄夫: '感情受母親影響', 父財: '父母有天梁化祿＝有機會拿到財產',
+  福疾: '福德有問題會影響身體，嚴重時可能在精神方面', 田遷: '出門在外心繫家人；運限遷移有祿＝遠方置產', 官友: '工作受朋友影響',
+};
+function amheOf(chart, b) {
+  const o = LIUHE[b], nm = L.namesFrom(chart.mingBranch), x = SH1[nm[b]], y = SH1[nm[o]];
+  return { o, pal: nm[o], meaning: AMHE[x + y] || AMHE[y + x] };
+}
+
 // 事件紀錄的好事主題 → 對應「好的方面」的標籤（App 事件校準、回測共用）
 const GOOD_EV = { 結婚: ['結婚', '桃花'], 交往: ['桃花', '結婚'], 懷孕生子: ['懷孕生子'], 升遷: ['升遷', '考試'], 考試錄取: ['考試'], 換工作: ['工作機會'], 買房: ['買房'],
   進財: ['進財', '財源', '存錢', '投資', '工作帶財', '創業'] };
@@ -9505,7 +9528,7 @@ function taisui(chart, year) {
   return { gz: g.stem + g.branch, pos: nm[g.branch], hua, lu: nm[s.年祿], yang: nm[s.年羊], tuo: nm[s.年陀], risky, worse };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, GOOD_EV, goodHit, taisui };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10082,12 +10105,11 @@ function starNotes(p) {
     .map(s => `<li><b>${s.name}</b>${STAR_KIND[s.type] ? `<small>（${STAR_KIND[s.type]}）</small>` : ''}：${STAR_NOTE[s.name] || '<span class="muted">筆記沒寫</span>'}</li>`).join('');
   return li ? `<div style="margin-top:6px">這宮的小星（筆記）：</div><ul>${li}</ul><div class="muted" style="font-size:12px">小星不能脫離主星、輔星單獨論斷，只是加重或削弱。</div>` : '';
 }
-// 暗合＝地支六合（子丑、寅亥、卯戌、辰酉、巳申、午未）。大耕進階05：影響力跟三方四正一樣，只是潛移默化；有祿＝對方暗中幫你，有煞忌＝暗中牽絆、背後影響
-const LIUHE = { 子: '丑', 丑: '子', 寅: '亥', 亥: '寅', 卯: '戌', 戌: '卯', 辰: '酉', 酉: '辰', 巳: '申', 申: '巳', 午: '未', 未: '午' };
+// 暗合（六合）：組合意思見 scan.js AMHE；有祿＝對方暗中幫你，有煞忌＝暗中牽絆
 function amheTxt(b) {
-  const o = LIUHE[b], st = chart.palaces[B.indexOf(o)].stars, ms = st.filter(x => x.type === 'main').map(x => x.name).join('') || '無主星';
+  const A = SC.amheOf(chart, b), o = A.o, st = chart.palaces[B.indexOf(o)].stars, ms = st.filter(x => x.type === 'main').map(x => x.name).join('') || '無主星';
   const lu = st.some(x => x.name === '祿存' || x.sihua === '祿'), bad = st.filter(x => ['擎羊', '陀羅', '火星', '鈴星'].includes(x.name) || x.sihua === '忌').map(x => x.sihua === '忌' ? x.name + '化忌' : x.name);
-  return `<div>暗合：本命${nameOf(o)}（${o}，${ms}）${lu ? '，有祿：對方暗中幫你' : ''}${bad.length ? `，有${bad.join('、')}：暗中牽絆、背後影響` : ''}${!lu && !bad.length ? '，沒有祿或煞忌，影響不明顯' : ''}</div>`;
+  return `<div>暗合：本命${nameOf(o)}（${o}，${ms}）${lu ? '，有祿：對方暗中幫你' : ''}${bad.length ? `，有${bad.join('、')}：暗中牽絆、背後影響` : ''}${!lu && !bad.length ? '，沒有祿或煞忌' : ''}${A.meaning ? `<br><small>${A.meaning}</small>` : ''}</div>`;
 }
 function renderDetail(lys) {
   const b = sel.pick, el = $('#detail');
