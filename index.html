@@ -8681,7 +8681,7 @@ dialog::backdrop { background: #0007; }
 .flist .say, .scan .say { font-size: 13px; line-height: 1.6; margin-top: 2px; white-space: pre-line; }
 .key .kh { font-weight: 700; margin-top: 4px; } .key ul { margin: 0; padding-left: 1.2em; } .key li { margin: 1px 0; }
 .lines { white-space: pre-line; }
-.dg { font-size: 13px; line-height: 1.7; background: var(--bg); border-radius: 6px; padding: 6px 8px; margin: 6px 0; } .dg .kh { font-weight: 700; }
+.dg { font-size: 13px; line-height: 1.7; background: var(--bg); border-radius: 6px; padding: 6px 8px; margin: 6px 0; } .dg .kh { font-weight: 700; margin-top: 4px; } .dg ol { margin: 0; padding-left: 1.4em; }
 .acc { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; } .acc th, .acc td { text-align: left; padding: 3px; border-top: 1px dashed var(--line); } .acc small { color: var(--muted); }
 .how summary { font-size: 12px; color: var(--muted); cursor: pointer; margin-top: 6px; }
 .flist .tag { font-size: 11px; padding: 0 4px; border-radius: 3px; background: #f2a65a; color: #3a1a00; }
@@ -8726,6 +8726,9 @@ dialog::backdrop { background: #0007; }
     <label id="hmL">時間<input name="hm" type="time"></label>
     <label>分類<select name="tag"><option>自己</option><option>家人</option><option>朋友</option><option>客人</option><option>考題</option><option>其他</option></select></label>
     <label>婚姻<select name="marital"><option value="">不填</option><option>未婚</option><option>已婚</option><option>離婚</option></select></label>
+    <label>小孩<select name="kids"><option value="">不填</option><option>有</option><option>沒有</option></select></label>
+    <label>父親<select name="father"><option value="">不填</option><option>健在</option><option>已過世</option></select></label>
+    <label>跟母親<select name="withMom"><option value="">不填</option><option>同住</option><option>沒同住</option></select></label>
     <label class="full">自訂標籤<input name="tags" placeholder="用空白或逗號分隔，例如：離婚 開刀 創業"></label>
     <label class="full">備註<textarea name="note" rows="2"></textarea></label>
     <div class="err full" id="ferr"></div>
@@ -10144,19 +10147,27 @@ function starNotes(p) {
 }
 // 疊宮連連看（昆鴻 11/29 第一期：只列不判）。初階11：本命＝原因（個性、價值），大限／流年疊上去＝現象；每宮有多個意思，靠交集刪掉不合的。
 // 義項出處：〈六內&六外宮〉、初階01 十二宮、子田線、兄僕線、進階10、暗合頁、合盤頁（官祿＝感情的內心狀況）、疾厄宮頁（父母＝父系長輩）
-const PAL_MEAN = {
-  命宮: ['本質、態度、價值觀（掌管十二宮）', '自己獨處的狀態'],
-  兄弟: ['同性兄弟姊妹', '母親、母系長輩（父親的夫妻宮）', '剛認識、不熟的朋友', '對現金的態度'],
-  夫妻: ['愛情觀、價值觀、想找的對象', '在感情中被對待的方式', '另一半、感情關係'],
-  子女: ['小孩：對小孩的態度、生養與教養', '學生', '家外環境', '性生活與享樂方式', '花錢的去處：收藏、車子、個人喜好的東西', '領到的獎金、收到的錢（財庫）'],
-  財帛: ['花錢、理財能力與態度', '賺錢能力', '生意往來、合約、佣金、借貸'],
-  疾厄: ['身體狀況', '長相', '使用身體的方式', '災厄', '店面的風水（要對店面有掌控力）'],
-  遷移: ['在外展現的形象、希望別人怎麼看你', '內心世界', '外出的行動力、在外的人際'],
-  交友: ['朋友、同事等平輩', '異性兄弟姊妹', '團隊（靠人際的工作）', '祖父住所、祖墳（長子長孫才看）'],
-  官祿: ['日常生活重心、人生追求', '工作、學業、事業', '工作態度、跟同事的相處', '感情的內心狀況'],
-  田宅: ['對家庭的態度、家世背景', '居家環境、風水', '房地產、資產、財庫（儲蓄能力）', '安全感', '事業合夥（官祿的兄弟）'],
-  福德: ['精神、靈魂與潛意識', '花錢能不能讓自己開心滿足', '運氣、福分', '賺錢機會、來財方式', '老年生活', '祖產'],
-  父母: ['父親：跟父親的關係、對他的看法', '遺傳特質、長相（父親已過世時多指遺傳）', '父系長輩', '合約文書'],
+const PAL_MEAN = { // [意思, 主題標籤（空白分隔）, 現況條件 key（可省）]
+  命宮: [['本質、態度、價值觀（掌管十二宮）', '自己'], ['自己獨處的狀態', '自己 精神']],
+  兄弟: [['同性兄弟姊妹', '家人'], ['母親、母系長輩（父親的夫妻宮）', '家人', 'mom'], ['剛認識、不熟的朋友', '人際'], ['對現金的態度', '錢']],
+  夫妻: [['愛情觀、價值觀、想找的對象', '感情'], ['在感情中被對待的方式', '感情'], ['另一半、感情關係', '感情 家人']],
+  子女: [['小孩：對小孩的態度、生養與教養', '小孩 家人', 'kids'], ['學生', '小孩 工作'], ['家外環境', '外出 房子'], ['性生活與享樂方式', '感情 精神'],
+    ['花錢的去處：收藏、車子、個人喜好的東西', '錢'], ['領到的獎金、收到的錢（財庫）', '錢']],
+  財帛: [['花錢、理財能力與態度', '錢'], ['賺錢能力', '錢 工作'], ['生意往來、合約、佣金、借貸', '錢 文書 人際']],
+  疾厄: [['身體狀況', '身體'], ['長相', '身體'], ['使用身體的方式', '身體 工作'], ['災厄', '身體'], ['店面的風水（要對店面有掌控力）', '房子 工作']],
+  遷移: [['在外展現的形象、希望別人怎麼看你', '自己 人際'], ['內心世界', '自己 精神'], ['外出的行動力、在外的人際', '外出 人際']],
+  交友: [['朋友、同事等平輩', '人際 工作'], ['異性兄弟姊妹', '家人'], ['團隊（靠人際的工作）', '工作 人際'], ['祖父住所、祖墳（長子長孫才看）', '房子']],
+  官祿: [['日常生活重心、人生追求', '自己 工作'], ['工作、學業、事業', '工作'], ['工作態度、跟同事的相處', '工作 人際'], ['感情的內心狀況', '感情']],
+  田宅: [['對家庭的態度、家世背景', '家人'], ['居家環境、風水', '房子'], ['房地產、資產、財庫（儲蓄能力）', '房子 錢'], ['安全感', '精神 家人'], ['事業合夥（官祿的兄弟）', '工作 人際']],
+  福德: [['精神、靈魂與潛意識', '精神'], ['花錢能不能讓自己開心滿足', '錢 精神'], ['運氣、福分', '精神'], ['賺錢機會、來財方式', '錢'], ['老年生活', '自己', 'old'], ['祖產', '錢 家人']],
+  父母: [['父親：跟父親的關係、對他的看法', '家人', 'dad'], ['遺傳特質、長相（父親已過世時多指遺傳）', '身體'], ['父系長輩', '家人'], ['合約文書', '文書']],
+};
+// 現況過濾（初階11：年紀夠大、沒跟母親住，兄弟宮就不太會是母親）：回傳略過原因，或 ''
+const SKIP = {
+  mom: (p, age) => p.withMom === '沒同住' && age >= 30 ? '沒跟母親同住' : '',
+  kids: p => p.kids === '沒有' ? '沒有小孩' : '',
+  dad: p => p.father === '已過世' ? '父親已過世，改看遺傳' : '',
+  old: (p, age) => age < 50 ? '還不到老年' : '',
 };
 // 六內宮＝自己能掌控，六外宮＝自己無法掌控的人事物（Notion〈六內&六外宮〉）
 const SIX_IN = ['命宮', '遷移', '財帛', '福德', '官祿', '疾厄'];
@@ -10164,11 +10175,21 @@ const MK_NAME = { 祿: '祿', 忌: '化忌', 羊: '擎羊', 陀: '陀羅', 火�
 function dieGong(b, lys) {
   const rows = [...lys.filter(l => l.k === '年' || l.k === '大').reverse().map(l => [l.label, l.names[b]]), ['本命', chart.palaces[B.indexOf(b)].name]];
   if (rows.length < 2) return '';
+  const age = (sel.year || L.lunarOf(new Date()).year) - L.birthSolar(chart).getFullYear(), skipped = [];
+  // 每層留下沒被現況刪掉的意思
+  const keep = rows.map(([lb, nm]) => PAL_MEAN[nm].filter(([t, , k]) => { const why = k && SKIP[k](cur, age); if (why) skipped.push(`${nm}「${t.split('：')[0].split('（')[0]}」（${why}）`); return !why; }));
+  // 交集：同一個主題出現在幾層（連連看）
+  const tags = {};
+  keep.forEach((ms, i) => ms.forEach(([t, tg]) => tg.split(' ').forEach(g => ((tags[g] ||= {})[i] ||= []).push(t))));
+  const top = Object.entries(tags).filter(([, by]) => Object.keys(by).length >= 2).sort((x, y) => Object.keys(y[1]).length - Object.keys(x[1]).length).slice(0, 3);
   const ms = sel.year ? [...new Set(SC.context(chart, sel.year, 1).marks.filter(x => x.b === b && x.lay !== '月').map(x => LAY_NAME[x.lay] + MK_NAME[x.k]))] : [];
   const mains = chart.palaces[B.indexOf(b)].stars.filter(x => x.type === 'main').map(x => x.name).join('') || '無主星';
-  return `<div class="dg"><div class="kh">疊宮連連看</div>${rows.map(([lb, nm], i) => `<div><b>${lb}${nm}</b><small>${SIX_IN.includes(nm) ? '六內' : '六外'}</small>${i === 0 ? '（現象）' : i === rows.length - 1 ? '（原因）' : ''}：${PAL_MEAN[nm].join('／')}</div>`).join('')}
-    <div>這一格：${mains}${ms.length ? `；${ms.join('、')}` : ''}</div>
-    <div class="muted">上面是這段時間發生的現象，最下面的本命是原因。先一層一層對（流年疊本命一次、大限疊本命一次），再挑幾層都說得通的意思；配合命主現況刪掉不合的（例如沒跟母親同住，兄弟宮就偏向新朋友）。</div></div>`;
+  const pn = chart.palaces[B.indexOf(b)].name, yd = sel.year && SC.yinDong(chart, sel.year).some(x => [x.pal, x.opp].includes(pn));
+  return `<div class="dg"><div class="kh">疊宮連連看</div>${rows.map(([lb, nm], i) => `<div><b>${lb}${nm}</b><small>${SIX_IN.includes(nm) ? '六內' : '六外'}</small>${i === 0 ? '（現象）' : i === rows.length - 1 ? '（原因）' : ''}：${keep[i].map(m => m[0]).join('／')}</div>`).join('')}
+    <div>這一格：${mains}${ms.length ? `；${ms.join('、')}` : ''}${yd ? '　<b>這條線今年有引動（有感），優先看</b>' : ''}</div>
+    <div class="kh">可能的交集</div>${top.length ? `<ol>${top.map(([g, by]) => `<li><b>${g}</b>（${Object.keys(by).length} 層）：${Object.entries(by).map(([i, ts]) => `${rows[i][0]}${rows[i][1]}「${ts.join('、')}」`).join(' × ')}</li>`).join('')}</ol>` : '<div>幾層之間沒有共同主題，各層分開看。</div>'}
+    ${skipped.length ? `<div class="muted">依現況略過：${skipped.join('、')}</div>` : !cur.kids && !cur.father && !cur.withMom ? '<div class="muted">在命主資料填「小孩、父親、跟母親」，可以自動刪掉不合的意思。</div>' : ''}
+    <div class="muted">上面是這段時間發生的現象，最下面的本命是原因。交集只是幫你縮小範圍：同一個主題出現的層數越多越可能，最後還是要配合星曜和命主現況判斷。</div></div>`;
 }
 // 暗合（六合）：組合意思見 scan.js AMHE；有祿＝對方暗中幫你，有煞忌＝暗中牽絆
 function amheTxt(b) {
@@ -10262,7 +10283,7 @@ function openForm(p) {
   if (p) {
     E.name.value = p.name; E.cal.value = p.cal; E.gender.value = p.gender; E.y.value = p.y; E.m.value = p.m; E.d.value = p.d;
     E.leap.value = p.leap ? '1' : ''; E.tmode.value = p.tmode || 'zhi'; E.zhi.value = String(p.h); E.hm.value = `${String(p.h).padStart(2, '0')}:${String(p.min).padStart(2, '0')}`; if (![...E.tag.options].some(o => o.value === p.tag)) E.tag.add(new Option(p.tag)); E.tag.value = p.tag; // 舊資料的分類不在選單裡也保留
-    E.note.value = p.note || ''; E.tags.value = (p.tags || []).join(' '); E.marital.value = p.marital || '';
+    E.note.value = p.note || ''; E.tags.value = (p.tags || []).join(' '); E.marital.value = p.marital || ''; E.kids.value = p.kids || ''; E.father.value = p.father || ''; E.withMom.value = p.withMom || '';
   }
   syncForm(); $('#dlg').showModal();
 }
@@ -10274,7 +10295,7 @@ $('#save').addEventListener('click', e => {
     if (!E.hm.value) { $('#ferr').textContent = '請輸入時間'; return; }
     [h, min] = E.hm.value.split(':').map(Number);
   }
-  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, marital: E.marital.value, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}) }; // 編輯不洗掉事件紀錄
+  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, marital: E.marital.value, kids: E.kids.value, father: E.father.value, withMom: E.withMom.value, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}) }; // 編輯不洗掉事件紀錄
   try { computeChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.min, gender: p.gender, calendar: p.cal, isLeapMonth: p.leap }); }
   catch (err) { $('#ferr').textContent = '生辰有誤：' + err.message; return; }
   people = editing ? people.map(x => x.id === p.id ? p : x) : [...people, p];
