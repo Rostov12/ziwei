@@ -8681,6 +8681,7 @@ dialog::backdrop { background: #0007; }
 .flist .say, .scan .say { font-size: 13px; line-height: 1.6; margin-top: 2px; white-space: pre-line; }
 .key .kh { font-weight: 700; margin-top: 4px; } .key ul { margin: 0; padding-left: 1.2em; } .key li { margin: 1px 0; }
 .lines { white-space: pre-line; }
+.dg { font-size: 13px; line-height: 1.7; background: var(--bg); border-radius: 6px; padding: 6px 8px; margin: 6px 0; } .dg .kh { font-weight: 700; }
 .acc { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; } .acc th, .acc td { text-align: left; padding: 3px; border-top: 1px dashed var(--line); } .acc small { color: var(--muted); }
 .how summary { font-size: 12px; color: var(--muted); cursor: pointer; margin-top: 6px; }
 .flist .tag { font-size: 11px; padding: 0 4px; border-radius: 3px; background: #f2a65a; color: #3a1a00; }
@@ -10141,6 +10142,32 @@ function starNotes(p) {
     .map(s => `<li><b>${s.name}</b>${STAR_KIND[s.type] ? `<small>（${STAR_KIND[s.type]}）</small>` : ''}：${STAR_NOTE[s.name] || '<span class="muted">筆記沒寫</span>'}</li>`).join('');
   return li ? `<div style="margin-top:6px">這宮的小星（筆記）：</div><ul>${li}</ul><div class="muted" style="font-size:12px">小星不能脫離主星、輔星單獨論斷，只是加重或削弱。</div>` : '';
 }
+// 疊宮連連看（昆鴻 11/29 第一期：只列不判）。初階11：本命＝原因（個性、價值），大限／流年疊上去＝現象；每宮有多個意思，靠交集刪掉不合的。
+// 義項出處：初階01 十二宮、子田線、兄僕線、進階10、暗合頁、合盤頁（官祿＝感情的內心狀況）
+const PAL_MEAN = {
+  命宮: ['自己的個性、人生主軸', '獨處的狀態'],
+  兄弟: ['母親、母系長輩', '兄弟姊妹（同性手足）', '剛認識、不熟的朋友', '對現金的態度'],
+  夫妻: ['戀愛態度、想找的對象', '另一半、感情關係'],
+  子女: ['小孩、對小孩的態度', '學生', '花錢的去處：收藏、車子、個人喜好的東西', '領到的獎金、收到的錢（財庫）', '性生活、桃花'],
+  財帛: ['用錢方式、理財態度', '賺錢能力', '生意往來、合約、佣金、借貸'],
+  疾厄: ['身體', '使用身體的方式', '店面的風水（要對店面有掌控力）'],
+  遷移: ['在外的表現、形象', '內心想法', '出門在外、外地'],
+  交友: ['朋友、平輩', '同事、團隊（靠人際的工作）', '祖父住所、祖墳（長子長孫才看）'],
+  官祿: ['工作、事業', '生活重心（沒上班也算）', '感情的內心狀況'],
+  田宅: ['家、家人、安全感', '房子、不動產（財庫）', '居住環境、風水', '事業合夥（官祿的兄弟）'],
+  福德: ['精神狀態、心情', '運氣、福分', '賺錢機會、來財方式', '祖產'],
+  父母: ['父親、父系長輩', '遺傳、長相'],
+};
+const MK_NAME = { 祿: '祿', 忌: '化忌', 羊: '擎羊', 陀: '陀羅', 火鈴: '火鈴', 鸞喜: '鸞喜' }, LAY_NAME = { 本: '本命', 大: '大限', 年: '流年' };
+function dieGong(b, lys) {
+  const rows = [...lys.filter(l => l.k === '年' || l.k === '大').reverse().map(l => [l.label, l.names[b]]), ['本命', chart.palaces[B.indexOf(b)].name]];
+  if (rows.length < 2) return '';
+  const ms = sel.year ? [...new Set(SC.context(chart, sel.year, 1).marks.filter(x => x.b === b && x.lay !== '月').map(x => LAY_NAME[x.lay] + MK_NAME[x.k]))] : [];
+  const mains = chart.palaces[B.indexOf(b)].stars.filter(x => x.type === 'main').map(x => x.name).join('') || '無主星';
+  return `<div class="dg"><div class="kh">疊宮連連看</div>${rows.map(([lb, nm], i) => `<div><b>${lb}${nm}</b>${i === 0 ? '（現象）' : i === rows.length - 1 ? '（原因）' : ''}：${PAL_MEAN[nm].join('／')}</div>`).join('')}
+    <div>這一格：${mains}${ms.length ? `；${ms.join('、')}` : ''}</div>
+    <div class="muted">上面是這段時間發生的現象，最下面的本命是原因。先一層一層對（流年疊本命一次、大限疊本命一次），再挑幾層都說得通的意思；配合命主現況刪掉不合的（例如沒跟母親同住，兄弟宮就偏向新朋友）。</div></div>`;
+}
 // 暗合（六合）：組合意思見 scan.js AMHE；有祿＝對方暗中幫你，有煞忌＝暗中牽絆
 function amheTxt(b) {
   const A = SC.amheOf(chart, b), o = A.o, st = chart.palaces[B.indexOf(o)].stars, ms = st.filter(x => x.type === 'main').map(x => x.name).join('') || '無主星';
@@ -10159,6 +10186,7 @@ function renderDetail(lys) {
   const inn = L.flyInto(chart, b).filter(x => x.from !== b).map(x => `${nameOf(x.from)}${x.hua}`).join('、') || '無';
   const layerNames = lys.map(l => `<span class="L${l.k}">${l.label}${l.names[b]}</span>`).join('　');
   el.innerHTML = `<h3>${p.stem}${b}　本命${p.name}</h3><div>${layerNames}</div>
+    ${dieGong(b, lys)}
     <div>宮干「${p.stem}」飛出：</div><ul>${out}</ul>
     <div>飛入此宮：${inn}</div>
     ${amheTxt(b)}
