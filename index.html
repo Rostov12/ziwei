@@ -8616,7 +8616,9 @@ button.primary { background: var(--btn); color: var(--btnink); border-color: var
 .center { grid-column: 2 / 4; grid-row: 2 / 4; background: var(--panel); padding: 8px; font-size: 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 2px; }
 .center .nm { font-size: 17px; font-weight: 700; }
 .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 4px; }
-.legend .hua { display: inline-block; }
+.legend .hua { display: inline-block; width: auto; padding: 0 3px; cursor: pointer; user-select: none; }
+.legend .hua.off { opacity: .3; text-decoration: line-through; }
+.seld { font-size: 11px; color: var(--muted); margin-top: 2px; }
 svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 /* 運限列 */
 .bar { margin-top: 8px; }
@@ -9549,6 +9551,7 @@ const store = {
 };
 let people = store.get('zw-people', []);
 let cur = null, chart = null, sel = {}, editing = null;
+const hideK = new Set(); // 盤中間點「本命／大限／流年／流月」關掉那層四化（昆鴻 11/29）
 
 $('#pf [name=zhi]').innerHTML = ZHI.map(([t, h]) => `<option value="${h}">${t}</option>`).join('');
 
@@ -9596,6 +9599,22 @@ function activeLayers() {
   return out.map(l => ({ ...l, names: L.namesFrom(l.base), hua: L.huaOf(l.stem) }));
 }
 
+// 盤中間顯示目前選到的國曆日期、星期、農曆（選到日看那天；只選月／年就給國曆起訖）。
+const WK = '日一二三四五六', fmt = d => `${d.getFullYear()}/${d.getMonth() + 1}/${d.getDate()}`;
+function selDateTxt() {
+  if (!sel.year) return '';
+  const y = sel.year, nm = m => MONTHS[m - 1] + '月';
+  if (sel.day || sel.date) {
+    const d = sel.date || L.solarOf(y, sel.month, sel.day), lu = L.lunarOf(d);
+    return `國曆 ${fmt(d)}（${WK[d.getDay()]}）　農曆${sel.flow?.leap && sel.date ? '閏' : ''}${nm(lu.month)}${DAYS[lu.day - 1]}`;
+  }
+  if (sel.month) {
+    const end = L.solarOf(y, sel.month, L.lunarMonthDays(y, sel.month));
+    return `農曆${nm(sel.month)}：國曆 ${fmt(L.solarOf(y, sel.month, 1))}–${fmt(end)}`;
+  }
+  const e = L.solarOf(y + 1, 1, 1); e.setDate(e.getDate() - 1);
+  return `農曆${y}年：國曆 ${fmt(L.solarOf(y, 1, 1))}–${fmt(e)}`;
+}
 function render() {
   const g = $('#grid');
   if (!chart) { g.innerHTML = ''; $('#scan').innerHTML = ''; $('#focus').innerHTML = ''; $('#events').innerHTML = ''; $('#bar').innerHTML = ''; $('#arrows').innerHTML = ''; $('#tjbtns').innerHTML = ''; return; }
@@ -9614,8 +9633,8 @@ function render() {
     const [r, c] = POS[p.branch];
     const stars = p.stars.filter(s => s.type !== 'sui' && s.type !== 'cs').map(s => {
       const hs = [];
-      if (s.sihua) hs.push(['本', s.sihua]);
-      for (const l of lys) if (l.k !== '日' && l.hua[s.name]) hs.push([l.k, l.hua[s.name]]); // 流日四化不標（昆鴻 11/27）
+      if (s.sihua && !hideK.has('本')) hs.push(['本', s.sihua]);
+      for (const l of lys) if (l.k !== '日' && !hideK.has(l.k) && l.hua[s.name]) hs.push([l.k, l.hua[s.name]]); // 流日四化不標（昆鴻 11/27）
       return `<span class="st ${s.type}"><span class="n">${s.name}</span>${s.brightness ? `<span class="br">${s.brightness}</span>` : ''}${hs.map(([k, h]) => `<span class="hua k${k}" title="${k}化${h}">${h}</span>`).join('')}</span>`;
     }).join('') + flow.filter(([, b]) => b === p.branch).map(([n]) => `<span class="st flow L${n[0]}${/[羊陀]$/.test(n) ? ' sha4' : ''}"><span class="n">${n}</span></span>`).join('');
     const marks = [p.isShen && '身宮', xiao === p.branch && '小限', monthAt[p.branch]].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
@@ -9635,7 +9654,8 @@ function render() {
     <div>農曆 ${chart.lunar.yearGanZhi}年 ${chart.lunar.isLeap ? '閏' : ''}${chart.lunar.month}月${chart.lunar.day}日 ${chart.lunar.hourBranch}時</div>
     ${yg ? `<div>流年 ${sel.year} ${yg.stem}${yg.branch}　生日後實歲 ${age}　虛歲 ${L.xuSui(chart, sel.year)}</div>` : ''}
     ${tjNames ? `<div class="Ltj">太極：${sel.tjLabel}（${sel.taiji}）</div>` : ''}
-    <div class="legend">${['本', '大', '年', '月'].map(k => `<span class="hua k${k}" style="width:auto;padding:0 3px">${k === '本' ? '本命' : k === '大' ? '大限' : '流' + k}</span>`).join('')}</div>
+    <div class="legend">${['本', '大', '年', '月'].map(k => `<span class="hua k${k}${hideK.has(k) ? ' off' : ''}" data-hk="${k}" title="點一下開關這層四化">${k === '本' ? '本命' : k === '大' ? '大限' : '流' + k}</span>`).join('')}</div>
+    ${selDateTxt() ? `<div class="seld">${selDateTxt()}</div>` : ''}
   </div>`;
   g.innerHTML = html;
   renderBar(dxl); renderTj(lys); renderDetail(lys); renderFocus(); renderScan(); renderEvents(); renderBk();
@@ -10244,7 +10264,7 @@ function drawArrows() {
 
 // 事件
 // 點一宮只看飛化；立太極用明細裡的按鈕或下方快捷鈕（昆鴻 11/27：兩者分開）。
-$('#grid').addEventListener('click', e => { const c = e.target.closest('.cell'); if (!c) return; sel.pick = sel.pick === c.dataset.b ? null : c.dataset.b; render(); });
+$('#grid').addEventListener('click', e => { const hk = e.target.closest('[data-hk]')?.dataset.hk; if (hk) { hideK.has(hk) ? hideK.delete(hk) : hideK.add(hk); render(); return; } const c = e.target.closest('.cell'); if (!c) return; sel.pick = sel.pick === c.dataset.b ? null : c.dataset.b; render(); });
 $('#bar').addEventListener('click', e => {
   const a = e.target.closest('button')?.dataset.act; if (!a) return;
   const [k, v] = a.split(':');
