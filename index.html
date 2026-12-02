@@ -8640,7 +8640,9 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* 表單 */
 dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); width: min(520px, 94vw); padding: 14px; }
 dialog::backdrop { background: #0007; }
-#ov, #hp, #cat, #cal { width: min(720px, 96vw); }
+#ov, #cat, #cal { width: min(720px, 96vw); } #hp { width: min(1280px, 96vw); }
+.hpb2 { display: grid; gap: 10px; } @media (min-width: 900px) { .hpb2 { grid-template-columns: 1fr 1fr; } }
+.mini .grid { grid-auto-rows: minmax(96px, auto); } .mini .center { font-size: 11px; } .mini .center .nm { font-size: 15px; }
 #calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 12px; }
 #calgrid .h { text-align: center; color: var(--muted); }
 #calgrid button { min-height: 52px; padding: 2px; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 4px; line-height: 1.25; }
@@ -8786,6 +8788,7 @@ dialog::backdrop { background: #0007; }
     <button data-hpy="-1" aria-label="前一年">◀</button><b id="hpy"></b><button data-hpy="1" aria-label="後一年">▶</button>
     <span class="sp"></span><button data-hpclose>關閉</button></div>
   <div class="ovhead" style="font-size:13px">只知道對方出生年？<input id="tsy" type="number" inputmode="numeric" placeholder="西元年，如 1990" style="width:9em">看<b id="tsa"></b>的太歲入卦</div>
+  <div id="hpboards"></div>
   <div id="tsbody"></div>
   <div id="hpbody"></div>
 </dialog>
@@ -10280,6 +10283,40 @@ function hpSide(a, b, ca, cb) {
     <p>${a.name}的命宮落在${b.name}的<b>${pos}</b>${HP_POS[pos] ? `：${HP_POS[pos]}` : ''}</p>
     <p>${a.name}的生年四化落在${b.name}盤上：</p><ul>${fly.map(([h, s, pn]) => `<li>化${h}${s} → <b>${pn}</b>${say[h] ? `<br><small>${say[h]}</small>` : ''}</li>`).join('')}</ul>`;
 }
+// 合盤兩張精簡盤（昆鴻 12/2）：主星、六吉六煞、祿存天馬、本命四化；點宮＝這張盤畫宮干四化線，另一張盤標出同四顆星的位置
+let hpPick = null; // { side: 'a'|'b', b: 地支 }
+const MINI_KEEP = new Set(['main', 'aux', 'sha']), MINI_MISC = new Set(['地空', '地劫']);
+function miniBoard(side, p, c, other) {
+  const nat = L.namesFrom(c.mingBranch), d = L.daxianAt(c, hpYear - L.birthSolar(c).getFullYear() + 1), dxn = d ? L.namesFrom(d.branch) : {};
+  // 對方點的宮，宮干四化的星在這張盤的位置
+  const land = {};
+  if (hpPick && hpPick.side !== side) for (const f of L.flyFrom(other.c, hpPick.b)) { const b = L.starBranch(c, f.star); if (b) (land[b] ||= []).push(f.hua); }
+  const sf = hpPick?.side === side ? [0, 4, 6, 8].map(k => B[(B.indexOf(hpPick.b) + k) % 12]) : [];
+  let html = '';
+  for (const q of c.palaces) {
+    const [r, col] = POS[q.branch];
+    const stars = q.stars.filter(st => MINI_KEEP.has(st.type) || MINI_MISC.has(st.name)).map(st =>
+      `<span class="st ${st.type}"><span class="n">${st.name}</span>${st.sihua ? `<span class="hua k本">${st.sihua}</span>` : ''}</span>`).join('');
+    const tag = (land[q.branch] || []).map(h => `<span class="chip" style="color:var(${COLOR[h]})">${other.p.name}${h}</span>`).join('');
+    html += `<div class="cell${hpPick?.side === side && hpPick.b === q.branch ? ' pick' : ''}${sf.includes(q.branch) ? ' sf' : ''}" style="grid-row:${r};grid-column:${col}" data-hpb="${q.branch}" data-b="${q.branch}" data-side="${side}">
+      <div class="stars">${stars}</div><div><div>${tag}</div><div class="foot"><div class="lnames">${d ? `<div class="L大">大${SHORT[dxn[q.branch]]}</div>` : ''}</div>
+      <div class="gz"><div>${q.stem}${q.branch} <b>${q.name}</b></div></div></div></div></div>`;
+  }
+  html += `<div class="center"><div class="nm">${p.name}</div><div>命${c.mingBranch}　身${c.shenBranch}</div>${d ? `<div class="L大">${hpYear} 大限：${d.branch}（${d.from}–${d.to} 歲）</div>` : ''}<div class="muted">點宮看宮干四化</div></div>`;
+  return `<div class="boardwrap mini" data-side="${side}"><div class="grid">${html}</div><svg class="arrows"></svg></div>`;
+}
+function drawHpArrows() {
+  for (const w of document.querySelectorAll('#hpboards .boardwrap')) {
+    const side = w.dataset.side, c = side === 'a' ? hpCa : hpCb;
+    w.querySelector('svg').innerHTML = hpPick?.side === side ? arrowSvg(w, c, hpPick.b) : '';
+  }
+}
+let hpCa = null, hpCb = null;
+function hpPickTxt(a, b, ca, cb) {
+  if (!hpPick) return '<p class="muted">點任一張盤的宮位：那張盤畫出宮干四化線，另一張盤用色塊標出這四顆星落在哪。</p>';
+  const [p, c, q, d] = hpPick.side === 'a' ? [a, ca, b, cb] : [b, cb, a, ca], nq = L.namesFrom(d.mingBranch);
+  return `<p><b>${p.name}的${L.namesFrom(c.mingBranch)[hpPick.b]}（${c.palaces[B.indexOf(hpPick.b)].stem}干）</b>四化：</p>${ul(L.flyFrom(c, hpPick.b).map(f => `化${f.hua}${f.star} → ${p.name}${L.namesFrom(c.mingBranch)[f.to] || '—'}／${q.name}本命${nq[L.starBranch(d, f.star)] || '—'}`))}`;
+}
 // 大限宮干四化互飛＋傳統星曜對照（昆鴻 12/2；Notion「夫官線／合盤」）
 const HP_HUA = { 祿: '對對方很好，但對方不見得喜歡', 權: '想掌握對方，對方難拒絕，但會覺得被管', 科: '對對方還不錯', 忌: '讓對方心裡有空缺、離不開' };
 const HP_AREA = { 夫妻: '感情的態度', 官祿: '感情內心的狀況', 福德: '精神、靈魂', 遷移: '內心', 財帛: '福德的對宮，筆記說也要看', 命宮: '整個人格' };
@@ -10338,7 +10375,7 @@ function renderHp() {
   $('#hpa').innerHTML = opts(hpA); $('#hpb').innerHTML = opts(hpB);
   const g = L.yearGZ(hpYear); $('#hpy').textContent = `${hpYear} ${g.stem}${g.branch}`;
   const a = people.find(p => p.id === hpA), b = people.find(p => p.id === hpB);
-  if (!a || !b || a === b) { $('#hpbody').innerHTML = '<p class="muted">請選兩位不同的命主</p>'; return; }
+  if (!a || !b || a === b) { $('#hpbody').innerHTML = '<p class="muted">請選兩位不同的命主</p>'; $('#hpboards').innerHTML = ''; return; }
   let ca, cb; try { ca = chartOf(a); cb = chartOf(b); } catch { $('#hpbody').innerHTML = '<p class="muted">生辰有誤，排不出盤</p>'; return; }
   const yr = (p, c) => `<li>${p.name}：流年命宮在本命<b>${palAt(c, g.branch)}</b><br><small>心思放在這</small></li>`;
   const both = Array.from({ length: 12 }, (_, i) => i + 1).map(m => {
@@ -10349,6 +10386,9 @@ function renderHp() {
   const GOOD_PAL = ['夫妻', '福德', '田宅', '子女', '財帛'];
   const goodM = Array.from({ length: 12 }, (_, i) => i + 1).map(m => { const x = SC.monthLuPal(ca, hpYear, m), y = SC.monthLuPal(cb, hpYear, m);
     return GOOD_PAL.includes(x) && GOOD_PAL.includes(y) ? `${MONTHS[m - 1]}月（${a.name}${x}／${b.name}${y}）` : null; }).filter(Boolean);
+  hpCa = ca; hpCb = cb;
+  $('#hpboards').innerHTML = `<div class="hpb2">${miniBoard('a', a, ca, { p: b, c: cb })}${miniBoard('b', b, cb, { p: a, c: ca })}</div>${hpPickTxt(a, b, ca, cb)}`;
+  requestAnimationFrame(drawHpArrows);
   $('#hpbody').innerHTML = `<button class="fcopy" data-hpcopy>複製文字</button>` + hpSide(a, b, ca, cb) + hpSide(b, a, cb, ca) +
     `<h4>${hpYear} 年的大限四化互飛</h4>${hpDxHtml(a, b, ca, cb)}${hpDxHtml(b, a, cb, ca)}
     <p class="muted">筆記：大限宮干的四化代表這十年的價值觀（命、夫妻、官祿、遷移、福德宮干都可以飛）；重點看化忌，落在對方夫妻宮三方四正（夫妻、官祿、遷移、福德）或命宮、財帛才算影響感情。桃花星化忌影響大，武曲化忌影響小；兩人要實際有相處，才有影響力。</p>` +
@@ -10359,7 +10399,9 @@ function renderHp() {
     <p class="muted">老師說這是效果最差的合盤方式（只比個性、沒看運勢），列出來當參考；大限的只在那十年算，換大限要重看。範圍：${hpYear - 20}–${hpYear + 30} 年。</p>
     <p class="muted">位置對照、生年四化互飛都用兩人的<b>本命盤</b>（不是大限）。要注意的月份只看回測過的感情、血光，兩人同月都有中、重才列；好的月份看兩人的月干化祿同時落在夫妻、福德、田宅、子女、財帛。這頁是提示，正式解讀前仍要先問兩人現況。</p>`;
 }
-$('#hp').addEventListener('change', e => { if (e.target.id === 'hpa') hpA = e.target.value; if (e.target.id === 'hpb') hpB = e.target.value; renderHp(); });
+$('#hp').addEventListener('change', e => { if (e.target.id === 'hpa') hpA = e.target.value; if (e.target.id === 'hpb') hpB = e.target.value; hpPick = null; renderHp(); });
+$('#hp').addEventListener('click', e => { const c = e.target.closest('[data-hpb]'); if (!c) return;
+  hpPick = hpPick?.side === c.dataset.side && hpPick.b === c.dataset.hpb ? null : { side: c.dataset.side, b: c.dataset.hpb }; renderHp(); });
 $('#hp').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.hpy) { hpYear += +t.dataset.hpy; renderHp(); }
@@ -10508,14 +10550,18 @@ const COLOR = { 祿: '--lu', 權: '--quan', 科: '--ke', 忌: '--ji' };
 function drawArrows() {
   const svg = $('#arrows'); svg.innerHTML = '';
   if (!sel.pick || !chart) return;
-  const box = $('.boardwrap').getBoundingClientRect();
-  const ctr = b => { const r = document.querySelector(`.cell[data-b="${b}"]`).getBoundingClientRect(); return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2]; };
+  svg.innerHTML = arrowSvg($('.boardwrap'), chart, sel.pick);
+}
+// 宮干四化連線（主盤、合盤小盤共用）：wrap＝盤外框，線畫在 wrap 裡的 svg
+function arrowSvg(wrap, chart, pick) {
+  const box = wrap.getBoundingClientRect();
+  const ctr = b => { const r = wrap.querySelector(`.cell[data-b="${b}"]`).getBoundingClientRect(); return [r.left - box.left + r.width / 2, r.top - box.top + r.height / 2]; };
   const cs = getComputedStyle(document.documentElement);
   let defs = '<defs>' + HUA_ORDER.map(h => `<marker id="m${h}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="${cs.getPropertyValue(COLOR[h])}"/></marker>`).join('') + '</defs>';
   let body = '';
-  const [sx, sy] = ctr(sel.pick);
-  L.flyFrom(chart, sel.pick).forEach((f, i) => {
-    if (!f.to || f.to === sel.pick) return;
+  const [sx, sy] = ctr(pick);
+  L.flyFrom(chart, pick).forEach((f, i) => {
+    if (!f.to || f.to === pick) return;
     const col = cs.getPropertyValue(COLOR[f.hua]), off = (i - 1.5) * 5;
     const [tx, ty] = ctr(f.to), len = Math.hypot(tx - sx, ty - sy), nx = -(ty - sy) / len * off, ny = (tx - sx) / len * off;
     body += `<line x1="${sx + nx}" y1="${sy + ny}" x2="${tx + nx - (tx - sx) / len * 22}" y2="${ty + ny - (ty - sy) / len * 22}" stroke="${col}" stroke-width="2.5" marker-end="url(#m${f.hua})" opacity=".85"/>`;
@@ -10526,7 +10572,7 @@ function drawArrows() {
         + `<text x="${ox - ux * 38}" y="${oy - uy * 38 + 4}" text-anchor="middle" font-size="12" font-weight="700" fill="${col}" stroke="${cs.getPropertyValue('--panel')}" stroke-width="3" paint-order="stroke">沖</text>`;
     }
   });
-  svg.innerHTML = defs + body;
+  return defs + body;
 }
 
 // 事件
@@ -10555,7 +10601,7 @@ document.addEventListener('click', e => {
 });
 $('#bar').addEventListener('change', e => { if (e.target.id === 'gd' && e.target.value) { const [y, m, d] = e.target.value.split('-').map(Number); goDate(new Date(y, m - 1, d)); render(); } });
 $('#who').addEventListener('change', e => load(e.target.value));
-addEventListener('resize', () => requestAnimationFrame(drawArrows));
+addEventListener('resize', () => requestAnimationFrame(() => { drawArrows(); if ($('#hp').open) drawHpArrows(); }));
 
 // 表單
 const F = $("#pf"), E = F.elements;
