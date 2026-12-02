@@ -9558,8 +9558,8 @@ const KIND_NAME = { 祿: '祿', 權: '化權', 科: '化科', 忌: '化忌', 羊
 function dieSentence(chart, b, topic, year) {
   const pal = x => chart.palaces[bi(x)], natal = pal(b).stars.map(s => s.name);
   const stems = { 本: chart.lunar.yearGanZhi[0] };
-  let marks = [];
-  if (year) { const c = context(chart, year, 1); marks = c.marks.filter(x => x.b === b && x.lay !== '月' && x.k !== '鸞喜'); if (c.ds) stems.大 = c.ds; stems.年 = c.ys.stem; }
+  let marks = [], luCun = natal.includes('祿存');
+  if (year) { const c = context(chart, year, 1); marks = c.marks.filter(x => x.b === b && x.lay !== '月' && x.k !== '鸞喜'); if (c.ds) { stems.大 = c.ds; luCun ||= L.daxianStars(c.ds).大祿 === b; } stems.年 = c.ys.stem; luCun ||= L.liunianStars(c.ys.stem, c.ys.branch).年祿 === b; }
   else marks = context(chart, chart.lunar.year, 1).marks.filter(x => x.b === b && x.lay === '本' && x.k !== '鸞喜');
   for (const [lay, st] of Object.entries(stems)) for (const h of ['權', '科']) if (L.starBranch(chart, SIHUA_TABLE[st][h]) === b) marks.push({ b, k: h, lay });
   marks = marks.filter(x => x.k !== '火鈴'); // 本命火鈴分開說、空劫補進來
@@ -9591,6 +9591,14 @@ function dieSentence(chart, b, topic, year) {
     const ak = ASP_KEY[topic], aux = ak ? ['文昌', '文曲', '左輔', '右弼', '天魁', '天鉞', '祿存'].filter(n => natal.includes(n)) : [];
     aux.forEach(n => lines.push([n, AUX_ASP[n][ak]]));
     if (aux.length) card = true;
+    // 四化一體兩面（大耕菁英04，昆鴻 12/2）：同宮才算，是疊加不是取代
+    const hua = new Set(Object.values(stems).flatMap(st => ['祿', '權', '科', '忌'].filter(h => L.starBranch(chart, SIHUA_TABLE[st][h]) === b)));
+    const sha = [...new Set(bad.filter(x => x.k !== '忌').map(x => KIND_NAME[x.k]))];
+    if (hua.has('科') && luCun) lines.push(['轉化', '化科遇祿存：表面做到的事，可以提升成真正兌現（等同化祿）']);
+    if (hua.has('權') && sha.length) lines.push(['轉化', `化權遇${sha.join('、')}：控制用過頭、被情緒帶著走時，會呈現化忌的狀態`]);
+    const tuoHuo = ['陀羅', '火星'].filter(n => sha.includes(n));
+    if (hua.has('祿') && tuoHuo.length) lines.push(['轉化', `化祿遇${tuoHuo.join('、')}：${tuoHuo.map(n => n === '陀羅' ? '給得不甘願、拖泥帶水' : '給了卻後繼無力').join('，或')}時，會退成化科（樣子有做到）`]);
+    if (hua.has('忌') && hua.has('祿')) lines.push(['轉化', '化忌遇化祿：找到出口（祿隨忌走），能轉成有效的掌控（化權）']);
     if (mains.length && SUN_WANG.includes(L.starBranch(chart, '太陽'))) lines.push(['太陽旺', `這張盤太陽在旺位，更執著於${mains.map(m => HUAQI_FOCUS[m]).join('、')}`]);
     if (!lines.length) lines.push(['看法', '以格內的星為主']);
   }
@@ -10274,7 +10282,7 @@ function dieGong(b, lys) {
     <div>這一格：${mains}${ms.length ? `；${ms.join('、')}` : ''}${yd ? '　<b>這條線今年有引動（有感），優先看</b>' : ''}</div>
     <div class="kh">可能的交集</div>${top.length ? `<ol>${top.map(([g, by]) => `<li><b>${g}</b>（${Object.keys(by).length} 層）：${Object.entries(by).map(([i, ts]) => `${rows[i][0]}${rows[i][1]}「${ts.join('、')}」`).join(' × ')}${dsHtml(b, g, seen)}</li>`).join('')}</ol>` : '<div>幾層之間沒有共同主題，各層分開看。</div>'}
     ${skipped.length ? `<div class="muted">依現況略過：${skipped.join('、')}</div>` : !cur.kids && !cur.father && !cur.withMom ? '<div class="muted">在命主資料填「小孩、父親、跟母親」，可以自動刪掉不合的意思。</div>' : ''}
-    <div class="muted">上面是這段時間發生的現象，最下面的本命是原因。交集只是幫你縮小範圍：同一個主題出現的層數越多越可能，最後還是要配合星曜和命主現況判斷。</div></div>`;
+    <div class="muted">「轉化」只看同宮，是疊加不是取代原本的四化（大耕菁英04）。上面是這段時間發生的現象，最下面的本命是原因。交集只是幫你縮小範圍：同一個主題出現的層數越多越可能，最後還是要配合星曜和命主現況判斷。</div></div>`;
 }
 // 疊宮第三期（昆鴻 12/2）：每個交集主題配一句星曜句子；用到牌卡（雙星、輔星）標出來
 function dsHtml(b, g, seen) { const r = SC.dieSentence(chart, b, g, sel.year); if (seen.has(r.text)) return ''; seen.add(r.text); return `<div class="ds"><b>${r.head}</b>${r.card ? '<small class="muted">（含牌卡）</small>' : ''}${r.lines.map(([k, t]) => `<div class="dl"><span>${k}</span>${t}</div>`).join('')}</div>`; }
