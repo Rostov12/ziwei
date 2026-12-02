@@ -8750,6 +8750,8 @@ dialog::backdrop { background: #0007; }
     <button value="png">存成圖片（盤＋要注意）</button>
     <button value="export" id="expbtn">匯出備份檔</button>
     <button value="import">匯入備份檔</button>
+    <button value="sync" id="syncbtn">雲端同步</button>
+    <button value="syncset">雲端同步設定</button>
     <button value="theme">切換深淺色</button>
     <button value="cancel">關閉</button>
   </form>
@@ -9547,7 +9549,7 @@ const HUA_ORDER = ['祿', '權', '科', '忌'];
 const SHORT = { 命宮: '命', 兄弟: '兄', 夫妻: '夫', 子女: '子', 財帛: '財', 疾厄: '疾', 遷移: '遷', 交友: '友', 官祿: '官', 田宅: '田', 福德: '福', 父母: '父' };
 const store = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } },
-  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); if (k === 'zw-people') localStorage.setItem('zw-dirty', Date.now()); } catch {} },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); if (k === 'zw-people') { localStorage.setItem('zw-dirty', Date.now()); if (!pulling) schedSync(); } } catch {} },
 };
 let people = store.get('zw-people', []);
 let cur = null, chart = null, sel = {}, editing = null;
@@ -9953,9 +9955,11 @@ $('#events').addEventListener('click', e => {
   if (t.id === 'accbtn') { $('#acc').innerHTML = accHtml(); return; }
   if (t.id === 'evadd') {
     const date = $('#evd').value; if (!date) { $('#evd').focus(); return; }
+    cur.u = Date.now();
     cur.events = [...(cur.events || []), { date, theme: $('#evt').value, rel: $('#evr').value, text: $('#evx').value.trim() }].sort((a, b) => a.date.localeCompare(b.date));
   } else if (t.dataset.evdel != null) {
     if (!confirm('刪除這筆事件？')) return;
+    cur.u = Date.now(); cur.evDel = [...(cur.evDel || []), evKey(cur.events[+t.dataset.evdel])];
     cur.events = cur.events.filter((_, i) => i !== +t.dataset.evdel);
   } else return;
   store.set('zw-people', people); renderEvents();
@@ -10315,7 +10319,7 @@ $('#save').addEventListener('click', e => {
     if (!E.hm.value) { $('#ferr').textContent = '請輸入時間'; return; }
     [h, min] = E.hm.value.split(':').map(Number);
   }
-  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, marital: E.marital.value, kids: E.kids.value, father: E.father.value, withMom: E.withMom.value, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}) }; // 編輯不洗掉事件紀錄
+  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, marital: E.marital.value, kids: E.kids.value, father: E.father.value, withMom: E.withMom.value, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}), ...(editing?.evDel ? { evDel: editing.evDel } : {}), u: Date.now() }; // 編輯不洗掉事件紀錄
   try { computeChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.min, gender: p.gender, calendar: p.cal, isLeapMonth: p.leap }); }
   catch (err) { $('#ferr').textContent = '生辰有誤：' + err.message; return; }
   people = editing ? people.map(x => x.id === p.id ? p : x) : [...people, p];
@@ -10329,7 +10333,7 @@ $('#menu').addEventListener('close', () => {
   if (v === 'cat') { renderCat(); $('#cat').showModal(); }
   if (v === 'ov') { renderOv(); $('#ov').showModal(); }
   if (v === 'edit' && cur) openForm(cur);
-  if (v === 'del' && cur && confirm(`刪除「${cur.name}」？（建議先匯出備份）`)) { people = people.filter(x => x.id !== cur.id); store.set('zw-people', people); load(people[0]?.id); }
+  if (v === 'del' && cur && confirm(`刪除「${cur.name}」？（建議先匯出備份）`)) { store.set('zw-deleted', { ...store.get('zw-deleted', {}), [cur.id]: Date.now() }); people = people.filter(x => x.id !== cur.id); store.set('zw-people', people); load(people[0]?.id); }
   if (v === 'export') {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([JSON.stringify(people, null, 1)], { type: 'application/json' }));
@@ -10338,21 +10342,117 @@ $('#menu').addEventListener('close', () => {
   }
   if (v === 'png') savePng();
   if (v === 'import') $('#file').click();
+  if (v === 'sync') syncNow(false);
+  if (v === 'syncset') syncSetup();
   if (v === 'theme') { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('zw-theme', r.dataset.theme); render(); }
 });
 $('#file').addEventListener('change', async e => {
   try {
     const arr = JSON.parse(await e.target.files[0].text());
     if (!Array.isArray(arr) || !arr.every(p => p.id && p.name && p.y)) throw new Error('格式不對');
-    const ids = new Set(people.map(p => p.id));
-    people = [...people, ...arr.filter(p => !ids.has(p.id))]; store.set('zw-people', people); load(cur?.id || people[0]?.id);
+    people = mergePeople({ people, deleted: store.get('zw-deleted', {}) }, { people: arr, deleted: {} }).people; // 同一人取較新那份、事件合併（昆鴻 12/2）
+    store.set('zw-people', people); load(cur?.id || people[0]?.id);
     alert(`匯入完成，現在共 ${people.length} 位`);
   } catch (err) { alert('匯入失敗：' + err.message); }
   e.target.value = '';
 });
 
+
+// <sync> 雲端同步（昆鴻 12/2 選 GitHub 秘密 Gist）：在手機上用密碼加密（PBKDF2＋AES-GCM）後才上傳，雲端只有亂碼。
+// 合併：同一人取 u（最後修改時間）較新那份；事件聯集再扣掉兩邊刪過的（evDel）；刪除的命主記墓碑（zw-deleted）。
+const evKey = e => [e.date, e.theme, e.rel, e.text].join('|');
+function mergePeople(A, B) {
+  const del = { ...(A.deleted || {}) };
+  for (const [k, t] of Object.entries(B.deleted || {})) del[k] = Math.max(t, del[k] || 0);
+  const m = new Map();
+  for (const p of [...A.people, ...B.people]) {
+    const o = m.get(p.id);
+    if (!o) { m.set(p.id, p); continue; }
+    const [w, l] = (p.u || 0) > (o.u || 0) ? [p, o] : [o, p];
+    const evDel = [...new Set([...(w.evDel || []), ...(l.evDel || [])])];
+    const ev = new Map([...(l.events || []), ...(w.events || [])].map(e => [evKey(e), e]));
+    const events = [...ev.values()].filter(e => !evDel.includes(evKey(e))).sort((a, b) => a.date.localeCompare(b.date));
+    m.set(p.id, { ...w, ...(events.length || w.events ? { events } : {}), ...(evDel.length ? { evDel } : {}) });
+  }
+  return { people: [...m.values()].filter(p => !(del[p.id] >= (p.u || 0))), deleted: del };
+}
+const b64 = buf => { let s = ''; const u = new Uint8Array(buf); for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode(...u.subarray(i, i + 8192)); return btoa(s); };
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function keyOf(pass, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(obj, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyOf(pass, salt), new TextEncoder().encode(JSON.stringify(obj)));
+  return JSON.stringify({ v: 1, salt: b64(salt), iv: b64(iv), ct: b64(ct) });
+}
+async function unseal(txt, pass) {
+  const j = JSON.parse(txt);
+  try { return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(j.iv) }, await keyOf(pass, unb64(j.salt)), unb64(j.ct)))); }
+  catch { throw new Error('密碼跟雲端那份不一樣，解不開'); }
+}
+const GIST = 'https://api.github.com/gists', FN = 'ziwei-sync.json';
+async function gh(path, s, opt = {}) {
+  const r = await fetch(GIST + path, { ...opt, cache: 'no-store', headers: { Authorization: 'Bearer ' + s.tok, Accept: 'application/vnd.github+json', ...(opt.body ? { 'Content-Type': 'application/json' } : {}) } });
+  if (!r.ok) throw new Error(r.status === 401 ? '權杖無效或過期' : r.status === 403 || r.status === 404 ? '權杖沒有 Gist 權限（' + r.status + '）' : 'GitHub 回應 ' + r.status);
+  return r.json();
+}
+let pulling = false, syncing = null, again = false, syncTimer = 0;
+function schedSync() { if (!store.get('zw-sync', null)?.tok) return; if (syncing) { again = true; return; } clearTimeout(syncTimer); syncTimer = setTimeout(() => syncNow(true), 3000); }
+function setSyncTxt(t) { const b = $('#syncbtn'); if (b) b.textContent = '雲端同步（' + t + '）'; }
+function applyPeople(next) {
+  if (JSON.stringify(next) === JSON.stringify(people)) return;
+  const before = cur && JSON.stringify([cur.y, cur.m, cur.d, cur.h, cur.min, cur.gender, cur.cal, cur.leap]);
+  pulling = true; people = next; store.set('zw-people', people); pulling = false;
+  const c = people.find(p => p.id === cur?.id);
+  if (!c || JSON.stringify([c.y, c.m, c.d, c.h, c.min, c.gender, c.cal, c.leap]) !== before) return load(c?.id || people[0]?.id);
+  cur = c; fillWho(); render();
+}
+async function syncNow(quiet) {
+  const s = store.get('zw-sync', null);
+  if (!s?.tok || !s?.pass) { if (!quiet) alert('先到選單「雲端同步設定」填權杖和密碼'); return; }
+  if (syncing) return syncing;
+  syncing = (async () => {
+    try {
+      setSyncTxt('同步中…');
+      let gid = s.gid, remote = { people: [], deleted: {} };
+      if (!gid) gid = (await gh('?per_page=100', s)).find(g => g.files[FN])?.id;
+      if (gid) {
+        const f = (await gh('/' + gid, s)).files[FN];
+        if (f) remote = await unseal(f.truncated ? await (await fetch(f.raw_url, { cache: 'no-store' })).text() : f.content, s.pass);
+      }
+      const m = mergePeople({ people, deleted: store.get('zw-deleted', {}) }, remote); // 用最新的本機資料合併，同步途中改的不會被蓋掉
+      store.set('zw-deleted', m.deleted); applyPeople(m.people);
+      if (JSON.stringify(m) !== JSON.stringify(remote)) {
+        const files = { [FN]: { content: await seal(m, s.pass) } };
+        gid = gid ? (await gh('/' + gid, s, { method: 'PATCH', body: JSON.stringify({ files }) })).id
+          : (await gh('', s, { method: 'POST', body: JSON.stringify({ description: '紫微看盤同步（已加密）', public: false, files }) })).id;
+      }
+      store.set('zw-sync', { ...store.get('zw-sync', s), gid, at: Date.now() });
+      store.set('zw-backup', Date.now()); renderBk(); // 雲端有一份就不再跳「該備份了」
+      setSyncTxt('剛剛完成');
+      if (!quiet) alert(`同步完成，共 ${people.length} 位`);
+    } catch (err) { setSyncTxt('失敗'); if (!quiet) alert('同步失敗：' + err.message); }
+    finally { syncing = null; if (again) { again = false; schedSync(); } }
+  })();
+  return syncing;
+}
+function syncSetup() {
+  const s = store.get('zw-sync', {}) || {};
+  const tok = prompt('貼上 GitHub 權杖（只需 Gist 權限）。留空＝關閉這台的雲端同步', s.tok || '');
+  if (tok === null) return;
+  if (!tok.trim()) { localStorage.removeItem('zw-sync'); setSyncTxt('未設定'); return; }
+  const pass = prompt('同步密碼（每台裝置要填同一組；忘了就解不開雲端那份）', s.pass || '');
+  if (!pass) return;
+  store.set('zw-sync', { tok: tok.trim(), pass, gid: s.tok === tok.trim() ? s.gid : undefined });
+  syncNow(false);
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(true); });
+// </sync>
 const th = store.get('zw-theme', null); if (th) document.documentElement.dataset.theme = th;
 load(store.get('zw-last', null) && people.some(p => p.id === store.get('zw-last')) ? store.get('zw-last') : people[0]?.id);
+setSyncTxt(store.get('zw-sync', null)?.tok ? '已設定' : '未設定'); syncNow(true);
 </script>
 <script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
