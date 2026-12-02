@@ -9684,7 +9684,10 @@ function dayPick(chart, date, key) {
 // 沖生肖（筆記：避開剋生肖的日子，例「子日克馬」＝日支沖生年支）
 const chongs = (chart, date) => L.opposite(L.flowDate(date).dayBranch) === chart.lunar.yearGanZhi[1];
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_PALS, palHit, dayPick, chongs };
+// 合盤「同時好的月份」（判讀規則第六節：月干化祿落哪宮＝好事）：回傳月干化祿落在本命哪一宮
+const monthLuPal = (chart, year, month) => L.namesFrom(chart.mingBranch)[L.starBranch(chart, SIHUA_TABLE[context(chart, year, month).ms].祿)];
+
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_PALS, palHit, dayPick, chongs, monthLuPal };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10289,15 +10292,33 @@ function renderHp() {
     const f = c => Object.keys(SCAN).filter(t => SC.scanMonth(SC.context(c, hpYear, m), t, SCAN_OPTS).level >= 2);
     const x = f(ca), y = f(cb); return x.length && y.length ? `${MONTHS[m - 1]}月（${a.name}${x.map(t => SHORT_T[t]).join('、')}／${b.name}${y.map(t => SHORT_T[t]).join('、')}）` : null;
   }).filter(Boolean);
-  $('#hpbody').innerHTML = hpSide(a, b, ca, cb) + hpSide(b, a, cb, ca) +
+  // 吵架說明書（判讀規則第七節④）：流年夫妻宮是本命哪宮＝以為在吵什麼；宮內煞忌（月以外各層）翻白話，化解法對應同一顆星
+  const FIGHT = { 陀: ['冷戰容易拖', '吵完不過夜，約好時間再聊'], 羊: ['一句話就頂起來', '先停十秒再回話'], 火鈴: ['脾氣來得快去得快', '氣頭上先離開現場，冷靜了再談'], 忌: ['對對方的話特別在意', '在意什麼直接說，不要讓對方猜'] };
+  const fight = (p, c) => { const ks = [...new Set(SC.context(c, hpYear, 1).marks.filter(x => x.b === fq && x.lay !== '月' && FIGHT[x.k]).map(x => x.k))];
+    return { p, pal: palAt(c, fq), ks }; };
+  // 規則例句：財帛＝以為在吵錢、遷移＝以為在吵對方太常不在；其他宮照宮位領域改寫
+  const FIGHT_PAL = { 命宮: '自己的感受沒被在乎', 兄弟: '兄弟姊妹、母親或合夥的事', 夫妻: '兩個人的相處方式', 子女: '小孩的事', 財帛: '錢', 疾厄: '生活習慣、身體',
+    遷移: '對方太常不在', 交友: '朋友、同事', 官祿: '工作', 田宅: '家裡的事、房子', 福德: '心情、想要自己的時間', 父母: '長輩、規矩或文書' };
+  const fs = [fight(a, ca), fight(b, cb)], tips = [...new Set(fs.flatMap(f => f.ks))];
+  const fightHtml = fs.map(({ p, pal, ks }) => `<p>${p.name}以為在吵的是<b>${FIGHT_PAL[pal]}</b>（流年夫妻宮是本命${pal}）${ks.length ? `；${ks.map(k => FIGHT[k][0]).join('、')}` : ''}</p>`).join('') +
+    (tips.length ? `<p>化解：${tips.map(k => FIGHT[k][1]).join('；')}</p>` : '');
+  // 同時好的月份（第六節：月干化祿；昆鴻 12/2 定：夫妻、福德、田宅、子女、財帛）
+  const GOOD_PAL = ['夫妻', '福德', '田宅', '子女', '財帛'];
+  const goodM = Array.from({ length: 12 }, (_, i) => i + 1).map(m => { const x = SC.monthLuPal(ca, hpYear, m), y = SC.monthLuPal(cb, hpYear, m);
+    return GOOD_PAL.includes(x) && GOOD_PAL.includes(y) ? `${MONTHS[m - 1]}月（${a.name}${x}／${b.name}${y}）` : null; }).filter(Boolean);
+  $('#hpbody').innerHTML = `<button class="fcopy" data-hpcopy>複製文字</button>` + hpSide(a, b, ca, cb) + hpSide(b, a, cb, ca) +
     `<h4>${hpYear} 年兩人比較</h4>${yr(a, ca)}${yr(b, cb)}
+    <h4>吵架說明書</h4>${fightHtml}
     <h4>兩人同時要注意的月份</h4><p>${both.length ? both.join('、') : '沒有'}</p>
-    <p class="muted">規則同流年圖卡的合盤（位置對照、生年四化互飛、流年夫妻宮＝吵架說明書）。月份只看回測過的感情、血光，兩人同月都有中、重才列。這頁是提示，正式解讀前仍要先問兩人現況。</p>`;
+    <h4>兩人同時好的月份</h4><p>${goodM.length ? goodM.join('、') : '沒有'}</p>
+    <p class="muted">規則同流年圖卡的合盤（位置對照、生年四化互飛、流年夫妻宮＝吵架說明書）。要注意的月份只看回測過的感情、血光，兩人同月都有中、重才列；好的月份看兩人的月干化祿同時落在夫妻、福德、田宅、子女、財帛。這頁是提示，正式解讀前仍要先問兩人現況。</p>`;
 }
 $('#hp').addEventListener('change', e => { if (e.target.id === 'hpa') hpA = e.target.value; if (e.target.id === 'hpb') hpB = e.target.value; renderHp(); });
 $('#hp').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.hpy) { hpYear += +t.dataset.hpy; renderHp(); }
+  if (t.dataset.hpcopy != null) { const txt = $('#hpbody').innerText.replace(/^複製文字\n?/, '');
+    navigator.clipboard.writeText(txt).then(() => { t.textContent = '已複製'; setTimeout(() => { t.textContent = '複製文字'; }, 1500); }, () => prompt('複製下面文字', txt)); }
   if (t.dataset.hpclose != null) $('#hp').close();
 });
 
