@@ -9610,7 +9610,19 @@ function dieSentence(chart, b, topic, year) {
   return { head, lines, card, text: head + '｜' + lines.map(([a, t]) => a + '：' + t).join('｜') };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence };
+// 事件紀錄改用宮位／線分類（昆鴻 12/2）：照「引動宮位」（大耕進階05）看這條線有沒有被引動。
+// dx＝大限命宮疊到本命這條線；yr＝流年或小限命宮疊到，或本＋大＋年雙羊／雙陀／雙忌落在這條線；mon＝流月命宮走進流年同名宮位。
+const PAIRS = { 命遷: ['命宮', '遷移'], 兄友: ['兄弟', '交友'], 夫官: ['夫妻', '官祿'], 子田: ['子女', '田宅'], 財福: ['財帛', '福德'], 父疾: ['父母', '疾厄'] };
+const EV_PALS = [...Object.values(L.namesFrom('子')).map(n => n === '命宮' ? n : n + '宮'), ...Object.keys(PAIRS).map(k => k + '線')];
+const palNames = key => key.endsWith('線') ? PAIRS[key.slice(0, -1)] : [key === '命宮' ? '命宮' : key.slice(0, -1)];
+function palHit(chart, year, month, key, shift = 0) {
+  const ctx = shiftCtx(context(chart, year, month), shift), ns = palNames(key);
+  const nat = L.namesFrom(ctx.chart.mingBranch), yn = L.namesFrom(ctx.ys.branch), on = b => !!b && ns.includes(nat[b]);
+  const dbl = ['羊', '陀', '忌'].some(k => B.some(b => on(b) && ctx.marks.filter(x => x.b === b && x.k === k && x.lay !== '月').length >= 2));
+  return { dx: on(ctx.dx?.branch), yr: on(ctx.ys.branch) || on(ctx.xx) || dbl, mon: ns.includes(yn[ctx.mb]) };
+}
+
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_PALS, palHit };
 })();
 
 const $ = s => document.querySelector(s);
@@ -9982,6 +9994,7 @@ async function saveOvPng() {
 function evCheck(e, c = chart) {
   const [Y, M, D] = e.date.split('-').map(Number), lu = L.lunarOf(new Date(Y, M - 1, D));
   const { shift } = relOf(c, e.rel || '本人');
+  if (e.pal) { const h = SC.palHit(c, lu.year, lu.month, e.pal, shift); return { lu, shift, pal: true, ...h }; }
   if (SC.GOOD_EV[e.theme]) { const h = SC.goodHit(c, lu.year, e.theme, shift); return { lu, shift, good: true, yr: !!h.yr, prev: !!h.prev, tier: h.yr?.[3] }; }
   const x = SC.layerSigns(c, lu.year, { ...SCAN_OPTS, shift })[e.theme];
   const r = SC.scanMonth(SC.shiftCtx(SC.context(c, lu.year, lu.month), shift), e.theme, SCAN_OPTS);
@@ -9991,36 +10004,36 @@ function evCheck(e, c = chart) {
 // 要注意＝流年有標；好事＝當年或前一年有標（懷孕等事跡象常在前一年）。一般年份＝同一人同一位置 18–65 歲（到今年為止）
 function accHtml() {
   const R = {}, now = L.lunarOf(new Date()).year;
-  const flag = (c, t, y, shift) => SC.GOOD_EV[t] ? !!(SC.goodHit(c, y, t, shift).yr || SC.goodHit(c, y, t, shift).prev) : !!yrSg(t, SC.layerSigns(c, y, { ...SCAN_OPTS, shift })[t]);
+  const flag = (c, t, y, shift) => t.endsWith('線') || t.endsWith('宮') ? SC.palHit(c, y, 1, t, shift).yr : SC.GOOD_EV[t] ? !!(SC.goodHit(c, y, t, shift).yr || SC.goodHit(c, y, t, shift).prev) : !!yrSg(t, SC.layerSigns(c, y, { ...SCAN_OPTS, shift })[t]);
   for (const p of people) {
     if (!p.events?.length) continue;
     const c = chartOf(p), by = L.birthSolar(c).getFullYear(), base = {};
     for (const e of p.events) {
-      const k = evCheck(e, c), r = (R[e.theme] ||= { n: 0, hit: 0, bn: 0, bh: 0 });
+      const t = e.pal || e.theme, k = evCheck(e, c), r = (R[t] ||= { n: 0, hit: 0, bn: 0, bh: 0 });
       r.n++; r.hit += (k.good ? k.yr || k.prev : k.yr) ? 1 : 0;
-      const key = e.theme + ':' + k.shift;
+      const key = t + ':' + k.shift;
       if (base[key]) continue; base[key] = 1;
-      for (let y = by + 18; y <= Math.min(by + 65, now); y++) { r.bn++; r.bh += flag(c, e.theme, y, k.shift) ? 1 : 0; }
+      for (let y = by + 18; y <= Math.min(by + 65, now); y++) { r.bn++; r.bh += flag(c, t, y, k.shift) ? 1 : 0; }
     }
   }
   const rows = Object.entries(R).map(([t, r]) => { const a = r.hit / r.n, b = r.bn ? r.bh / r.bn : 0, x = b ? a / b : 0;
     return `<tr><td>${t}</td><td>${r.hit}/${r.n}</td><td>${Math.round(a * 100)}%</td><td>${Math.round(b * 100)}%</td><td>${b ? x.toFixed(1) : '—'}${r.n < 5 ? '<small>（樣本少）</small>' : x >= 1.5 ? '<small>（有用）</small>' : x <= 1.1 ? '<small>（沒分辨力）</small>' : ''}</td></tr>`; });
-  return rows.length ? `<table class="acc"><tr><th>主題</th><th>標到</th><th>事件年</th><th>一般年</th><th>倍數</th></tr>${rows.join('')}</table>
-    <div class="muted">事件年有標的比例 ÷ 一般年份有標的比例＝倍數；1 左右＝跟亂猜一樣，1.5 以上才算有用。每個主題至少 5 件事才看得出來。</div>` : '<div class="muted">名單裡還沒有人記事件。</div>';
+  return rows.length ? `<table class="acc"><tr><th>分類</th><th>標到</th><th>事件年</th><th>一般年</th><th>倍數</th></tr>${rows.join('')}</table>
+    <div class="muted">事件年有標的比例 ÷ 一般年份有標的比例＝倍數；1 左右＝跟亂猜一樣，1.5 以上才算有用。每個分類至少 5 件事才看得出來。</div>` : '<div class="muted">名單裡還沒有人記事件。</div>';
 }
 function renderEvents() {
   const el = $('#events'), evs = cur.events || [];
   const yes = v => v ? '<span class="evok">有標</span>' : '<span class="evno">沒標</span>';
   const rows = evs.map((e, i) => { const k = evCheck(e), g = L.yearGZ(k.lu.year);
-    return `<li><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.theme}${e.rel && e.rel !== '本人' ? `（${e.rel}）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
-      <button data-evdel="${i}" aria-label="刪除這筆" style="float:right">刪</button><br><small>${k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}</small></li>` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}</small></li>`}`; });
+    return `<li><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.theme}${e.rel && e.rel !== '本人' ? `（${e.rel}）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
+      <button data-evdel="${i}" aria-label="刪除這筆" style="float:right">刪</button><br><small>${k.pal ? `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${yes(k.mon)}</small></li>` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}</small></li>` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}</small></li>`}`; });
   const n = evs.length, ny = evs.filter(e => evCheck(e).yr).length;
   el.innerHTML = `<h3>事件紀錄</h3>
-    <div class="evform"><input type="date" id="evd" aria-label="國曆日期"><select id="evt" aria-label="主題"><optgroup label="要注意">${Object.keys(FOCUS).map(t => `<option>${t}</option>`).join('')}</optgroup><optgroup label="好事">${Object.keys(SC.GOOD_EV).map(t => `<option>${t}</option>`).join('')}</optgroup></select>
+    <div class="evform"><input type="date" id="evd" aria-label="國曆日期"><select id="evt" aria-label="宮位或線"><optgroup label="單一宮位">${SC.EV_PALS.filter(t => t.endsWith('宮')).map(t => `<option>${t}</option>`).join('')}</optgroup><optgroup label="線">${SC.EV_PALS.filter(t => t.endsWith('線')).map(t => `<option>${t}</option>`).join('')}</optgroup></select>
       <select id="evr" aria-label="是誰的事">${REL.map(([r]) => `<option>${r}</option>`).join('')}</select>
       <input type="text" id="evx" placeholder="發生什麼（例：開刀、分手）"><button id="evadd" class="primary">記下</button></div>
     ${n ? `<ul class="flist">${rows.join('')}</ul>` : ''}
-    <div class="muted">記${cur.name}或家人過去發生的事（國曆日期；長輩的事選「父親／母親」會用立太極看）。${n ? `已記 ${n} 件，流年有標 ${ny} 件。` : ''}事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</div>
+    <div class="muted">記${cur.name}或家人過去發生的事（國曆日期；長輩的事選「父親／母親」會用立太極看）。${n ? `已記 ${n} 件，流年有標 ${ny} 件。` : ''}有標＝大限：大限命宮疊到這宮／線；流年：流年或小限命宮疊到，或雙羊、雙陀、雙忌落在這裡；那個月：流月命宮走進流年同名宮位。事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</div>
     <button id="accbtn">準確度報表（全部名單）</button><div id="acc"></div>`;
 }
 $('#events').addEventListener('click', e => {
@@ -10029,7 +10042,7 @@ $('#events').addEventListener('click', e => {
   if (t.id === 'evadd') {
     const date = $('#evd').value; if (!date) { $('#evd').focus(); return; }
     cur.u = Date.now();
-    cur.events = [...(cur.events || []), { date, theme: $('#evt').value, rel: $('#evr').value, text: $('#evx').value.trim() }].sort((a, b) => a.date.localeCompare(b.date));
+    cur.events = [...(cur.events || []), { date, pal: $('#evt').value, rel: $('#evr').value, text: $('#evx').value.trim() }].sort((a, b) => a.date.localeCompare(b.date));
   } else if (t.dataset.evdel != null) {
     if (!confirm('刪除這筆事件？')) return;
     cur.u = Date.now(); cur.evDel = [...(cur.evDel || []), evKey(cur.events[+t.dataset.evdel])];
@@ -10436,7 +10449,7 @@ $('#file').addEventListener('change', async e => {
 
 // <sync> 雲端同步（昆鴻 12/2 選 GitHub 秘密 Gist）：在手機上用密碼加密（PBKDF2＋AES-GCM）後才上傳，雲端只有亂碼。
 // 合併：同一人取 u（最後修改時間）較新那份；事件聯集再扣掉兩邊刪過的（evDel）；刪除的命主記墓碑（zw-deleted）。
-const evKey = e => [e.date, e.theme, e.rel, e.text].join('|');
+const evKey = e => [e.date, e.pal || e.theme, e.rel, e.text].join('|');
 function mergePeople(A, B) {
   const del = { ...(A.deleted || {}) };
   for (const [k, t] of Object.entries(B.deleted || {})) del[k] = Math.max(t, del[k] || 0);
