@@ -8683,7 +8683,7 @@ dialog::backdrop { background: #0007; }
 .flist .say, .scan .say { font-size: 13px; line-height: 1.6; margin-top: 2px; white-space: pre-line; }
 .key .kh { font-weight: 700; margin-top: 4px; } .key ul { margin: 0; padding-left: 1.2em; } .key li { margin: 1px 0; }
 .lines { white-space: pre-line; }
-.dg { font-size: 13px; line-height: 1.7; background: var(--bg); border-radius: 6px; padding: 6px 8px; margin: 6px 0; } .dg .kh { font-weight: 700; margin-top: 4px; } .dg ol { margin: 0; padding-left: 1.4em; } .dg .ds { color: var(--ink); opacity: .85; margin: 2px 0 4px; }
+.dg { font-size: 13px; line-height: 1.7; background: var(--bg); border-radius: 6px; padding: 6px 8px; margin: 6px 0; } .dg .kh { font-weight: 700; margin-top: 4px; } .dg ol { margin: 0; padding-left: 1.4em; } .dg .ds { color: var(--ink); margin: 4px 0 8px; padding-left: 8px; border-left: 2px solid var(--line); } .dg .dl { display: flex; gap: 6px; } .dg .dl span { flex: none; min-width: 3em; color: var(--muted); }
 .acc { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; } .acc th, .acc td { text-align: left; padding: 3px; border-top: 1px dashed var(--line); } .acc small { color: var(--muted); }
 .how summary { font-size: 12px; color: var(--muted); cursor: pointer; margin-top: 6px; }
 .flist .tag { font-size: 11px; padding: 0 4px; border-radius: 3px; background: #f2a65a; color: #3a1a00; }
@@ -9552,7 +9552,9 @@ const HUAQI_FOCUS = { 紫微: '被尊重', 天機: '想周全', 太陽: '主導'
 const NO_BORROW = ['擎羊', '陀羅', '火星', '鈴星', '文昌', '文曲']; // 守財書 2.6；運限羊陀落進空宮也不借
 const SUN_WANG = ['寅', '卯', '辰', '巳', '午', '未'];
 const LAYS = { 本: '本命', 大: '大限', 年: '流年' };
-// 一個交集主題的句子。b＝這一格地支，year 沒給就只看本命。回傳 { text, card }（card＝用到牌卡）。
+// 一個交集主題的說明，分行回傳（昆鴻 12/2：長沒關係，要分行）。b＝這一格地支，year 沒給就只看本命。
+// 回傳 { head, lines:[[標籤, 內容]], card, text }；card＝用到牌卡。
+const KIND_NAME = { 祿: '祿', 權: '化權', 科: '化科', 忌: '化忌', 羊: '擎羊', 陀: '陀羅', 火: '火星', 鈴: '鈴星', 空劫: '地空地劫' };
 function dieSentence(chart, b, topic, year) {
   const pal = x => chart.palaces[bi(x)], natal = pal(b).stars.map(s => s.name);
   const stems = { 本: chart.lunar.yearGanZhi[0] };
@@ -9560,38 +9562,39 @@ function dieSentence(chart, b, topic, year) {
   if (year) { const c = context(chart, year, 1); marks = c.marks.filter(x => x.b === b && x.lay !== '月' && x.k !== '鸞喜'); if (c.ds) stems.大 = c.ds; stems.年 = c.ys.stem; }
   else marks = context(chart, chart.lunar.year, 1).marks.filter(x => x.b === b && x.lay === '本' && x.k !== '鸞喜');
   for (const [lay, st] of Object.entries(stems)) for (const h of ['權', '科']) if (L.starBranch(chart, SIHUA_TABLE[st][h]) === b) marks.push({ b, k: h, lay });
-  // 本命火鈴分開說、空劫補進來
-  marks = marks.filter(x => x.k !== '火鈴');
+  marks = marks.filter(x => x.k !== '火鈴'); // 本命火鈴分開說、空劫補進來
   if (natal.includes('火星')) marks.push({ k: '火', lay: '本' });
   if (natal.includes('鈴星')) marks.push({ k: '鈴', lay: '本' });
   if (natal.includes('地空') || natal.includes('地劫')) marks.push({ k: '空劫', lay: '本' });
-  const bad = marks.filter(x => !['祿', '權', '科'].includes(x.k)), good = marks.filter(x => ['祿', '權', '科'].includes(x.k));
-  const label = ms => [...new Set(ms.map(x => (x.k === '火' ? '火星' : x.k === '鈴' ? '鈴星' : x.k === '羊' ? '擎羊' : x.k === '陀' ? '陀羅' : x.k === '空劫' ? '地空地劫' : x.k === '祿' ? '祿' : '化' + x.k) + (x.lay === '本' ? '' : `（${LAYS[x.lay]}）`)))].join('、');
-  const say = ms => [...new Set(ms.map(x => KIND_SAY[x.k]))].slice(0, 2).join('；'); // 只說前兩種，免得句子太長
-  let mains = pal(b).stars.filter(s => s.type === 'main').map(s => s.name), pre = '';
+  const isGood = x => ['祿', '權', '科'].includes(x.k);
+  const bad = marks.filter(x => !isGood(x)), good = marks.filter(isGood);
+  // 同一種星合成一行：擎羊（本命、流年）：意思
+  const byKind = ms => [...new Set(ms.map(x => x.k))].map(k => `${KIND_NAME[k]}（${[...new Set(ms.filter(x => x.k === k).map(x => LAYS[x.lay] || '本命'))].join('、')}）：${KIND_SAY[k]}`);
+  let mains = pal(b).stars.filter(s => s.type === 'main').map(s => s.name), head;
   if (!mains.length) {
-    const block = NO_BORROW.filter(n => natal.includes(n)).concat(marks.filter(x => x.lay !== '本' && (x.k === '羊' || x.k === '陀')).map(x => (x.k === '羊' ? '擎羊' : '陀羅') + `（${LAYS[x.lay]}）`));
-    if (block.length) pre = `空宮，有${[...new Set(block)].join('、')}，不借對宮`;
-    else { mains = pal(L.opposite(b)).stars.filter(s => s.type === 'main').map(s => s.name); pre = '借對宮'; }
-  }
+    const block = NO_BORROW.filter(n => natal.includes(n)).concat(marks.filter(x => x.lay !== '本' && (x.k === '羊' || x.k === '陀')).map(x => `${KIND_NAME[x.k]}（${LAYS[x.lay]}）`));
+    if (block.length) head = `空宮，有${[...new Set(block)].join('、')}，不借對宮`;
+    else { mains = pal(L.opposite(b)).stars.filter(s => s.type === 'main').map(s => s.name); head = `空宮，借對宮${mains.join('') || '（對宮也沒有主星）'}`; }
+  } else head = `這格${mains.join('')}`;
   const key = mains.length === 2 ? (SENT_UP[mains.join('')] ? mains.join('') : mains[1] + mains[0]) : mains[0];
-  let card = mains.length === 2, body = '';
-  if (topic === '身體') body = '作息規律、累了別硬撐' + (bad.length ? `；這格有${label(bad)}，多留意休息` : '');
-  else {
+  let card = mains.length === 2;
+  const lines = [];
+  if (topic === '身體') {
+    lines.push(['提醒', '作息規律、累了別硬撐']);
+    if (bad.length) lines.push(['注意', `這格有${[...new Set(bad.map(x => KIND_NAME[x.k]))].join('、')}，多留意休息`]);
+  } else {
     const note = topic === '錢' ? MONEY : topic === '工作' ? WORK : null;
-    const nt = note && mains.length && mains.every(m => note[m]) ? mains.map(m => note[m]).join('；') : null;
-    if (nt && mains.length === 2) card = false;
-    const base = !mains.length ? '' : nt ? nt : bad.length && !good.length ? SENT_DN[key] : SENT_UP[key];
-    const parts = [base];
-    if (good.length && !bad.length) parts.push(`有${label(good)}：${say(good)}`);
-    if (bad.length) parts.push(`${base ? '但' : ''}有${label(bad)}：${say(bad)}`);
-    body = parts.filter(Boolean).join('；');
+    if (note && mains.length && mains.every(m => note[m])) { mains.forEach(m => lines.push([mains.length > 1 ? m : '星性', note[m]])); card = false; }
+    else if (mains.length) lines.push(['星性', bad.length && !good.length ? SENT_DN[key] : SENT_UP[key]]);
+    if (!bad.length) byKind(good).forEach(t => lines.push(['好處', t])); // 吉凶都有＝只寫要注意（規則表第三節）
+    byKind(bad).forEach(t => lines.push(['注意', t]));
     const ak = ASP_KEY[topic], aux = ak ? ['文昌', '文曲', '左輔', '右弼', '天魁', '天鉞', '祿存'].filter(n => natal.includes(n)) : [];
-    if (aux.length) { body = [body, aux.slice(0, 1).map(n => n + '：' + AUX_ASP[n][ak])[0]].filter(Boolean).join('；'); card = true; }
-    if (!body) body = '以格內的星為主';
-    if (mains.length && SUN_WANG.includes(L.starBranch(chart, '太陽'))) body += `（太陽旺的盤：更執著於${mains.map(m => HUAQI_FOCUS[m]).join('、')}）`;
+    aux.forEach(n => lines.push([n, AUX_ASP[n][ak]]));
+    if (aux.length) card = true;
+    if (mains.length && SUN_WANG.includes(L.starBranch(chart, '太陽'))) lines.push(['太陽旺', `這張盤太陽在旺位，更執著於${mains.map(m => HUAQI_FOCUS[m]).join('、')}`]);
+    if (!lines.length) lines.push(['看法', '以格內的星為主']);
   }
-  return { text: mains.length ? `${pre ? pre + '，' : ''}這格${mains.join('')}——${body}` : `${pre}——${body}`, card };
+  return { head, lines, card, text: head + '｜' + lines.map(([a, t]) => a + '：' + t).join('｜') };
 }
 
 return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence };
@@ -10274,7 +10277,7 @@ function dieGong(b, lys) {
     <div class="muted">上面是這段時間發生的現象，最下面的本命是原因。交集只是幫你縮小範圍：同一個主題出現的層數越多越可能，最後還是要配合星曜和命主現況判斷。</div></div>`;
 }
 // 疊宮第三期（昆鴻 12/2）：每個交集主題配一句星曜句子；用到牌卡（雙星、輔星）標出來
-function dsHtml(b, g, seen) { const r = SC.dieSentence(chart, b, g, sel.year); if (seen.has(r.text)) return ''; seen.add(r.text); return `<div class="ds">${r.text}${r.card ? '<small class="muted">（含牌卡）</small>' : ''}</div>`; }
+function dsHtml(b, g, seen) { const r = SC.dieSentence(chart, b, g, sel.year); if (seen.has(r.text)) return ''; seen.add(r.text); return `<div class="ds"><b>${r.head}</b>${r.card ? '<small class="muted">（含牌卡）</small>' : ''}${r.lines.map(([k, t]) => `<div class="dl"><span>${k}</span>${t}</div>`).join('')}</div>`; }
 // 暗合（六合）：組合意思見 scan.js AMHE；有祿＝對方暗中幫你，有煞忌＝暗中牽絆
 function amheTxt(b) {
   const A = SC.amheOf(chart, b), o = A.o, st = chart.palaces[B.indexOf(o)].stars, ms = st.filter(x => x.type === 'main').map(x => x.name).join('') || '無主星';
