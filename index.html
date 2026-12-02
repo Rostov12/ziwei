@@ -9545,7 +9545,7 @@ const SENT_DN = {"紫微": "想一個人扛、聽不進別人意見，容易只�
 const AUX_ASP = {"文昌": {"love": "內心設限、關係謹慎、理性溝通", "career": "規則明確、思慮周全、按章行事", "social": "原則分明、界線清晰、理性交往", "wealth": "規範理財、思慮細緻、穩健操作"}, "文曲": {"love": "創意浪漫、情意綿綿、展現才華", "career": "靈感湧現、才華洋溢、細膩執行", "social": "魅力四射、心思細膩、浪漫人緣", "wealth": "創意生財、心思靈活、藝術投資"}, "左輔": {"love": "男性友助、情誼相挺、珍惜情緣", "career": "男性平輩助力可靠、合作共贏", "social": "義氣相挺、人緣助力、廣結善緣", "wealth": "男性友助、機遇共享、穩健合作"}, "右弼": {"love": "女性友助、溫柔支持、情誼加溫", "career": "女性平輩助力溫暖、合作順利", "social": "溫暖相助、人緣柔和、廣結善緣", "wealth": "女性友助、機遇溫柔、穩健合作"}, "天魁": {"love": "長輩指引、良緣可期、尊重建議", "career": "貴人提攜、機會穩健、虛心求教", "social": "長輩關照、益友相助、誠心請益", "wealth": "長輩指點、穩健增長、謹慎遵循"}, "天鉞": {"love": "女性長輩牽線、溫暖情誼、細水長流", "career": "女性貴人扶持、溫柔助力、長遠發展", "social": "女性長輩關懷、溫暖支持、情誼深厚", "wealth": "女性長輩指引、溫和助力、穩定增長"}, "火星": {"love": "熱情燃燒、易爆發、冷靜溝通", "career": "行動力強、易衝動、三思後行", "social": "直率坦誠、易衝突、注意言辭", "wealth": "投資積極、易冒險、謹慎評估"}, "鈴星": {"love": "細膩盤算、易計較、坦誠溝通", "career": "精打細算、易權衡、顧全大局", "social": "周詳考量、易防備、真心相待", "wealth": "精明理財、易吝嗇、適度付出"}, "擎羊": {"love": "堅持己見、易爭執、柔軟溝通", "career": "主張強烈、易固執、開放傾聽", "social": "捍衛立場、易衝突、求同存異", "wealth": "固守原則、易錯失、彈性調整"}, "陀羅": {"love": "舊事纏繞、難放手、轉化鑽研", "career": "瓶頸糾纏、難突破、深入研究", "social": "關係糾結、難理清、耐心梳理", "wealth": "困境纏身、難擺脫、精細分析"}, "空劫": {"love": "緣分虛空、努力成空、莫強求", "career": "計畫落空、付出白費、宜保守", "social": "承諾虛幻、付出無果、勿輕信", "wealth": "投資落空、努力白費、守成為上"}, "祿存": {"love": "對象/關係的優點被放大、缺點較能包容", "career": "本業優勢被強化、缺點影響降低、穩中得利", "social": "個人優點受肯定、缺點被體諒", "wealth": "守成穩利、優勢生財、缺點不傷本"}};
 const ASP_KEY = { 感情: 'love', 工作: 'career', 人際: 'social', 錢: 'wealth' };
 // 煞忌、祿權科一句話（輔星牌本義整句照放，正反兩面都寫）
-const KIND_SAY = { 祿: '機會變多、有多出來的好處', 權: '想主導、掌控，責任也變重', 科: '有名聲、貴人和助力', 忌: '心裡有空缺想填補，過程容易煩躁',
+const KIND_SAY = { 祿存: '加強主星的優點，缺點也比較能被接受', 化祿: '機會變多、有多出來的好處', 權: '想主導、掌控，責任也變重', 科: '有名聲、貴人和助力', 忌: '心裡有空缺想填補，過程容易煩躁',
   羊: '堅持己見、想衝破，但容易固執難溝通', 陀: '糾結放不下，但也可以轉成鑽研', 火: '行動力強、熱情，但容易一時衝動', 鈴: '精打細算、會謀劃，但容易顯得計較', 空劫: '最後容易落空，好事壞事都不容易完成' };
 // 太陽旺的盤：全部主星更執著於化氣（昆鴻 12/2，學會）
 const HUAQI_FOCUS = { 紫微: '被尊重', 天機: '想周全', 太陽: '主導', 武曲: '實際的錢', 天同: '自在安逸', 廉貞: '自我要求', 天府: '掌控', 太陰: '安全感', 貪狼: '想要的東西', 巨門: '心裡的不安', 天相: '規矩約定', 天梁: '照顧別人', 七殺: '目標', 破軍: '夢想' };
@@ -9554,22 +9554,26 @@ const SUN_WANG = ['寅', '卯', '辰', '巳', '午', '未'];
 const LAYS = { 本: '本命', 大: '大限', 年: '流年' };
 // 一個交集主題的說明，分行回傳（昆鴻 12/2：長沒關係，要分行）。b＝這一格地支，year 沒給就只看本命。
 // 回傳 { head, lines:[[標籤, 內容]], card, text }；card＝用到牌卡。
-const KIND_NAME = { 祿: '祿', 權: '化權', 科: '化科', 忌: '化忌', 羊: '擎羊', 陀: '陀羅', 火: '火星', 鈴: '鈴星', 空劫: '地空地劫' };
+const KIND_NAME = { 祿存: '祿存', 化祿: '化祿', 權: '化權', 科: '化科', 忌: '化忌', 羊: '擎羊', 陀: '陀羅', 火: '火星', 鈴: '鈴星', 空劫: '地空地劫' };
 function dieSentence(chart, b, topic, year) {
   const pal = x => chart.palaces[bi(x)], natal = pal(b).stars.map(s => s.name);
   const stems = { 本: chart.lunar.yearGanZhi[0] };
-  let marks = [], luCun = natal.includes('祿存');
-  if (year) { const c = context(chart, year, 1); marks = c.marks.filter(x => x.b === b && x.lay !== '月' && x.k !== '鸞喜'); if (c.ds) { stems.大 = c.ds; luCun ||= L.daxianStars(c.ds).大祿 === b; } stems.年 = c.ys.stem; luCun ||= L.liunianStars(c.ys.stem, c.ys.branch).年祿 === b; }
+  let marks = [];
+  if (year) { const c = context(chart, year, 1); marks = c.marks.filter(x => x.b === b && x.lay !== '月' && x.k !== '鸞喜'); if (c.ds) stems.大 = c.ds; stems.年 = c.ys.stem; }
   else marks = context(chart, chart.lunar.year, 1).marks.filter(x => x.b === b && x.lay === '本' && x.k !== '鸞喜');
-  for (const [lay, st] of Object.entries(stems)) for (const h of ['權', '科']) if (L.starBranch(chart, SIHUA_TABLE[st][h]) === b) marks.push({ b, k: h, lay });
+  marks = marks.filter(x => x.k !== '祿'); // context 的「祿」混了祿存和化祿，這裡分開重算（昆鴻 12/2）
+  if (natal.includes('祿存')) marks.push({ b, k: '祿存', lay: '本' });
+  if (year) { const c = context(chart, year, 1); if (c.ds && L.daxianStars(c.ds).大祿 === b) marks.push({ b, k: '祿存', lay: '大' }); if (L.liunianStars(c.ys.stem, c.ys.branch).年祿 === b) marks.push({ b, k: '祿存', lay: '年' }); }
+  for (const [lay, st] of Object.entries(stems)) for (const h of ['祿', '權', '科']) if (L.starBranch(chart, SIHUA_TABLE[st][h]) === b) marks.push({ b, k: h === '祿' ? '化祿' : h, lay });
   marks = marks.filter(x => x.k !== '火鈴'); // 本命火鈴分開說、空劫補進來
   if (natal.includes('火星')) marks.push({ k: '火', lay: '本' });
   if (natal.includes('鈴星')) marks.push({ k: '鈴', lay: '本' });
   if (natal.includes('地空') || natal.includes('地劫')) marks.push({ k: '空劫', lay: '本' });
-  const isGood = x => ['祿', '權', '科'].includes(x.k);
+  const isGood = x => ['祿存', '化祿', '權', '科'].includes(x.k);
   const bad = marks.filter(x => !isGood(x)), good = marks.filter(isGood);
   // 同一種星合成一行：擎羊（本命、流年）：意思
-  const byKind = ms => [...new Set(ms.map(x => x.k))].map(k => `${KIND_NAME[k]}（${[...new Set(ms.filter(x => x.k === k).map(x => LAYS[x.lay] || '本命'))].join('、')}）：${KIND_SAY[k]}`);
+  const ORDER = ['祿存', '化祿', '權', '科', '忌', '羊', '陀', '火', '鈴', '空劫'];
+  const byKind = ms => [...new Set(ms.map(x => x.k))].sort((p, q) => ORDER.indexOf(p) - ORDER.indexOf(q)).map(k => `${KIND_NAME[k]}（${[...new Set(ms.filter(x => x.k === k).map(x => LAYS[x.lay] || '本命'))].join('、')}）：${KIND_SAY[k]}`);
   let mains = pal(b).stars.filter(s => s.type === 'main').map(s => s.name), head;
   if (!mains.length) {
     const block = NO_BORROW.filter(n => natal.includes(n)).concat(marks.filter(x => x.lay !== '本' && (x.k === '羊' || x.k === '陀')).map(x => `${KIND_NAME[x.k]}（${LAYS[x.lay]}）`));
@@ -9594,7 +9598,7 @@ function dieSentence(chart, b, topic, year) {
     // 四化一體兩面（大耕菁英04，昆鴻 12/2）：同宮才算，是疊加不是取代
     const hua = new Set(Object.values(stems).flatMap(st => ['祿', '權', '科', '忌'].filter(h => L.starBranch(chart, SIHUA_TABLE[st][h]) === b)));
     const sha = [...new Set(bad.filter(x => x.k !== '忌').map(x => KIND_NAME[x.k]))];
-    if (hua.has('科') && luCun) lines.push(['轉化', '化科遇祿存：表面做到的事，可以提升成真正兌現（等同化祿）']);
+    if (hua.has('科') && marks.some(x => x.k === '祿存')) lines.push(['轉化', '化科遇祿存：表面做到的事，可以提升成真正兌現（等同化祿）']);
     if (hua.has('權') && sha.length) lines.push(['轉化', `化權遇${sha.join('、')}：控制用過頭、被情緒帶著走時，會呈現化忌的狀態`]);
     const tuoHuo = ['陀羅', '火星'].filter(n => sha.includes(n));
     if (hua.has('祿') && tuoHuo.length) lines.push(['轉化', `化祿遇${tuoHuo.join('、')}：${tuoHuo.map(n => n === '陀羅' ? '給得不甘願、拖泥帶水' : '給了卻後繼無力').join('，或')}時，會退成化科（樣子有做到）`]);
