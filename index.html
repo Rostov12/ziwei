@@ -10029,11 +10029,11 @@ function renderEvents() {
       <button data-evdel="${i}" aria-label="刪除這筆" style="float:right">刪</button><br><small>${k.pal ? `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${yes(k.mon)}</small></li>` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}</small></li>` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}</small></li>`}`; });
   const n = evs.length, ny = evs.filter(e => evCheck(e).yr).length;
   el.innerHTML = `<h3>事件紀錄</h3>
-    <div class="evform"><input type="date" id="evd" aria-label="國曆日期"><select id="evt" aria-label="宮位或線"><optgroup label="單一宮位">${SC.EV_PALS.filter(t => t.endsWith('宮')).map(t => `<option>${t}</option>`).join('')}</optgroup><optgroup label="線">${SC.EV_PALS.filter(t => t.endsWith('線')).map(t => `<option>${t}</option>`).join('')}</optgroup></select>
+    <div class="evform"><input type="date" id="evd" aria-label="國曆日期"><select id="evt" aria-label="哪條線">${SC.EV_PALS.filter(t => t.endsWith('線')).map(t => `<option>${t}</option>`).join('')}</select>
       <select id="evr" aria-label="是誰的事">${REL.map(([r]) => `<option>${r}</option>`).join('')}</select>
       <input type="text" id="evx" placeholder="發生什麼（例：開刀、分手）"><button id="evadd" class="primary">記下</button></div>
     ${n ? `<ul class="flist">${rows.join('')}</ul>` : ''}
-    <div class="muted">記${cur.name}或家人過去發生的事（國曆日期；長輩的事選「父親／母親」會用立太極看）。${n ? `已記 ${n} 件，流年有標 ${ny} 件。` : ''}有標＝大限：大限命宮疊到這宮／線；流年：流年或小限命宮疊到，或雙羊、雙陀、雙忌落在這裡；那個月：流月命宮走進流年同名宮位。事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</div>
+    <div class="muted">記${cur.name}或家人過去發生的事（國曆日期；長輩的事選「父親／母親」會用立太極看）。${n ? `已記 ${n} 件，流年有標 ${ny} 件。` : ''}有標＝大限：大限命宮疊到這條線；流年：流年或小限命宮疊到，或雙羊、雙陀、雙忌落在這裡；那個月：流月命宮走進流年同名宮位。事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</div>
     <button id="accbtn">準確度報表（全部名單）</button><div id="acc"></div>`;
 }
 $('#events').addEventListener('click', e => {
