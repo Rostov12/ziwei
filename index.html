@@ -8683,7 +8683,7 @@ dialog::backdrop { background: #0007; }
 .flist .say, .scan .say { font-size: 13px; line-height: 1.6; margin-top: 2px; white-space: pre-line; }
 .key .kh { font-weight: 700; margin-top: 4px; } .key ul { margin: 0; padding-left: 1.2em; } .key li { margin: 1px 0; }
 .lines { white-space: pre-line; }
-.dg { font-size: 13px; line-height: 1.7; background: var(--bg); border-radius: 6px; padding: 6px 8px; margin: 6px 0; } .dg .kh { font-weight: 700; margin-top: 4px; } .dg ol { margin: 0; padding-left: 1.4em; }
+.dg { font-size: 13px; line-height: 1.7; background: var(--bg); border-radius: 6px; padding: 6px 8px; margin: 6px 0; } .dg .kh { font-weight: 700; margin-top: 4px; } .dg ol { margin: 0; padding-left: 1.4em; } .dg .ds { color: var(--ink); opacity: .85; margin: 2px 0 4px; }
 .acc { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; } .acc th, .acc td { text-align: left; padding: 3px; border-top: 1px dashed var(--line); } .acc small { color: var(--muted); }
 .how summary { font-size: 12px; color: var(--muted); cursor: pointer; margin-top: 6px; }
 .flist .tag { font-size: 11px; padding: 0 4px; border-radius: 3px; background: #f2a65a; color: #3a1a00; }
@@ -9537,7 +9537,64 @@ function taisui(chart, year) {
   return { gz: g.stem + g.branch, pos: nm[g.branch], hua, lu: nm[s.年祿], yang: nm[s.年羊], tuo: nm[s.年陀], risky, worse };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui };
+// ── 疊宮連連看第三期：星曜句子（規則與審定文字見 docs/疊宮句子-規則表草稿.md，昆鴻 12/2 定案）──
+// 正面／落差句：單星 14＋雙星 24（雙星出自牌卡）；錢、工作改用大耕筆記 MONEY／WORK。
+const SENT_UP = {"紫微": "重尊嚴、有領導力，想被尊重；身邊有人輔佐時最能發揮", "天機": "善良、腦筋動得快、邏輯好，遇到運限常有轉變或轉機", "太陽": "主動熱情、想主導，願意付出照亮別人", "武曲": "務實、剛毅認真，靠踏實付出換來錢", "天同": "有赤子之心、不計較，心寬能化解不順", "廉貞": "自律機敏、對自己有要求，影響力強", "天府": "務實有謀略、重實際掌控，懂得規劃與守成", "太陰": "心思細膩溫柔、重家庭，靠慢慢儲蓄累積安全感", "貪狼": "多才多藝、人緣廣，興趣和慾望多，懂得享受", "巨門": "心裡有點不安，因此好學、口才好、能言善道", "天相": "重承諾和規矩，善溝通協調，也講究儀容品味", "天梁": "愛照顧人、博學老成，常扮演貴人，也能幫人化解麻煩", "七殺": "有決心、果斷敢衝，認定目標就不惜代價去做", "破軍": "為夢想敢打破舊規矩，開創新局", "紫微天府": "面子裡子都要，有領導魅力也重實際掌控，有團隊時更強", "紫微貪狼": "興趣廣、懂享受、生活講究，也有宗教緣", "紫微天相": "很有自己的原則，希望人生照自己的規矩走，也想和人好好相處；需要被尊重", "紫微七殺": "務實又堅忍，認定目標就守住崗位、奮力一拚", "紫微破軍": "豪氣、有企圖心，敢開創大格局，做事不太計成敗、為夢想而做", "廉貞貪狼": "聰明風趣、反應快，人緣好、常是眾人焦點，桃花特質強", "廉貞天府": "機靈又懂謀略，守好規矩就能穩穩做出成績", "廉貞天相": "自律又重承諾，善協調、善用人脈", "廉貞七殺": "目標感強、能扛硬仗，越難越有狠勁", "廉貞破軍": "有創意、有企圖心，會用人際手腕加上行動力完成計畫", "武曲天府": "有宏觀規劃、內心堅持，能按部就班完成計畫，努力就有成就與錢", "武曲貪狼": "用務實的態度追求想要的東西，鎖定目標慢慢鑽研，大器晚成", "武曲天相": "不再孤軍奮鬥，有人脈和組織能力幫忙賺錢", "武曲七殺": "執行力強、做事果決有魄力，照規矩辦事、堅持己見", "武曲破軍": "敢在錢和局面上大破大立，衝勁十足", "太陽太陰": "外表熱情、內心細膩，剛柔兼具", "太陽巨門": "博學多才、口才好，願意把心裡的想法說出來", "太陽天梁": "聰明博學、熱心助人、重原則，有貴人守護", "天機太陰": "思慮豐富又不孤單，有人緣", "天機巨門": "聰明博學，常是很好的策士、顧問", "天機天梁": "善於思考、有智慧，但行動力比較弱", "天同太陰": "溫柔善良、有福也有財；兩顆同性質的星同宮，過旺反而不佳", "天同巨門": "浪漫善良的特質比較收斂，感情問題反而少一些", "天同天梁": "內心純真、成熟善良，遇到難關最後都能化險為夷"};
+const SENT_DN = {"紫微": "想一個人扛、聽不進別人意見，容易只顧面子，裡面撐得很累", "天機": "想太多、一直改主意，聰明用在擔心上，事情定不下來", "太陽": "付出很多卻覺得沒被看見，容易硬撐場面、累到自己", "武曲": "對錢和事情繃得太緊、不講情面，越想守住越計較", "天同": "想偷懶、逃避麻煩，遇到壓力就想躲，事情拖著不面對", "廉貞": "情緒和自制力容易失控，衝動時會挑戰規矩，自己卻不覺得有問題", "天府": "想很多卻下不了決定，想掌控的掌控不住，存下的容易漏掉", "太陰": "不安全感放大、心事悶在心裡，情緒內耗，錢也比較難守", "貪狼": "想要的太多、容易分心，沉迷享樂，感情上也容易起波瀾", "巨門": "不安感變重，不是悶著不說，就是說了惹口舌、互相猜疑", "天相": "約定容易被打破、規矩守不住，容易因為文件或承諾惹出不愉快", "天梁": "容易愛說教、擺姿態，照顧別人反而變成負擔，幫了忙不一定換來感謝", "七殺": "衝太快、太硬，壓力大時一個人做決定，聽不進勸", "破軍": "想打掉重來卻還沒想好怎麼建，衝動花費，消耗比收穫多", "紫微天府": "對自己要求太高、太強勢，人際容易有摩擦；想掌控的落空時壓力很大，也要留意破財", "紫微貪狼": "容易被身邊的人帶著走、忘了原本的目標；在感情和享樂上分心，雄心變小", "紫微天相": "想要大家照自己的意思走、喜歡被捧，人際容易散掉；約定沒守好，容易有文書糾紛", "紫微七殺": "一個人硬撐、硬拚，聽不進建議，目標壓力很大", "紫微破軍": "覺得自己一個人就能完成、不需要幫手，結果孤立無援，局面容易生變", "廉貞貪狼": "表面人緣好、有魅力，底下的慾望和算計一失控就會露出來", "廉貞天府": "看起來很會規劃，實際力道不夠；容易想走捷徑、不照規矩，要小心法律或文書問題", "廉貞天相": "自律鬆掉、規矩沒守住，人脈變成是非，承諾難兌現", "廉貞七殺": "機會來得快也去得快，精神緊繃，衝動下容易做出不理智的決定", "廉貞破軍": "為了夢想想鑽漏洞、用旁門手段，容易衝動不計後果，惹出官非", "武曲天府": "規劃不足、判斷失誤，努力卻白忙；太在乎利益讓溝通卡住、錯過機會，也要防破財", "武曲貪狼": "想要的很多，卻不知道該用什麼方法、方向也可能錯，務實和慾望互相拉扯", "武曲天相": "容易跟人有金錢糾紛，或因為錢的事傷到人際關係", "武曲七殺": "不調整做法、硬撞上去，太剛容易折；做事不夠圓滑，別人容易質疑", "武曲破軍": "花錢、做決定只求一時痛快，沒想清楚，事後才發現錢或情緒出了狀況", "太陽太陰": "情緒起伏大、陰晴不定，心裡矛盾，精神容易疲累", "太陽巨門": "熱情和口才發揮不出來，不是悶著不說，就是一開口就傷人", "太陽天梁": "熱心變成說教、原則變成固執，像個難溝通的長輩", "天機太陰": "心思和感情容易往暗處走，例如不能公開的關係，或把聰明用在算計上", "天機巨門": "聰明加上孤傲，容易鑽牛角尖、猜疑別人，想太多內耗自己", "天機天梁": "點子太多停不下來，愛出主意、到處跑，卻不一定落實", "天同太陰": "溫柔變成優柔寡斷，感情容易混亂、情緒起伏", "天同巨門": "一直在等一段理想的感情，做決定容易被情緒帶著走", "天同天梁": "福氣太多反而優柔、依賴別人，問題化解了又跟著冒出新的"};
+// 輔星四面向（昆鴻親撰《輔星牌解釋》，只用在感情／工作／人際／錢）
+const AUX_ASP = {"文昌": {"love": "內心設限、關係謹慎、理性溝通", "career": "規則明確、思慮周全、按章行事", "social": "原則分明、界線清晰、理性交往", "wealth": "規範理財、思慮細緻、穩健操作"}, "文曲": {"love": "創意浪漫、情意綿綿、展現才華", "career": "靈感湧現、才華洋溢、細膩執行", "social": "魅力四射、心思細膩、浪漫人緣", "wealth": "創意生財、心思靈活、藝術投資"}, "左輔": {"love": "男性友助、情誼相挺、珍惜情緣", "career": "男性平輩助力可靠、合作共贏", "social": "義氣相挺、人緣助力、廣結善緣", "wealth": "男性友助、機遇共享、穩健合作"}, "右弼": {"love": "女性友助、溫柔支持、情誼加溫", "career": "女性平輩助力溫暖、合作順利", "social": "溫暖相助、人緣柔和、廣結善緣", "wealth": "女性友助、機遇溫柔、穩健合作"}, "天魁": {"love": "長輩指引、良緣可期、尊重建議", "career": "貴人提攜、機會穩健、虛心求教", "social": "長輩關照、益友相助、誠心請益", "wealth": "長輩指點、穩健增長、謹慎遵循"}, "天鉞": {"love": "女性長輩牽線、溫暖情誼、細水長流", "career": "女性貴人扶持、溫柔助力、長遠發展", "social": "女性長輩關懷、溫暖支持、情誼深厚", "wealth": "女性長輩指引、溫和助力、穩定增長"}, "火星": {"love": "熱情燃燒、易爆發、冷靜溝通", "career": "行動力強、易衝動、三思後行", "social": "直率坦誠、易衝突、注意言辭", "wealth": "投資積極、易冒險、謹慎評估"}, "鈴星": {"love": "細膩盤算、易計較、坦誠溝通", "career": "精打細算、易權衡、顧全大局", "social": "周詳考量、易防備、真心相待", "wealth": "精明理財、易吝嗇、適度付出"}, "擎羊": {"love": "堅持己見、易爭執、柔軟溝通", "career": "主張強烈、易固執、開放傾聽", "social": "捍衛立場、易衝突、求同存異", "wealth": "固守原則、易錯失、彈性調整"}, "陀羅": {"love": "舊事纏繞、難放手、轉化鑽研", "career": "瓶頸糾纏、難突破、深入研究", "social": "關係糾結、難理清、耐心梳理", "wealth": "困境纏身、難擺脫、精細分析"}, "空劫": {"love": "緣分虛空、努力成空、莫強求", "career": "計畫落空、付出白費、宜保守", "social": "承諾虛幻、付出無果、勿輕信", "wealth": "投資落空、努力白費、守成為上"}, "祿存": {"love": "對象/關係的優點被放大、缺點較能包容", "career": "本業優勢被強化、缺點影響降低、穩中得利", "social": "個人優點受肯定、缺點被體諒", "wealth": "守成穩利、優勢生財、缺點不傷本"}};
+const ASP_KEY = { 感情: 'love', 工作: 'career', 人際: 'social', 錢: 'wealth' };
+// 煞忌、祿權科一句話（輔星牌本義整句照放，正反兩面都寫）
+const KIND_SAY = { 祿: '機會變多、有多出來的好處', 權: '想主導、掌控，責任也變重', 科: '有名聲、貴人和助力', 忌: '心裡有空缺想填補，過程容易煩躁',
+  羊: '堅持己見、想衝破，但容易固執難溝通', 陀: '糾結放不下，但也可以轉成鑽研', 火: '行動力強、熱情，但容易一時衝動', 鈴: '精打細算、會謀劃，但容易顯得計較', 空劫: '最後容易落空，好事壞事都不容易完成' };
+// 太陽旺的盤：全部主星更執著於化氣（昆鴻 12/2，學會）
+const HUAQI_FOCUS = { 紫微: '被尊重', 天機: '想周全', 太陽: '主導', 武曲: '實際的錢', 天同: '自在安逸', 廉貞: '自我要求', 天府: '掌控', 太陰: '安全感', 貪狼: '想要的東西', 巨門: '心裡的不安', 天相: '規矩約定', 天梁: '照顧別人', 七殺: '目標', 破軍: '夢想' };
+const NO_BORROW = ['擎羊', '陀羅', '火星', '鈴星', '文昌', '文曲']; // 守財書 2.6；運限羊陀落進空宮也不借
+const SUN_WANG = ['寅', '卯', '辰', '巳', '午', '未'];
+const LAYS = { 本: '本命', 大: '大限', 年: '流年' };
+// 一個交集主題的句子。b＝這一格地支，year 沒給就只看本命。回傳 { text, card }（card＝用到牌卡）。
+function dieSentence(chart, b, topic, year) {
+  const pal = x => chart.palaces[bi(x)], natal = pal(b).stars.map(s => s.name);
+  const stems = { 本: chart.lunar.yearGanZhi[0] };
+  let marks = [];
+  if (year) { const c = context(chart, year, 1); marks = c.marks.filter(x => x.b === b && x.lay !== '月' && x.k !== '鸞喜'); if (c.ds) stems.大 = c.ds; stems.年 = c.ys.stem; }
+  else marks = context(chart, chart.lunar.year, 1).marks.filter(x => x.b === b && x.lay === '本' && x.k !== '鸞喜');
+  for (const [lay, st] of Object.entries(stems)) for (const h of ['權', '科']) if (L.starBranch(chart, SIHUA_TABLE[st][h]) === b) marks.push({ b, k: h, lay });
+  // 本命火鈴分開說、空劫補進來
+  marks = marks.filter(x => x.k !== '火鈴');
+  if (natal.includes('火星')) marks.push({ k: '火', lay: '本' });
+  if (natal.includes('鈴星')) marks.push({ k: '鈴', lay: '本' });
+  if (natal.includes('地空') || natal.includes('地劫')) marks.push({ k: '空劫', lay: '本' });
+  const bad = marks.filter(x => !['祿', '權', '科'].includes(x.k)), good = marks.filter(x => ['祿', '權', '科'].includes(x.k));
+  const label = ms => [...new Set(ms.map(x => (x.k === '火' ? '火星' : x.k === '鈴' ? '鈴星' : x.k === '羊' ? '擎羊' : x.k === '陀' ? '陀羅' : x.k === '空劫' ? '地空地劫' : x.k === '祿' ? '祿' : '化' + x.k) + (x.lay === '本' ? '' : `（${LAYS[x.lay]}）`)))].join('、');
+  const say = ms => [...new Set(ms.map(x => KIND_SAY[x.k]))].slice(0, 2).join('；'); // 只說前兩種，免得句子太長
+  let mains = pal(b).stars.filter(s => s.type === 'main').map(s => s.name), pre = '';
+  if (!mains.length) {
+    const block = NO_BORROW.filter(n => natal.includes(n)).concat(marks.filter(x => x.lay !== '本' && (x.k === '羊' || x.k === '陀')).map(x => (x.k === '羊' ? '擎羊' : '陀羅') + `（${LAYS[x.lay]}）`));
+    if (block.length) pre = `空宮，有${[...new Set(block)].join('、')}，不借對宮`;
+    else { mains = pal(L.opposite(b)).stars.filter(s => s.type === 'main').map(s => s.name); pre = '借對宮'; }
+  }
+  const key = mains.length === 2 ? (SENT_UP[mains.join('')] ? mains.join('') : mains[1] + mains[0]) : mains[0];
+  let card = mains.length === 2, body = '';
+  if (topic === '身體') body = '作息規律、累了別硬撐' + (bad.length ? `；這格有${label(bad)}，多留意休息` : '');
+  else {
+    const note = topic === '錢' ? MONEY : topic === '工作' ? WORK : null;
+    const nt = note && mains.length && mains.every(m => note[m]) ? mains.map(m => note[m]).join('；') : null;
+    if (nt && mains.length === 2) card = false;
+    const base = !mains.length ? '' : nt ? nt : bad.length && !good.length ? SENT_DN[key] : SENT_UP[key];
+    const parts = [base];
+    if (good.length && !bad.length) parts.push(`有${label(good)}：${say(good)}`);
+    if (bad.length) parts.push(`${base ? '但' : ''}有${label(bad)}：${say(bad)}`);
+    body = parts.filter(Boolean).join('；');
+    const ak = ASP_KEY[topic], aux = ak ? ['文昌', '文曲', '左輔', '右弼', '天魁', '天鉞', '祿存'].filter(n => natal.includes(n)) : [];
+    if (aux.length) { body = [body, aux.slice(0, 1).map(n => n + '：' + AUX_ASP[n][ak])[0]].filter(Boolean).join('；'); card = true; }
+    if (!body) body = '以格內的星為主';
+    if (mains.length && SUN_WANG.includes(L.starBranch(chart, '太陽'))) body += `（太陽旺的盤：更執著於${mains.map(m => HUAQI_FOCUS[m]).join('、')}）`;
+  }
+  return { text: mains.length ? `${pre ? pre + '，' : ''}這格${mains.join('')}——${body}` : `${pre}——${body}`, card };
+}
+
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10205,16 +10262,19 @@ function dieGong(b, lys) {
   // 交集：同一個主題出現在幾層（連連看）
   const tags = {};
   keep.forEach((ms, i) => ms.forEach(([t, tg]) => tg.split(' ').forEach(g => ((tags[g] ||= {})[i] ||= []).push(t))));
+  const seen = new Set(); // 不同主題同一句只顯示一次
   const top = Object.entries(tags).filter(([, by]) => Object.keys(by).length >= 2).sort((x, y) => Object.keys(y[1]).length - Object.keys(x[1]).length).slice(0, 3);
   const ms = sel.year ? [...new Set(SC.context(chart, sel.year, 1).marks.filter(x => x.b === b && x.lay !== '月').map(x => LAY_NAME[x.lay] + MK_NAME[x.k]))] : [];
   const mains = chart.palaces[B.indexOf(b)].stars.filter(x => x.type === 'main').map(x => x.name).join('') || '無主星';
   const pn = chart.palaces[B.indexOf(b)].name, yd = sel.year && SC.yinDong(chart, sel.year).some(x => [x.pal, x.opp].includes(pn));
   return `<div class="dg"><div class="kh">疊宮連連看</div>${rows.map(([lb, nm], i) => `<div><b>${lb}${nm}</b><small>${SIX_IN.includes(nm) ? '六內' : '六外'}</small>${i === 0 ? '（現象）' : i === rows.length - 1 ? '（原因）' : ''}：${keep[i].map(m => m[0]).join('／')}</div>`).join('')}
     <div>這一格：${mains}${ms.length ? `；${ms.join('、')}` : ''}${yd ? '　<b>這條線今年有引動（有感），優先看</b>' : ''}</div>
-    <div class="kh">可能的交集</div>${top.length ? `<ol>${top.map(([g, by]) => `<li><b>${g}</b>（${Object.keys(by).length} 層）：${Object.entries(by).map(([i, ts]) => `${rows[i][0]}${rows[i][1]}「${ts.join('、')}」`).join(' × ')}</li>`).join('')}</ol>` : '<div>幾層之間沒有共同主題，各層分開看。</div>'}
+    <div class="kh">可能的交集</div>${top.length ? `<ol>${top.map(([g, by]) => `<li><b>${g}</b>（${Object.keys(by).length} 層）：${Object.entries(by).map(([i, ts]) => `${rows[i][0]}${rows[i][1]}「${ts.join('、')}」`).join(' × ')}${dsHtml(b, g, seen)}</li>`).join('')}</ol>` : '<div>幾層之間沒有共同主題，各層分開看。</div>'}
     ${skipped.length ? `<div class="muted">依現況略過：${skipped.join('、')}</div>` : !cur.kids && !cur.father && !cur.withMom ? '<div class="muted">在命主資料填「小孩、父親、跟母親」，可以自動刪掉不合的意思。</div>' : ''}
     <div class="muted">上面是這段時間發生的現象，最下面的本命是原因。交集只是幫你縮小範圍：同一個主題出現的層數越多越可能，最後還是要配合星曜和命主現況判斷。</div></div>`;
 }
+// 疊宮第三期（昆鴻 12/2）：每個交集主題配一句星曜句子；用到牌卡（雙星、輔星）標出來
+function dsHtml(b, g, seen) { const r = SC.dieSentence(chart, b, g, sel.year); if (seen.has(r.text)) return ''; seen.add(r.text); return `<div class="ds">${r.text}${r.card ? '<small class="muted">（含牌卡）</small>' : ''}</div>`; }
 // 暗合（六合）：組合意思見 scan.js AMHE；有祿＝對方暗中幫你，有煞忌＝暗中牽絆
 function amheTxt(b) {
   const A = SC.amheOf(chart, b), o = A.o, st = chart.palaces[B.indexOf(o)].stars, ms = st.filter(x => x.type === 'main').map(x => x.name).join('') || '無主星';
