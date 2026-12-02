@@ -8640,7 +8640,15 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* 表單 */
 dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); width: min(520px, 94vw); padding: 14px; }
 dialog::backdrop { background: #0007; }
-#ov, #hp, #cat { width: min(720px, 96vw); }
+#ov, #hp, #cat, #cal { width: min(720px, 96vw); }
+#calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 12px; }
+#calgrid .h { text-align: center; color: var(--muted); }
+#calgrid button { min-height: 52px; padding: 2px; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 4px; line-height: 1.25; }
+#calgrid button b { font-size: 14px; } #calgrid small { display: block; color: var(--muted); font-size: 10px; }
+#calgrid .jq { color: var(--flow); } #calgrid .si { color: var(--tj); font-weight: 700; }
+#calgrid .good { background: color-mix(in srgb, var(--lu) 22%, var(--panel)); } #calgrid .bad { background: color-mix(in srgb, var(--ji) 18%, var(--panel)); }
+#calgrid .month { opacity: .45; } #calgrid .on { outline: 2px solid var(--btn); } #calgrid .ch { color: var(--ji); }
+#calday { font-size: 13px; margin-top: 8px; } #calday p { margin: 3px 0; } #calday .muted { color: var(--muted); font-size: 12px; }
 #cat h4 { margin: 10px 0 4px; font-size: 14px; } #cat button[data-cat] { margin: 2px 4px 2px 0; font-size: 12px; min-height: 30px; } #cat small { display: block; color: var(--muted); font-size: 11px; margin: -2px 0 4px; }
 .nx { background: var(--panel); color: var(--ink); border: 1px solid var(--line); } .nx summary { cursor: pointer; } .nx button { margin: 4px 4px 0 0; font-size: 12px; min-height: 30px; }
 #hp h4 { margin: 10px 0 4px; font-size: 14px; } #hp p { margin: 2px 0; font-size: 13px; } #hp .muted { font-size: 12px; color: var(--muted); }
@@ -8747,6 +8755,7 @@ dialog::backdrop { background: #0007; }
     <button value="del">刪除目前命主</button>
     <button value="cat">命例分類（天干、盤型、格局、標籤）</button>
     <button value="hp">合盤（兩個人）</button>
+    <button value="cal">萬年曆＋擇日</button>
     <button value="png">存成圖片（盤＋要注意）</button>
     <button value="export" id="expbtn">匯出備份檔</button>
     <button value="import">匯入備份檔</button>
@@ -8775,6 +8784,12 @@ dialog::backdrop { background: #0007; }
   <div class="ovhead" style="font-size:13px">只知道對方出生年？<input id="tsy" type="number" inputmode="numeric" placeholder="西元年，如 1990" style="width:9em">看<b id="tsa"></b>的太歲入卦</div>
   <div id="tsbody"></div>
   <div id="hpbody"></div>
+</dialog>
+<dialog id="cal">
+  <div class="ovhead"><b>萬年曆＋擇日</b><button data-calm="-1" aria-label="上個月">◀</button><b id="calym"></b><button data-calm="1" aria-label="下個月">▶</button>
+    <select id="calk" aria-label="擇日看哪條線"><option value="">只看曆法</option></select><span class="sp"></span><button data-calclose>關閉</button></div>
+  <div class="ovhead" id="calwho" style="font-size:13px"></div>
+  <div id="calgrid"></div><div id="calday"></div>
 </dialog>
 <input type="file" id="file" accept=".json,application/json" hidden>
 
@@ -9095,7 +9110,7 @@ function flowDate(date) {
   let year = l.getYear(), month = Math.abs(l.getMonth());
   const day = l.getDay(), leap = l.getMonth() < 0;
   if (leap && day > 15 && ++month > 12) { month = 1; year++; }
-  return { year, month, day, leap, monthStem: l.getMonthGan(), dayStem: l.getDayGan() };
+  return { year, month, day, leap, monthStem: l.getMonthGan(), dayStem: l.getDayGan(), dayBranch: l.getDayZhi() };
 }
 // 農曆某日對應的國曆（顯示用）。
 function solarOf(lunarYear, month, day) {
@@ -9109,7 +9124,32 @@ function liuyueStars(stem) {
   return { 月祿: lu, 月羊: sh(1), 月陀: sh(-1), 月魁: KY[stem][0], 月鉞: KY[stem][1] };
 }
 
-const L = { namesFrom, birthSolar, shiSui, xuSui, daxianList, daxianAt, yearsOfDaxian, xiaoxian, yearGZ, liuyueBranch, doujun, liuriBranch, lunarMonthDays, liunianStars, starBranch, flyFrom, flyInto, opposite, huaOf, lunarOf, xiaoxianAges, mingShenZhu, monthStem, dayStems, monthStemChanges, daxianStars, flowDate, solarOf, liuyueStars };
+// 四立四化主軸（昆鴻 12/2 口述菁英班，筆記未找到出處，只顯示不計分）：立春起化祿、立夏化權、立秋化科、立冬化忌；
+// 年份以立春分（立冬到隔年立春仍算今年化忌）。
+const JIE_HUA = { 立春: '祿', 驚蟄: '祿', 清明: '祿', 立夏: '權', 芒種: '權', 小暑: '權', 立秋: '科', 白露: '科', 寒露: '科', 立冬: '忌', 大雪: '忌', 小寒: '忌' };
+const SIMP_JIE = { 惊蛰: '驚蟄', 芒种: '芒種' };
+function seasonHua(date) {
+  const l = Solar.fromYmd(date.getFullYear(), date.getMonth() + 1, date.getDate()).getLunar();
+  let i = 0, j = l.getPrevJie(true);
+  const name = n => SIMP_JIE[n] || n;
+  while (!['立春', '立夏', '立秋', '立冬'].includes(name(j.getName())) && i++ < 4) { const s = j.getSolar().next(-1); j = s.getLunar().getPrevJie(true); }
+  const stem = l.getYearGanByLiChun(), hua = JIE_HUA[name(j.getName())];
+  return { hua, from: name(j.getName()), stem, branch: l.getYearZhiByLiChun(), star: SIHUA_TABLE[stem][hua] };
+}
+
+// 黃曆（萬年曆顯示用；套件輸出簡體，逐字轉繁，理髮另外處理）。筆記：擇日後才對農民曆，只為顧客心理（高階04）。
+const S2T = Object.fromEntries([...'涂馀诸鸡黄斋绘订纳动桥机种养殓开东执坏学门庙陈仓货财猎补断蚁丧问会亲进坟龙竖马谢启钻闭医扫挂寿盖习艺经络满结网帐无饰墙车产渔词讼惊蛰谷厕筑处归佣宁猪匮'].map((c, i) =>
+  [c, [...'塗餘諸雞黃齋繪訂納動橋機種養殮開東執壞學門廟陳倉貨財獵補斷蟻喪問會親進墳龍豎馬謝啟鑽閉醫掃掛壽蓋習藝經絡滿結網帳無飾牆車產漁詞訟驚蟄穀廁築處歸傭寧豬匱'][i]]));
+const tw = s => s.replace('理发', '理髮').replace(/./g, c => S2T[c] || c);
+function huangli(date) {
+  const s = Solar.fromYmd(date.getFullYear(), date.getMonth() + 1, date.getDate()), l = s.getLunar();
+  return { lunar: { month: l.getMonth(), day: l.getDay(), monthName: tw(l.getMonthInChinese()), dayName: tw(l.getDayInChinese()) },
+    gz: [l.getYearInGanZhiByLiChun(), l.getMonthInGanZhiExact(), l.getDayInGanZhi()], jieqi: tw(l.getJieQi()),
+    yi: l.getDayYi().map(tw), ji: l.getDayJi().map(tw), chong: tw(l.getDayChongDesc()), sha: tw(l.getDaySha()),
+    jianchu: tw(l.getZhiXing()), shen: tw(l.getDayTianShen()), shenType: tw(l.getDayTianShenType()) };
+}
+
+const L = { namesFrom, birthSolar, shiSui, xuSui, daxianList, daxianAt, yearsOfDaxian, xiaoxian, yearGZ, liuyueBranch, doujun, liuriBranch, lunarMonthDays, liunianStars, starBranch, flyFrom, flyInto, opposite, huaOf, lunarOf, xiaoxianAges, mingShenZhu, monthStem, dayStems, monthStemChanges, daxianStars, flowDate, solarOf, liuyueStars, seasonHua, huangli };
 const SC = (() => {
 // 第二期「應期掃描」：5 主題 × 12 流月，只標要注意（輕／中／重）。規則與出處見 docs/應期掃描-規則表草稿.md。
 
@@ -9622,7 +9662,26 @@ function palHit(chart, year, month, key, shift = 0) {
   return { dx: on(ctx.dx?.branch), yr: on(ctx.ys.branch) || on(ctx.xx) || dbl, mon: ns.includes(yn[ctx.mb]) };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_PALS, palHit };
+// 擇日（昆鴻 12/2；筆記「擇日:結婚、創業」、高階04：擇日＝參與者當天運勢平順，大限→流年→流月→流日逐層，不可跳流月）。
+// 筆記沒量化「流日運好」，以下是自訂、待事件紀錄簿驗證：線＝流年那條同名線；
+// 流月：月忌／月羊／月陀打到這條線＝整月放慢。流日：日忌／日羊／日陀打到＝放慢；日祿權科或日祿存進這條線＝適合。
+const SJ = { 忌: '忌', 羊: '擎羊', 陀: '陀羅' };
+function dayPick(chart, date, key) {
+  const f = L.flowDate(date), ctx = context(chart, f.year, f.month), ns = palNames(key), yn = L.namesFrom(ctx.ys.branch);
+  const on = b => ns.includes(yn[b]), why = [], bad = [];
+  for (const x of ctx.marks) if (x.lay === '月' && SJ[x.k] && on(x.b)) bad.push(`流月${SJ[x.k]}入流年${yn[x.b]}`);
+  if (bad.length) return { cls: 'month', why: bad };
+  const st = L.liuyueStars(f.dayStem), hua = SIHUA_TABLE[f.dayStem];
+  for (const [k, b] of [['忌', L.starBranch(chart, hua.忌)], ['擎羊', st.月羊], ['陀羅', st.月陀]]) if (on(b)) bad.push(`日${k === '忌' ? `${hua.忌}化忌` : k}入流年${yn[b]}`);
+  if (bad.length) return { cls: 'bad', why: bad };
+  for (const h of ['祿', '權', '科']) if (on(L.starBranch(chart, hua[h]))) why.push(`日${hua[h]}化${h}入流年${yn[L.starBranch(chart, hua[h])]}`);
+  if (on(st.月祿)) why.push(`日祿存入流年${yn[st.月祿]}`);
+  return { cls: why.length ? 'good' : 'mid', why };
+}
+// 沖生肖（筆記：避開剋生肖的日子，例「子日克馬」＝日支沖生年支）
+const chongs = (chart, date) => L.opposite(L.flowDate(date).dayBranch) === chart.lunar.yearGanZhi[1];
+
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_PALS, palHit, dayPick, chongs };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10229,6 +10288,58 @@ $('#hp').addEventListener('click', e => {
   if (t.dataset.hpclose != null) $('#hp').close();
 });
 
+// 萬年曆＋擇日（昆鴻 12/2）：規則見 scan.js dayPick、layers.js seasonHua／huangli。擇時之後再做。
+let calY, calM, calDay = null, calWho = new Set();
+const CAL_CLS = { good: '適合', bad: '放慢', mid: '普通', month: '這個月放慢' };
+function openCal() {
+  const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calDay = t.getDate();
+  if (cur && !calWho.size) calWho.add(cur.id);
+  $('#calk').innerHTML = '<option value="">只看曆法</option>' + SC.EV_PALS.filter(k => k.endsWith('線')).map(k => `<option>${k}</option>`).join('');
+  renderCal(); $('#cal').showModal();
+}
+function calPeople() { return people.filter(p => calWho.has(p.id)).map(p => { try { return [p, chartOf(p)]; } catch { return null; } }).filter(Boolean); }
+function calJudge(ps, d, k) {
+  if (!k || !ps.length) return null;
+  const r = ps.map(([p, c]) => [p, SC.dayPick(c, d, k)]), has = x => r.some(([, v]) => v.cls === x);
+  // 多人取最大公約數：有人放慢就放慢；全員適合才適合
+  return { r, cls: has('month') ? 'month' : has('bad') ? 'bad' : r.every(([, v]) => v.cls === 'good') ? 'good' : 'mid' };
+}
+function renderCal() {
+  const k = $('#calk').value, ps = calPeople(), n = new Date(calY, calM + 1, 0).getDate(), lead = new Date(calY, calM, 1).getDay();
+  $('#calym').textContent = `${calY} 年 ${calM + 1} 月`;
+  $('#calwho').innerHTML = '擇日看誰：' + people.map(p => `<label><input type="checkbox" data-calp="${p.id}"${calWho.has(p.id) ? ' checked' : ''}>${p.name}</label>`).join(' ');
+  const cells = ['日', '一', '二', '三', '四', '五', '六'].map(w => `<div class="h">${w}</div>`).concat(Array(lead).fill('<div></div>'));
+  for (let i = 1; i <= n; i++) {
+    const d = new Date(calY, calM, i), h = L.huangli(d), j = calJudge(ps, d, k), ch = ps.filter(([, c]) => SC.chongs(c, d));
+    const si = ['立春', '立夏', '立秋', '立冬'].includes(h.jieqi);
+    cells.push(`<button data-cald="${i}" class="${j ? j.cls : ''}${i === calDay ? ' on' : ''}"><b>${i}</b> ${h.lunar.day === 1 ? h.lunar.monthName + '月' : h.lunar.dayName}
+      ${h.jieqi ? `<small class="${si ? 'si' : 'jq'}">${h.jieqi}</small>` : ''}${j ? `<small>${CAL_CLS[j.cls]}</small>` : ''}${ch.length ? `<small class="ch">沖${ch.map(([p]) => p.name).join('、')}</small>` : ''}</button>`);
+  }
+  $('#calgrid').innerHTML = cells.join('');
+  renderCalDay();
+}
+function renderCalDay() {
+  if (!calDay) { $('#calday').innerHTML = ''; return; }
+  const d = new Date(calY, calM, calDay), h = L.huangli(d), k = $('#calk').value, ps = calPeople(), j = calJudge(ps, d, k), s = L.seasonHua(d);
+  const pal = (c, b) => L.namesFrom(c.mingBranch)[b], ypal = b => L.namesFrom(s.branch)[b];
+  $('#calday').innerHTML = `<p><b>${calY}/${calM + 1}/${calDay}</b>　農曆${h.lunar.monthName}月${h.lunar.dayName}　${h.gz[0]}年 ${h.gz[1]}月 ${h.gz[2]}日${h.jieqi ? `　<b>${h.jieqi}</b>` : ''}</p>
+    <p><b>四化主軸：化${s.hua}主導</b>（${s.from}起，${s.stem}${s.branch}年${s.star}化${s.hua}）${ps.map(([p, c]) => { const b = L.starBranch(c, s.star); return `；${p.name}在本命${pal(c, b)}、流年${ypal(b)}`; }).join('')}</p>
+    ${j ? `<p><b>擇日（${k}）：${CAL_CLS[j.cls]}</b></p>${j.r.map(([p, v]) => `<p>${p.name}：${CAL_CLS[v.cls]}${v.why.length ? '｜' + v.why.join('、') : ''}</p>`).join('')}` : ''}
+    <p>黃曆：${h.shen}（${h.shenType}）・建除「${h.jianchu}」・沖${h.chong}・煞${h.sha}</p>
+    <p>宜：${h.yi.join('、') || '—'}</p><p>忌：${h.ji.join('、') || '—'}</p>
+    <p class="muted">擇日照筆記：看參與的人當天運勢（流月不順整月變淡，流日的忌羊陀打到那條線＝放慢，祿權科進來＝適合），多人有一位放慢就放慢；最後才看黃曆宜忌、避開沖生肖。「流日運好」怎麼算是自訂的，還在用事件紀錄驗證。四化主軸（立春祿、立夏權、立秋科、立冬忌，立冬到立春算今年化忌）只顯示，不算進擇日。</p>`;
+}
+$('#cal').addEventListener('change', e => {
+  if (e.target.dataset.calp) { e.target.checked ? calWho.add(e.target.dataset.calp) : calWho.delete(e.target.dataset.calp); }
+  renderCal();
+});
+$('#cal').addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.calm) { calM += +t.dataset.calm; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } calDay = 1; renderCal(); }
+  if (t.dataset.cald) { calDay = +t.dataset.cald; renderCal(); }
+  if (t.dataset.calclose != null) $('#cal').close();
+});
+
 function nameOf(b) { return chart.palaces[B.indexOf(b)].name; }
 // 小星意思（只收大耕筆記寫過的；雜曜不能脫離主星輔星單獨論斷——高階08）
 const STAR_NOTE = {
@@ -10419,6 +10530,7 @@ $('#more').addEventListener('click', () => $('#menu').showModal());
 $('#menu').addEventListener('close', () => {
   const v = $('#menu').returnValue;
   if (v === 'hp') openHp();
+  if (v === 'cal') openCal();
   if (v === 'cat') { renderCat(); $('#cat').showModal(); }
   if (v === 'ov') { renderOv(); $('#ov').showModal(); }
   if (v === 'edit' && cur) openForm(cur);
