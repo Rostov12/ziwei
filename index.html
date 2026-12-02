@@ -10283,7 +10283,7 @@ function hpSide(a, b, ca, cb) {
     <p>${a.name}的命宮落在${b.name}的<b>${pos}</b>${HP_POS[pos] ? `：${HP_POS[pos]}` : ''}</p>
     <p>${a.name}的生年四化落在${b.name}盤上：</p><ul>${fly.map(([h, s, pn]) => `<li>化${h}${s} → <b>${pn}</b>${say[h] ? `<br><small>${say[h]}</small>` : ''}</li>`).join('')}</ul>`;
 }
-// 合盤兩張精簡盤（昆鴻 12/2）：主星、六吉六煞、祿存天馬、本命四化；點宮＝這張盤畫宮干四化線，另一張盤標出同四顆星的位置
+// 合盤兩張精簡盤（昆鴻 12/2）：主星、六吉六煞、祿存天馬、本命／大限／流年四化；點宮＝這張盤畫宮干四化線，另一張盤標出同四顆星的位置
 let hpPick = null; // { side: 'a'|'b', b: 地支 }
 const MINI_KEEP = new Set(['main', 'aux', 'sha']), MINI_MISC = new Set(['地空', '地劫']);
 function miniBoard(side, p, c, other) {
@@ -10291,18 +10291,20 @@ function miniBoard(side, p, c, other) {
   // 對方點的宮，宮干四化的星在這張盤的位置
   const land = {};
   if (hpPick && hpPick.side !== side) for (const f of L.flyFrom(other.c, hpPick.b)) { const b = L.starBranch(c, f.star); if (b) (land[b] ||= []).push(f.hua); }
+  // 大限、流年四化（跟主盤一樣標在星旁，昆鴻 12/2）
+  const hz = [['大', d && L.huaOf(c.palaces[B.indexOf(d.branch)].stem)], ['年', L.huaOf(L.yearGZ(hpYear).stem)]].filter(([, m]) => m);
   const sf = hpPick?.side === side ? [0, 4, 6, 8].map(k => B[(B.indexOf(hpPick.b) + k) % 12]) : [];
   let html = '';
   for (const q of c.palaces) {
     const [r, col] = POS[q.branch];
     const stars = q.stars.filter(st => MINI_KEEP.has(st.type) || MINI_MISC.has(st.name)).map(st =>
-      `<span class="st ${st.type}"><span class="n">${st.name}</span>${st.sihua ? `<span class="hua k本">${st.sihua}</span>` : ''}</span>`).join('');
+      `<span class="st ${st.type}"><span class="n">${st.name}</span>${st.sihua ? `<span class="hua k本">${st.sihua}</span>` : ''}${hz.filter(([, m]) => m[st.name]).map(([k, m]) => `<span class="hua k${k}" title="${k}化${m[st.name]}">${m[st.name]}</span>`).join('')}</span>`).join('');
     const tag = (land[q.branch] || []).map(h => `<span class="chip" style="color:var(${COLOR[h]})">${other.p.name}${h}</span>`).join('');
     html += `<div class="cell${hpPick?.side === side && hpPick.b === q.branch ? ' pick' : ''}${sf.includes(q.branch) ? ' sf' : ''}" style="grid-row:${r};grid-column:${col}" data-hpb="${q.branch}" data-b="${q.branch}" data-side="${side}">
       <div class="stars">${stars}</div><div><div>${tag}</div><div class="foot"><div class="lnames">${d ? `<div class="L大">大${SHORT[dxn[q.branch]]}</div>` : ''}</div>
       <div class="gz"><div>${q.stem}${q.branch} <b>${q.name}</b></div></div></div></div></div>`;
   }
-  html += `<div class="center"><div class="nm">${p.name}</div><div>命${c.mingBranch}　身${c.shenBranch}</div>${d ? `<div class="L大">${hpYear} 大限：${d.branch}（${d.from}–${d.to} 歲）</div>` : ''}<div class="muted">點宮看宮干四化</div></div>`;
+  html += `<div class="center"><div class="nm">${p.name}</div><div>命${c.mingBranch}　身${c.shenBranch}</div>${d ? `<div class="L大">${hpYear} 大限：${d.branch}（${d.from}–${d.to} 歲）</div>` : ''}<div class="legend"><span class="hua k本">本命</span><span class="hua k大">大限</span><span class="hua k年">流年 ${hpYear}</span></div><div class="muted">點宮看宮干四化</div></div>`;
   return `<div class="boardwrap mini" data-side="${side}"><div class="grid">${html}</div><svg class="arrows"></svg></div>`;
 }
 function drawHpArrows() {
