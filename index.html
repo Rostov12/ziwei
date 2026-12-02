@@ -8646,8 +8646,7 @@ dialog::backdrop { background: #0007; }
 #calgrid button { min-height: 52px; padding: 2px; text-align: left; border: 1px solid var(--line); background: var(--panel); color: var(--ink); border-radius: 4px; line-height: 1.25; }
 #calgrid button b { font-size: 14px; } #calgrid small { display: block; color: var(--muted); font-size: 10px; }
 #calgrid .jq { color: var(--flow); } #calgrid .si { color: var(--tj); font-weight: 700; }
-#calgrid .good { background: color-mix(in srgb, var(--lu) 22%, var(--panel)); } #calgrid .bad { background: color-mix(in srgb, var(--ji) 18%, var(--panel)); }
-#calgrid .month { opacity: .45; } #calgrid .on { outline: 2px solid var(--btn); } #calgrid .ch { color: var(--ji); }
+#calgrid .on { outline: 2px solid var(--btn); }
 #calday { font-size: 13px; margin-top: 8px; } #calday p { margin: 3px 0; } #calday .muted { color: var(--muted); font-size: 12px; }
 #cat h4 { margin: 10px 0 4px; font-size: 14px; } #cat button[data-cat] { margin: 2px 4px 2px 0; font-size: 12px; min-height: 30px; } #cat small { display: block; color: var(--muted); font-size: 11px; margin: -2px 0 4px; }
 .nx { background: var(--panel); color: var(--ink); border: 1px solid var(--line); } .nx summary { cursor: pointer; } .nx button { margin: 4px 4px 0 0; font-size: 12px; min-height: 30px; }
@@ -8755,7 +8754,7 @@ dialog::backdrop { background: #0007; }
     <button value="del">刪除目前命主</button>
     <button value="cat">命例分類（天干、盤型、格局、標籤）</button>
     <button value="hp">合盤（兩個人）</button>
-    <button value="cal">萬年曆＋擇日</button>
+    <button value="cal">萬年曆</button>
     <button value="png">存成圖片（盤＋要注意）</button>
     <button value="export" id="expbtn">匯出備份檔</button>
     <button value="import">匯入備份檔</button>
@@ -8786,9 +8785,8 @@ dialog::backdrop { background: #0007; }
   <div id="hpbody"></div>
 </dialog>
 <dialog id="cal">
-  <div class="ovhead"><b>萬年曆＋擇日</b><button data-calm="-1" aria-label="上個月">◀</button><b id="calym"></b><button data-calm="1" aria-label="下個月">▶</button>
-    <select id="calk" aria-label="擇日看哪條線"><option value="">只看曆法</option></select><span class="sp"></span><button data-calclose>關閉</button></div>
-  <div class="ovhead" id="calwho" style="font-size:13px"></div>
+  <div class="ovhead"><b>萬年曆</b><button data-calm="-1" aria-label="上個月">◀</button><b id="calym"></b><button data-calm="1" aria-label="下個月">▶</button>
+<span class="sp"></span><button data-calclose>關閉</button></div>
   <div id="calgrid"></div><div id="calday"></div>
 </dialog>
 <input type="file" id="file" accept=".json,application/json" hidden>
@@ -10288,51 +10286,34 @@ $('#hp').addEventListener('click', e => {
   if (t.dataset.hpclose != null) $('#hp').close();
 });
 
-// 萬年曆＋擇日（昆鴻 12/2）：規則見 scan.js dayPick、layers.js seasonHua／huangli。擇時之後再做。
-let calY, calM, calDay = null, calWho = new Set();
-const CAL_CLS = { good: '適合', bad: '放慢', mid: '普通', month: '這個月放慢' };
-function openCal() {
-  const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calDay = t.getDate();
-  if (cur && !calWho.size) calWho.add(cur.id);
-  $('#calk').innerHTML = '<option value="">只看曆法</option>' + SC.EV_PALS.filter(k => k.endsWith('線')).map(k => `<option>${k}</option>`).join('');
-  renderCal(); $('#cal').showModal();
-}
-function calPeople() { return people.filter(p => calWho.has(p.id)).map(p => { try { return [p, chartOf(p)]; } catch { return null; } }).filter(Boolean); }
-function calJudge(ps, d, k) {
-  if (!k || !ps.length) return null;
-  const r = ps.map(([p, c]) => [p, SC.dayPick(c, d, k)]), has = x => r.some(([, v]) => v.cls === x);
-  // 多人取最大公約數：有人放慢就放慢；全員適合才適合
-  return { r, cls: has('month') ? 'month' : has('bad') ? 'bad' : r.every(([, v]) => v.cls === 'good') ? 'good' : 'mid' };
-}
+// 萬年曆（昆鴻 12/2）：只看農民曆；命主擇日先取消（scan.js dayPick／chongs 保留，之後要再接回）。
+let calY, calM, calDay = null;
+const SI = ['立春', '立夏', '立秋', '立冬'];
+function openCal() { const t = new Date(); calY = t.getFullYear(); calM = t.getMonth(); calDay = t.getDate(); renderCal(); $('#cal').showModal(); }
 function renderCal() {
-  const k = $('#calk').value, ps = calPeople(), n = new Date(calY, calM + 1, 0).getDate(), lead = new Date(calY, calM, 1).getDay();
+  const n = new Date(calY, calM + 1, 0).getDate(), lead = new Date(calY, calM, 1).getDay();
   $('#calym').textContent = `${calY} 年 ${calM + 1} 月`;
-  $('#calwho').innerHTML = '擇日看誰：' + people.map(p => `<label><input type="checkbox" data-calp="${p.id}"${calWho.has(p.id) ? ' checked' : ''}>${p.name}</label>`).join(' ');
   const cells = ['日', '一', '二', '三', '四', '五', '六'].map(w => `<div class="h">${w}</div>`).concat(Array(lead).fill('<div></div>'));
   for (let i = 1; i <= n; i++) {
-    const d = new Date(calY, calM, i), h = L.huangli(d), j = calJudge(ps, d, k), ch = ps.filter(([, c]) => SC.chongs(c, d));
-    const si = ['立春', '立夏', '立秋', '立冬'].includes(h.jieqi);
-    cells.push(`<button data-cald="${i}" class="${j ? j.cls : ''}${i === calDay ? ' on' : ''}"><b>${i}</b> ${h.lunar.day === 1 ? h.lunar.monthName + '月' : h.lunar.dayName}
-      ${h.jieqi ? `<small class="${si ? 'si' : 'jq'}">${h.jieqi}</small>` : ''}${j ? `<small>${CAL_CLS[j.cls]}</small>` : ''}${ch.length ? `<small class="ch">沖${ch.map(([p]) => p.name).join('、')}</small>` : ''}</button>`);
+    const h = L.huangli(new Date(calY, calM, i));
+    cells.push(`<button data-cald="${i}" class="${i === calDay ? 'on' : ''}"><b>${i}</b> ${h.lunar.day === 1 ? h.lunar.monthName + '月' : h.lunar.dayName}
+      ${h.jieqi ? `<small class="${SI.includes(h.jieqi) ? 'si' : 'jq'}">${h.jieqi}</small>` : ''}</button>`);
   }
   $('#calgrid').innerHTML = cells.join('');
   renderCalDay();
 }
 function renderCalDay() {
   if (!calDay) { $('#calday').innerHTML = ''; return; }
-  const d = new Date(calY, calM, calDay), h = L.huangli(d), k = $('#calk').value, ps = calPeople(), j = calJudge(ps, d, k), s = L.seasonHua(d);
-  const pal = (c, b) => L.namesFrom(c.mingBranch)[b], ypal = b => L.namesFrom(s.branch)[b];
-  $('#calday').innerHTML = `<p><b>${calY}/${calM + 1}/${calDay}</b>　農曆${h.lunar.monthName}月${h.lunar.dayName}　${h.gz[0]}年 ${h.gz[1]}月 ${h.gz[2]}日${h.jieqi ? `　<b>${h.jieqi}</b>` : ''}</p>
-    <p><b>四化主軸：化${s.hua}主導</b>（${s.from}起，${s.stem}${s.branch}年${s.star}化${s.hua}）${ps.map(([p, c]) => { const b = L.starBranch(c, s.star); return `；${p.name}在本命${pal(c, b)}、流年${ypal(b)}`; }).join('')}</p>
-    ${j ? `<p><b>擇日（${k}）：${CAL_CLS[j.cls]}</b></p>${j.r.map(([p, v]) => `<p>${p.name}：${CAL_CLS[v.cls]}${v.why.length ? '｜' + v.why.join('、') : ''}</p>`).join('')}` : ''}
+  const d = new Date(calY, calM, calDay), h = L.huangli(d), s = L.seasonHua(d);
+  let left = 1; while (L.seasonHua(new Date(calY, calM, calDay + left)).from === s.from) left++;
+  const next = SI[(SI.indexOf(s.from) + 1) % 4];
+  $('#calday').innerHTML = `<p><b>${calY}/${calM + 1}/${calDay}</b>　農曆${h.lunar.monthName}月${h.lunar.dayName}　${h.gz[0]}年 ${h.gz[1]}月 ${h.gz[2]}日</p>
+    ${h.jieqi ? `<p><b>${h.jieqi}</b></p>` : ''}
+    <p><b>四化主軸：化${s.hua}主導</b>（${s.from}起，${s.stem}${s.branch}年${s.star}化${s.hua}），距離${next}還有 ${left} 天</p>
     <p>黃曆：${h.shen}（${h.shenType}）・建除「${h.jianchu}」・沖${h.chong}・煞${h.sha}</p>
     <p>宜：${h.yi.join('、') || '—'}</p><p>忌：${h.ji.join('、') || '—'}</p>
-    <p class="muted">擇日照筆記：看參與的人當天運勢（流月不順整月變淡，流日的忌羊陀打到那條線＝放慢，祿權科進來＝適合），多人有一位放慢就放慢；最後才看黃曆宜忌、避開沖生肖。「流日運好」怎麼算是自訂的，還在用事件紀錄驗證。四化主軸（立春祿、立夏權、立秋科、立冬忌，立冬到立春算今年化忌）只顯示，不算進擇日。</p>`;
+    <p class="muted">四化主軸：立春化祿、立夏化權、立秋化科、立冬化忌（立冬到立春算今年化忌），只顯示，不算進任何判斷。</p>`;
 }
-$('#cal').addEventListener('change', e => {
-  if (e.target.dataset.calp) { e.target.checked ? calWho.add(e.target.dataset.calp) : calWho.delete(e.target.dataset.calp); }
-  renderCal();
-});
 $('#cal').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.calm) { calM += +t.dataset.calm; if (calM < 0) { calM = 11; calY--; } if (calM > 11) { calM = 0; calY++; } calDay = 1; renderCal(); }
