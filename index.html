@@ -9586,7 +9586,7 @@ function dieSentence(chart, b, topic, year) {
     const note = topic === '錢' ? MONEY : topic === '工作' ? WORK : null;
     if (note && mains.length && mains.every(m => note[m])) { mains.forEach(m => lines.push([mains.length > 1 ? m : '星性', note[m]])); card = false; }
     else if (mains.length) lines.push(['星性', bad.length && !good.length ? SENT_DN[key] : SENT_UP[key]]);
-    if (!bad.length) byKind(good).forEach(t => lines.push(['好處', t])); // 吉凶都有＝只寫要注意（規則表第三節）
+    byKind(good).forEach(t => lines.push(['好處', t])); // 昆鴻 12/2：吉凶都有也要列好處
     byKind(bad).forEach(t => lines.push(['注意', t]));
     const ak = ASP_KEY[topic], aux = ak ? ['文昌', '文曲', '左輔', '右弼', '天魁', '天鉞', '祿存'].filter(n => natal.includes(n)) : [];
     aux.forEach(n => lines.push([n, AUX_ASP[n][ak]]));
