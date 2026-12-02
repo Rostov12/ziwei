@@ -8740,6 +8740,7 @@ dialog::backdrop { background: #0007; }
     <label>時間輸入<select name="tmode"><option value="zhi">選時辰</option><option value="hm">時：分</option></select></label>
     <label id="zhiL">時辰<select name="zhi"></select></label>
     <label id="hmL">時間<input name="hm" type="time"></label>
+    <label class="full">雙胞胎<select name="twin"><option value="">不是／第一位（先出生）</option><option value="2">第二位：命宮＝第一位的遷移宮</option></select></label>
     <label>分類<select name="tag"><option>自己</option><option>家人</option><option>朋友</option><option>客人</option><option>考題</option><option>其他</option></select></label>
     <label>婚姻<select name="marital"><option value="">不填</option><option>未婚</option><option>已婚</option><option>離婚</option></select></label>
     <label>小孩<select name="kids"><option value="">不填</option><option>有</option><option>沒有</option></select></label>
@@ -8892,11 +8893,12 @@ function computeChart(input, options = {}) {
   const yearBranch = lunar.getYearZhi();
   const h = Math.floor((hour + 1) / 2) % 12;
   const m = effectiveMonth(lunar, leapMonth);
-  const ming = mod(2 + m - 1 - h, 12);
+  // 雙胞胎（初階06）：第二位的命宮＝第一位的遷移宮；星曜、五行局照第一位（三方四正架構相同），大限方向照自己的性別
+  const ming0 = mod(2 + m - 1 - h, 12), ming = input.twin === 2 ? mod(ming0 + 6, 12) : ming0;
   const shen = mod(2 + m - 1 + h, 12);
   const stemStart = [2, 4, 6, 8, 0][STEMS.indexOf(yearStem) % 5];
   const palaceStem = (b) => STEMS[mod(stemStart + mod(b - 2, 12), 10)];
-  const nayin = nayinFor(palaceStem(ming), branch(ming));
+  const nayin = nayinFor(palaceStem(ming0), branch(ming0));
   const bureauNum = BUREAU[nayin.at(-1)];
   const bureau = { name: `${nayin.at(-1)}${'二三四五六'[bureauNum - 2]}局`, num: bureauNum, nayin };
   const x = mod(-lunar.getDay(), bureauNum);
@@ -9749,7 +9751,7 @@ function load(id) {
   cur = people.find(p => p.id === id) || null;
   chart = null;
   if (cur) {
-    chart = computeChart({ year: cur.y, month: cur.m, day: cur.d, hour: cur.h, minute: cur.min, gender: cur.gender, calendar: cur.cal, isLeapMonth: !!cur.leap });
+    chart = chartOf(cur);
     store.set('zw-last', id);
     today(); goDate(new Date()); // 打開預設跳到今天流日（昆鴻 11/27）
   }
@@ -9830,7 +9832,7 @@ function render() {
   }
   const age = sel.year ? sel.year - L.birthSolar(chart).getFullYear() + 1 : null;
   html += `<div class="center">
-    <div class="nm">${cur.name}</div>
+    <div class="nm">${cur.name}</div>${cur.twin === 2 ? '<div class="Ltj">雙胞胎第二位：命宮＝第一位的遷移宮</div>' : ''}
     <div>${chart.yinYang}　${chart.bureau.name}　命${chart.mingBranch}　身${chart.shenBranch}</div>
     <div>命主 ${L.mingShenZhu(chart).ming}　身主 ${L.mingShenZhu(chart).shen}</div>
     <div>國曆 ${cur.y}-${cur.m}-${cur.d}${cur.cal === 'lunar' ? '（農曆輸入）' : ''}　${String(cur.h).padStart(2, '0')}:${String(cur.min).padStart(2, '0')}</div>
@@ -10168,7 +10170,7 @@ function relOf(c, rel) {
   return { pn, pal, shift: (B.indexOf(pal) - B.indexOf(c.mingBranch) + 12) % 12 };
 }
 function ovPerson(p) {
-  const c = computeChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.min, gender: p.gender, calendar: p.cal, isLeapMonth: !!p.leap });
+  const c = chartOf(p);
   const { pn, pal, shift } = relOf(c, ovRel);
   const d = L.daxianAt(c, ovYear - L.birthSolar(c).getFullYear() + 1);
   const S = d && SC.layerSigns(c, ovYear, { ...SCAN_OPTS, shift });
@@ -10217,7 +10219,7 @@ function groupTags() {
   const tags = [...new Set(people.map(p => p.tag))].sort((a, b) => (TAG_ORDER.indexOf(a) + 1 || 99) - (TAG_ORDER.indexOf(b) + 1 || 99));
   return tags.map(t => [t, people.filter(p => p.tag === t)]);
 }
-const chartOf = p => computeChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.min, gender: p.gender, calendar: p.cal, isLeapMonth: !!p.leap });
+function chartOf(p) { return computeChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.min, gender: p.gender, calendar: p.cal, isLeapMonth: !!p.leap, twin: p.twin }); }
 
 // 下個月提醒（昆鴻 11/27）：打開就看到下個農曆月有標中、重的人（只看本人、只看回測過的感情、血光）
 function renderNext() {
@@ -10618,7 +10620,7 @@ function openForm(p) {
   if (p) {
     E.name.value = p.name; E.cal.value = p.cal; E.gender.value = p.gender; E.y.value = p.y; E.m.value = p.m; E.d.value = p.d;
     E.leap.value = p.leap ? '1' : ''; E.tmode.value = p.tmode || 'zhi'; E.zhi.value = String(p.h); E.hm.value = `${String(p.h).padStart(2, '0')}:${String(p.min).padStart(2, '0')}`; if (![...E.tag.options].some(o => o.value === p.tag)) E.tag.add(new Option(p.tag)); E.tag.value = p.tag; // 舊資料的分類不在選單裡也保留
-    E.note.value = p.note || ''; E.tags.value = (p.tags || []).join(' '); E.marital.value = p.marital || ''; E.kids.value = p.kids || ''; E.father.value = p.father || ''; E.withMom.value = p.withMom || '';
+    E.note.value = p.note || ''; E.tags.value = (p.tags || []).join(' '); E.marital.value = p.marital || ''; E.kids.value = p.kids || ''; E.father.value = p.father || ''; E.withMom.value = p.withMom || ''; E.twin.value = p.twin ? String(p.twin) : '';
   }
   syncForm(); $('#dlg').showModal();
 }
@@ -10630,8 +10632,8 @@ $('#save').addEventListener('click', e => {
     if (!E.hm.value) { $('#ferr').textContent = '請輸入時間'; return; }
     [h, min] = E.hm.value.split(':').map(Number);
   }
-  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, marital: E.marital.value, kids: E.kids.value, father: E.father.value, withMom: E.withMom.value, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}), ...(editing?.evDel ? { evDel: editing.evDel } : {}), u: Date.now() }; // 編輯不洗掉事件紀錄
-  try { computeChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.min, gender: p.gender, calendar: p.cal, isLeapMonth: p.leap }); }
+  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, marital: E.marital.value, kids: E.kids.value, father: E.father.value, withMom: E.withMom.value, twin: E.twin.value ? 2 : undefined, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}), ...(editing?.evDel ? { evDel: editing.evDel } : {}), u: Date.now() }; // 編輯不洗掉事件紀錄
+  try { chartOf(p); }
   catch (err) { $('#ferr').textContent = '生辰有誤：' + err.message; return; }
   people = editing ? people.map(x => x.id === p.id ? p : x) : [...people, p];
   store.set('zw-people', people); $('#dlg').close(); load(p.id);
@@ -10715,10 +10717,10 @@ function schedSync() { if (!store.get('zw-sync', null)?.tok) return; if (syncing
 function setSyncTxt(t) { const b = $('#syncbtn'); if (b) b.textContent = '雲端同步（' + t + '）'; }
 function applyPeople(next) {
   if (JSON.stringify(next) === JSON.stringify(people)) return;
-  const before = cur && JSON.stringify([cur.y, cur.m, cur.d, cur.h, cur.min, cur.gender, cur.cal, cur.leap]);
+  const before = cur && JSON.stringify([cur.y, cur.m, cur.d, cur.h, cur.min, cur.gender, cur.cal, cur.leap, cur.twin]);
   pulling = true; people = next; store.set('zw-people', people); pulling = false;
   const c = people.find(p => p.id === cur?.id);
-  if (!c || JSON.stringify([c.y, c.m, c.d, c.h, c.min, c.gender, c.cal, c.leap]) !== before) return load(c?.id || people[0]?.id);
+  if (!c || JSON.stringify([c.y, c.m, c.d, c.h, c.min, c.gender, c.cal, c.leap, c.twin]) !== before) return load(c?.id || people[0]?.id);
   cur = c; fillWho(); render();
 }
 async function syncNow(quiet) {
