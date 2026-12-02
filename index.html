@@ -9687,7 +9687,34 @@ const chongs = (chart, date) => L.opposite(L.flowDate(date).dayBranch) === chart
 // 合盤「同時好的月份」（判讀規則第六節：月干化祿落哪宮＝好事）：回傳月干化祿落在本命哪一宮
 const monthLuPal = (chart, year, month) => L.namesFrom(chart.mingBranch)[L.starBranch(chart, SIHUA_TABLE[context(chart, year, month).ms].祿)];
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_PALS, palHit, dayPick, chongs, monthLuPal };
+// 合盤（Notion「夫官線／合盤」）：大限命宮宮干的四化飛進對方盤——生年是天生個性，大限是這十年的價值觀；
+// 看落在對方本命／大限哪一宮，重點是化忌進夫妻宮三方四正（夫妻、官祿、遷移、福德，另看命宮、財帛）。
+const byOf = c => L.birthSolar(c).getFullYear();
+const dxOf = (c, y) => L.daxianAt(c, y - byOf(c) + 1);
+function hpDaxianFly(ca, cb, year) {
+  const d = dxOf(ca, year); if (!d) return null;
+  const stem = ca.palaces[bi(d.branch)].stem, hua = SIHUA_TABLE[stem], bd = dxOf(cb, year);
+  const nat = L.namesFrom(cb.mingBranch), dxn = bd ? L.namesFrom(bd.branch) : {};
+  return { from: byOf(ca) + d.from - 1, to: byOf(ca) + d.to - 1, stem, branch: d.branch, bTo: bd ? byOf(cb) + bd.to - 1 : null,
+    fly: ['祿', '權', '科', '忌'].map(h => { const b = L.starBranch(cb, hua[h]); return { h, star: hua[h], nat: nat[b], dx: dxn[b] }; }) };
+}
+// 傳統合盤（同頁）：命宮主星＝對方夫妻宮主星；本命、大限交叉比，大限只在那十年算。空宮不比。
+function hpStarMatch(ca, cb, y0, y1) {
+  const main = (c, b) => c.palaces[bi(b)].stars.filter(s => s.type === 'main').map(s => s.name).join('');
+  const out = [];
+  for (const [x, y, xn, yn] of [[ca, cb, 'A', 'B'], [cb, ca, 'B', 'A']]) for (let yr = y0; yr <= y1; yr++) {
+    const xd = dxOf(x, yr), yd = dxOf(y, yr);
+    const mings = [['本命', x.mingBranch], ['大限', xd?.branch]], fus = [['本命', at(y.mingBranch, '夫妻')], ['大限', yd && at(yd.branch, '夫妻')]];
+    for (const [ml, mb] of mings) for (const [fl, fb] of fus) {
+      const s = mb && fb && main(x, mb); if (!s || s !== main(y, fb)) continue;
+      const key = `${xn}${ml}命宮=${yn}${fl}夫妻宮=${s}`, last = out.findLast(o => o.key === key);
+      if (last && last.to === yr - 1) last.to = yr; else out.push({ key, who: xn, ml, fl, star: s, from: yr, to: yr });
+    }
+  }
+  return out;
+}
+
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10252,6 +10279,26 @@ function hpSide(a, b, ca, cb) {
     <p>${a.name}的命宮落在${b.name}的<b>${pos}</b>${HP_POS[pos] ? `：${HP_POS[pos]}` : ''}</p>
     <p>${a.name}的生年四化落在${b.name}盤上：</p><ul>${fly.map(([h, s, pn]) => `<li>化${h}${s} → <b>${pn}</b>${say[h] ? `<br><small>${say[h]}</small>` : ''}</li>`).join('')}</ul>`;
 }
+// 大限宮干四化互飛＋傳統星曜對照（昆鴻 12/2；Notion「夫官線／合盤」）
+const HP_HUA = { 祿: '對對方很好，但對方不見得喜歡', 權: '想掌握對方，對方難拒絕，但會覺得被管', 科: '對對方還不錯', 忌: '讓對方心裡有空缺、離不開' };
+const HP_AREA = { 夫妻: '感情的態度', 官祿: '感情內心的狀況', 福德: '精神、靈魂', 遷移: '內心', 財帛: '福德的對宮，筆記說也要看', 命宮: '整個人格' };
+function hpDxHtml(a, b, ca, cb) {
+  const f = SC.hpDaxianFly(ca, cb, hpYear); if (!f) return '';
+  const end = f.bTo ? Math.min(f.to, f.bTo) : f.to;
+  const li = f.fly.map(({ h, star, nat, dx }) => {
+    const area = [nat in HP_AREA && `本命${nat}：${HP_AREA[nat]}`, dx in HP_AREA && `大限${dx}：${HP_AREA[dx]}`].filter(Boolean);
+    const key = h === '忌' && area.length;
+    return `<li>${key ? '<b>' : ''}化${h}${star} → ${b.name}本命${nat || '—'}／大限${dx || '—'}${key ? '</b>' : ''}<br><small>${HP_HUA[h]}${area.length ? `；落在${area.join('、')}` : '；不在感情相關的宮位'}</small></li>`;
+  });
+  return `<p>${a.name}的大限（${f.from}–${f.to}，命宮${f.stem}干）四化進${b.name}的盤：</p><ul>${li.join('')}</ul>
+    <p class="muted">落在${b.name}本命宮位的影響到${f.to}年（${a.name}換大限為止）；落在${b.name}大限宮位的，兩人同時成立到${end}年。</p>`;
+}
+function hpStarHtml(a, b, ca, cb) {
+  const name = { A: a.name, B: b.name }, other = { A: b.name, B: a.name };
+  const m = SC.hpStarMatch(ca, cb, hpYear - 20, hpYear + 30);
+  if (!m.length) return '<p>沒有（空宮不比）</p>';
+  return `<ul>${m.map(o => `<li>${name[o.who]}${o.ml}命宮＝${other[o.who]}${o.fl}夫妻宮：<b>${o.star}</b>（${o.ml === '本命' && o.fl === '本命' ? '一輩子' : `${o.from}–${o.to}`}）${['天同', '太陰', '天同太陰'].includes(o.star) ? '' : '<br><small>筆記：同星只適合天同、太陰這類不強勢的星；強勢星同星反而容易吵</small>'}</li>`).join('')}</ul>`;
+}
 // 太歲入卦（昆鴻 11/28）：沒有對方完整生辰時，用對方出生年套在第一位的本命盤
 // 名單裡誰幫你、誰拖你（昆鴻 11/29）：每個人的生年四化套進 a 的本命盤（太歲入卦）；借錢、合夥用（進階10：跟誰借看誰化祿進你的財帛／子田）
 const MONEY_PAL = ['財帛', '福德', '子女', '田宅'];
@@ -10298,9 +10345,13 @@ function renderHp() {
   const goodM = Array.from({ length: 12 }, (_, i) => i + 1).map(m => { const x = SC.monthLuPal(ca, hpYear, m), y = SC.monthLuPal(cb, hpYear, m);
     return GOOD_PAL.includes(x) && GOOD_PAL.includes(y) ? `${MONTHS[m - 1]}月（${a.name}${x}／${b.name}${y}）` : null; }).filter(Boolean);
   $('#hpbody').innerHTML = `<button class="fcopy" data-hpcopy>複製文字</button>` + hpSide(a, b, ca, cb) + hpSide(b, a, cb, ca) +
+    `<h4>${hpYear} 年的大限四化互飛</h4>${hpDxHtml(a, b, ca, cb)}${hpDxHtml(b, a, cb, ca)}
+    <p class="muted">筆記：大限命宮宮干的四化代表這十年的價值觀；重點看化忌，落在對方夫妻宮三方四正（夫妻、官祿、遷移、福德）或命宮、財帛才算影響感情。桃花星化忌影響大，武曲化忌影響小；兩人要實際有相處，才有影響力。</p>` +
     `<h4>${hpYear} 年兩人比較</h4><ul>${yr(a, ca)}${yr(b, cb)}</ul>
     <h4>兩人同時要注意的月份</h4>${ul(both)}
     <h4>兩人同時好的月份</h4>${ul(goodM)}
+    <h4>傳統合盤：命宮主星＝對方夫妻宮主星（參考）</h4>${hpStarHtml(a, b, ca, cb)}
+    <p class="muted">老師說這是效果最差的合盤方式（只比個性、沒看運勢），列出來當參考；大限的只在那十年算，換大限要重看。範圍：${hpYear - 20}–${hpYear + 30} 年。</p>
     <p class="muted">位置對照、生年四化互飛都用兩人的<b>本命盤</b>（不是大限）。要注意的月份只看回測過的感情、血光，兩人同月都有中、重才列；好的月份看兩人的月干化祿同時落在夫妻、福德、田宅、子女、財帛。這頁是提示，正式解讀前仍要先問兩人現況。</p>`;
 }
 $('#hp').addEventListener('change', e => { if (e.target.id === 'hpa') hpA = e.target.value; if (e.target.id === 'hpb') hpB = e.target.value; renderHp(); });
