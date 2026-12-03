@@ -9800,13 +9800,30 @@ const YS = {
   懷孕生子: ['疊本命線'], // 67% vs 49%（最弱）
 };
 const SHA_K = { 羊: '擎羊', 陀: '陀羅', 忌: '化忌', 火鈴: '火鈴' };
+// 大限先決的白話條件（跟 dxPre 一一對應；改 dxPre 要一起改）：事件列、事件視窗在「大限✗」時顯示缺了什麼
+const DX_RULE = {
+  結婚: '大限夫妻宮有四化、大限化祿進大限或本命夫妻、大限命宮疊本命夫子田福、或大限化忌進本命夫妻或大限子田',
+  分手離婚: '大限夫官線有兩顆以上煞忌（本命＋大限），或大限夫妻在四馬地又有煞',
+  懷孕生子: '大限祿存進大限子田線，或大限疾厄疊本命子女',
+  升遷: '大限化祿、化權或化科進大限或本命官祿',
+  離職: '大限化忌進大限或本命官祿，或大限擎羊、陀羅在大限或本命官祿',
+  搬家買房: '大限化祿或大限祿存進大限或本命田宅',
+  破財負債: '大限擎羊、陀羅或化忌在大限或本命的財帛、福德',
+  生病開刀: '大限擎羊、陀羅或化忌在大限或本命的父疾線',
+  親人過世: '本命或大限的煞忌在大限福德',
+  出國遠行: '大限命宮或大限子女在四馬地（寅申巳亥）',
+};
 function yrSig(chart, year, type, shift = 0) {
   const ks = YS[type]; if (!ks) return null;
   const ctx = shiftCtx(context(chart, year, 1), shift), rel = EV_TYPES[type], good = EV_GOOD.includes(type), ys = ctx.ys.branch, dx = ctx.dx?.branch, nm = ctx.chart.mingBranch;
   const yn = L.namesFrom(ys), nat = L.namesFrom(nm), LY = { 本: '本命', 大: '大限', 年: '流年' }, why = [];
   const lb = base => base ? rel.flatMap(l => line(base, PAIRS[l][0])) : [];
+  const R = rel.join('／'), TXT = { 引動: `運限命宮走到本命${R}線＋流年${good ? '祿／鸞喜' : '忌／雙煞'}進線`, 流年線四化: `流年${good ? '化祿、化科' : '化忌或雙煞'}進流年${R}線`,
+    夫祿科: '流年夫妻宮有流年化祿或化科', 流命大限煞: '流年命宮有大限擎羊、陀羅或化忌', 流命大限線: `流年命宮走進大限${R}線`, 流命大限線帶煞: `流年命宮走進大限${R}線又有煞忌`,
+    四馬煞忌: '流年夫官線在四馬地又有煞忌', 疊本命線: `流年${R}線疊到本命${R}線` }, miss = [];
   const dl = dx ? rel.find(l => line(dx, PAIRS[l][0]).includes(ys)) : null;
   for (const k of ks) {
+    const n0 = why.length;
     if (k === '引動') for (const l of rel) { if (palHit(chart, year, 1, l + '線', shift)[good ? 'lucky' : 'heavy']) why.push(`運限命宮走到本命${l}線，流年${good ? '祿／鸞喜' : '忌／雙煞'}進線`); }
     if (k === '流年線四化') for (const l of rel) why.push(...flowLine(chart, year, l, good, shift).why);
     if (k === '夫祿科') { const w = flowWife(chart, year, shift); if (w.hit) why.push(`流年夫妻宮有${w.txt}`); }
@@ -9817,8 +9834,9 @@ function yrSig(chart, year, type, shift = 0) {
     if (k === '四馬煞忌') { const fb = [at(ys, '夫妻'), at(ys, '官祿')], m = ctx.marks.filter(x => fb.includes(x.b) && x.lay !== '月' && SHA_K[x.k]);
       if (fb.some(b => MA4.includes(b)) && m.length) why.push(`流年夫官線在四馬地（變動），有${m.map(x => LY[x.lay] + SHA_K[x.k]).join('、')}`); }
     if (k === '疊本命線') { const nb = lb(nm), b = lb(ys).find(b => nb.includes(b)); if (b) why.push(`流年${yn[b]}疊本命${nat[b]}`); }
+    if (why.length === n0) miss.push(TXT[k]);
   }
-  return { hit: why.length > 0, why };
+  return { hit: why.length > 0, why, miss };
 }
 // 時辰校正（昆鴻 12/4，借鏡吠陀 rectifier「用人生大事反推出生時間」）：已知事件逐件打分——
 // 大限先決成立 +1、流年訊號成立 +1（筆記沒寫條件的不計分母）。12/4 試驗 6 位（各 ≥3 件）4 位真時辰排第 1，但常並列。
@@ -9931,7 +9949,7 @@ function hpStarMatch(ca, cb, y0, y1) {
   return out;
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, yrSig, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10048,6 +10066,7 @@ function render() {
     <div>命主 ${L.mingShenZhu(chart).ming}　身主 ${L.mingShenZhu(chart).shen}</div>
     <div>國曆 ${cur.y}-${cur.m}-${cur.d}${cur.cal === 'lunar' ? '（農曆輸入）' : ''}　${String(cur.h).padStart(2, '0')}:${String(cur.min).padStart(2, '0')}</div>
     <div>農曆 ${chart.lunar.yearGanZhi}年 ${chart.lunar.isLeap ? '閏' : ''}${chart.lunar.month}月${chart.lunar.day}日 ${chart.lunar.hourBranch}時</div>
+    ${edgeHtml()}
     ${yg ? `<div>流年 ${sel.year} ${yg.stem}${yg.branch}　生日後實歲 ${age}　虛歲 ${L.xuSui(chart, sel.year)}</div>` : ''}
     ${tjNames ? `<div class="Ltj">太極：${sel.tjLabel}（${sel.taiji}）</div>` : ''}
     <div class="legend">${['本', '大', '年', '月'].map(k => `<span class="hua k${k}${hideK.has(k) ? ' off' : ''}" data-hk="${k}" title="點一下開關這層四化">${k === '本' ? '本命' : k === '大' ? '大限' : '流' + k}</span>`).join('')}</div>
@@ -10379,7 +10398,7 @@ function winHtml(type, rel, from) {
   const tg = relTarget(cur, chart, rel, type), { shift } = tg, c = tg.c, w = SC.evWindow(c, type, from, from + 9, shift);
   const li = w.map(x => { const g = L.yearGZ(x.year), sig = x.sig.join('、');
     return `<li class="evli"><div class="evmain"><b>${x.year}</b> ${g.stem}${g.branch}　<b>${SC.WIN_TIER[x.tier]}</b>${x.pre == null ? '' : x.pre ? '　<span class="evgd">大限✓</span>' : '　<span class="evno">大限✗</span>'}
-      <br><small>${[x.why, sig].filter(Boolean).join('；')}</small>${(() => { const ms = SC.evMonths(c, x.year, type, shift);
+      <br><small>${[x.why, sig].filter(Boolean).join('；')}</small>${x.pre === false ? `<br><small class="muted">大限沒成立：${SC.DX_RULE[type]}</small>` : ''}${(() => { const ms = SC.evMonths(c, x.year, type, shift);
         return ms.length ? `<br><small>可能月份（農曆）：${ms.map(o => `${o.m}月（${o.why.join('、')}）`).join('、')}</small>` : ''; })()}</div></li>`; });
   return (tg.via ? `<div class="muted">用${tg.via}自己的命盤看。</div>` : '') + (w.length ? `<ul class="flist">${li.join('')}</ul>` : `<div class="muted">${from}–${from + 9} 這十年都沒有跡象。</div>`)
     + `<ul class="muted evhelp">
@@ -10403,6 +10422,8 @@ function renderEvents() {
     return `<li class="evli"><div class="evmain"><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.type || e.theme}${e.rel && e.rel !== '本人' ? `（${relName(e.rel)}${k.via ? `，用${k.via}的盤` : ''}）` : k.via ? `（用${k.via}的盤）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
       <br><small>${k.type ? (k.pre == null ? '' : k.pre ? '<span class="evl evgd">大限✓</span>　' : '<span class="evl evno">大限✗</span>　')
         + (k.ysg ? `流年 ${yes(k.ysg.hit)}${k.ysg.hit ? `：${k.ysg.why.join('；')}` : ''}` : '')
+        + (() => { const no = [k.pre === false && `大限：${SC.DX_RULE[e.type]}`, k.ysg?.miss.length && `流年：${k.ysg.miss.join('；')}`].filter(Boolean); // 昆鴻 12/4：反方理由也列
+          return no.length ? `<br><span class="muted">沒成立的條件｜${no.join('｜')}</span>` : ''; })()
         + (k.ysg ? '' : `流年 ${yes(k.yr)}`) // 各線吉／重／輕收進「各線細節」（昆鴻 12/3）
         + `<details class="evdet"><summary>各線細節</summary>${k.lines.map(x => `<span class="evl${x.rel ? ' evrel' : ''}">${x.k} ${k.good2 ? (x.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : x.heavy ? '<span class="evok">重</span>' : x.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}${x.dx ? '·大' : ''}${x.mon ? '·月' : ''}</span>`).join('　')}</details>` : k.pal ? `大限 ${yes(k.dx)}　流年 ${k.heavy ? '<span class="evok">重</span>' : k.yr ? '<span class="evlt">輕</span>' : yes(false)}　那個月 ${yes(k.mon)}` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}`}</small></div><div class="evbtns"><button data-evedit="${i}" aria-label="修改這筆">改</button><button data-evdel="${i}" aria-label="刪除這筆">刪</button></div></li>`; });
   const n = evs.length, ny = evs.filter(e => evCheck(e).yr).length;
@@ -10599,6 +10620,15 @@ function rectHtml() {
     <ul class="muted evhelp"><li>用 ${use.length} 件事打分：每件事大限條件成立 +1、流年訊號成立 +1。分數高＝那個時辰的盤比較能解釋這些事。</li>
       <li>${ties > 1 ? `最高分有 ${ties} 個時辰並列，事件還不夠分出來，多記幾件（最好 5 件以上、不同類型）再看。` : '最高分只有一個時辰。'}${rows.find(r => r.i === now).score === top ? '目前填的時辰在最高分裡。' : '目前填的時辰不在最高分，可以拿最高分那幾個時辰的盤，問命主過去的事來確認（驗前事）。'}</li>
       <li>只是參考：12/4 用大賽和家人 6 位試過，4 位的真時辰排第 1，但常有並列；判斷規則也是用同一批案例調的，實際會差一些。</li></ul>`;
+}
+// 時辰邊界提醒（昆鴻 12/4，借鏡吠陀「分盤邊界敏感性」）：用時：分輸入、離時辰交界（奇數整點）15 分鐘內，列出另一個時辰的盤
+function edgeHtml() {
+  if (cur.tmode !== 'hm') return '';
+  const t = cur.h * 60 + cur.min, d = ((t - 60) % 120 + 120) % 120, dist = Math.min(d, 120 - d);
+  if (dist > 15) return '';
+  const o = (t + (d <= 15 ? -(dist + 1) : dist + 1) + 1440) % 1440, c = chartOf({ ...cur, h: Math.floor(o / 60), min: o % 60 });
+  if (c.lunar.hourBranch === chart.lunar.hourBranch) return '';
+  return `<div class="Ltj">⚠ 離${c.lunar.hourBranch}時只差 ${dist} 分：若是${c.lunar.hourBranch}時＝命${c.mingBranch}身${c.shenBranch} ${c.bureau.name}（可用事件分頁「時辰校正」比對）</div>`;
 }
 function chartOf(p) { return computeChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.min, gender: p.gender, calendar: p.cal, isLeapMonth: !!p.leap, twin: p.twin }); }
 
