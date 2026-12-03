@@ -9700,6 +9700,29 @@ function dxPre(chart, year, type, shift = 0) {
 }
 // 好事類型看「吉」（祿、鸞喜），其餘看「重」（忌、煞）。筆記：結婚看祿鸞喜化科、買房成交看化祿、升職看祿科（速查表 7.1）
 const EV_GOOD = ['結婚', '懷孕生子', '搬家買房', '升遷', '出國遠行'];
+// 事件視窗年份（速查表 7.5 疊宮強度、7.4.7「命盤給視窗，哪年發生命主自己選」）。每年取相關線裡最強的一級：
+// 1 三層疊＝流年（或小限）命宮與大限命宮都在這條線；2 兩層疊＋四化＝運限命宮在線上又有訊號；3 兩層疊＝只有流年／小限命宮走到；
+// 4 暗合＋四化＝流年命宮六合到這條線又有訊號；5 單純流年四化。訊號：好事＝流年祿、鸞喜；壞事＝流年忌或雙羊陀忌。
+// 大限先決不成立（false）的年份排在最後（7.4.1：大限沒跡象，流年再像也不會發生）。
+const WIN_TIER = ['', '三層疊', '兩層疊＋四化', '兩層疊', '暗合＋四化', '只有流年四化'];
+function evWindow(chart, type, from, to, shift = 0) {
+  const rel = EV_TYPES[type] || [], good = EV_GOOD.includes(type), out = [];
+  for (let y = from; y <= to; y++) {
+    const ctx = shiftCtx(context(chart, y, 1), shift), nat = L.namesFrom(ctx.chart.mingBranch);
+    let tier = 0, line = '';
+    for (const l of rel) {
+      const on = b => !!b && PAIRS[l].includes(nat[b]), yr = ctx.marks.filter(x => on(x.b) && x.lay === '年');
+      const sig = good ? yr.some(x => x.k === '祿' || x.k === '鸞喜')
+        : yr.some(x => x.k === '忌') || ['羊', '陀', '忌'].some(k => B.some(b => on(b) && ctx.marks.filter(x => x.b === b && x.k === k && x.lay !== '月').length >= 2));
+      const run = on(ctx.ys.branch) || on(ctx.xx), dx = on(ctx.dx?.branch);
+      // 大限命宮單獨在線上整個十年都一樣，不算一級
+      const t = run && dx ? 1 : (run || dx) && sig ? 2 : run ? 3 : on(LIUHE[ctx.ys.branch]) && sig ? 4 : sig ? 5 : 0;
+      if (t && (!tier || t < tier)) { tier = t; line = l; }
+    }
+    if (tier) out.push({ year: y, tier, line, pre: dxPre(chart, y, type, shift) });
+  }
+  return out.sort((a, b) => (a.pre === false) - (b.pre === false) || a.tier - b.tier || a.year - b.year);
+}
 const EV_PALS = [...Object.values(L.namesFrom('子')).map(n => n === '命宮' ? n : n + '宮'), ...Object.keys(PAIRS).map(k => k + '線')];
 const palNames = key => key.endsWith('線') ? PAIRS[key.slice(0, -1)] : [key === '命宮' ? '命宮' : key.slice(0, -1)];
 function palHit(chart, year, month, key, shift = 0) {
@@ -9764,7 +9787,7 @@ function hpStarMatch(ca, cb, y0, y1) {
   return out;
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10210,6 +10233,14 @@ function migHtml() {
     <div class="evbtns"><select data-mig="${p.id}|${i}" aria-label="事件類型">${opts(SC.guessType(e.text))}</select></div></li>`).join('')}</ul>
     <div class="muted">依說明文字先猜好了，猜錯的直接改；按確認才會轉。</div><button id="evmigok" class="primary">確認全部轉換</button> <button id="evmigno">取消</button>`;
 }
+// 事件視窗年份（速查表 7.5、7.4.7）：列出十年裡這類事有跡象的年份，強的排前面；大限✗排最後
+function winHtml(type, rel, from) {
+  const { shift } = relOf(chart, rel), w = SC.evWindow(chart, type, from, from + 9, shift);
+  const li = w.map(x => { const g = L.yearGZ(x.year);
+    return `<li${x.pre === false ? ' class="evno"' : ''}><b>${x.year}</b> ${g.stem}${g.branch}　${SC.WIN_TIER[x.tier]}（${x.line}線）${x.pre == null ? '' : x.pre ? '　<span class="evgd">大限✓</span>' : '　大限✗'}</li>`; });
+  return (w.length ? `<ol class="flist">${li.join('')}</ol>` : '<div class="muted">這十年相關線都沒有流年訊號。</div>')
+    + `<div class="muted">${from}–${from + 9} 沒列出的年份＝相關線沒訊號。排序照筆記「疊宮強度」：三層疊（流年／小限命宮和大限命宮都在這條線）＞兩層疊＋四化＞兩層疊＞暗合＋四化＞只有流年四化；大限✗的年份排最後。命盤給的是「視窗」，哪年真的發生，命主會挑條件最好的那年（速查表 7.4.7）。12/3 回測 57 件：結婚、生病排得比亂猜前面一點，分手離婚排不出來，參考就好。</div>`;
+}
 function renderEvents() {
   evEdit = null; // 重畫表單＝離開修改模式（換人、同步也一樣），避免改到別人的事件
   const el = $('#events'), evs = cur.events || [];
@@ -10226,12 +10257,18 @@ function renderEvents() {
       <input type="text" id="evx" placeholder="發生什麼（例：開刀、分手）"><button id="evadd" class="primary">記下</button><button id="evcancel" hidden>取消</button></div>
     ${n ? `<ul class="flist">${rows.join('')}</ul>` : ''}
     <div class="muted">記${cur.name}或家人過去發生的事（國曆日期；長輩的事選「父親／母親」會用立太極看）。${n ? `已記 ${n} 件，流年有標 ${ny} 件。` : ''}選事件類型，六條線都會列出：底線＝這類事通常相關的線；壞事看重／輕／－（流年化忌、煞星），好事（結婚、懷孕、買房、升遷、出國）看吉／－（流年祿、鸞喜）；大限✓／✗＝筆記裡這類事的大限條件（大限沒跡象，流年再像也不會發生），✓又有吉／重最可信；結婚、離婚另看夫妻宮單宮；·大＝大限命宮在這條線；·月＝那個月流月命宮走進來。舊的線分類事件：大限：大限命宮疊到這條線；流年：流年或小限命宮疊到，或雙羊、雙陀、雙忌落在這裡；那個月：流月命宮走進流年同名宮位。事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</div>
+    <h3>事件視窗年份</h3>
+    <div class="evform"><select id="wint" aria-label="哪類事件">${Object.keys(SC.EV_TYPES).filter(t => t !== '其他').map(t => `<option>${t}</option>`).join('')}</select>
+      <select id="winr" aria-label="是誰的事">${REL.map(([r]) => `<option>${r}</option>`).join('')}</select>
+      <input type="number" id="winy" value="${L.lunarOf(new Date()).year}" aria-label="從哪一年" style="width:6em"><span>起 10 年</span><button id="winbtn" class="primary">排排看</button></div>
+    <div id="win"></div>
     <button id="accbtn">準確度報表（全部名單）</button><div id="acc"></div>
     ${oldEvs().length ? `<button id="evmig">舊事件轉成類型（全部名單 ${oldEvs().length} 筆）</button><div id="evmigbox"></div>` : ''}`;
 }
 $('#events').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'accbtn') { $('#acc').innerHTML = accHtml(); return; }
+  if (t.id === 'winbtn') { $('#win').innerHTML = winHtml($('#wint').value, $('#winr').value, +$('#winy').value); return; }
   if (t.id === 'evmig') { $('#evmigbox').innerHTML = migHtml(); return; }
   if (t.id === 'evmigno') { $('#evmigbox').innerHTML = ''; return; }
   if (t.id === 'evmigok') { // 舊 key 進 evDel，同步才不會把舊格式合併回來
