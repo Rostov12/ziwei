@@ -9685,18 +9685,18 @@ function dxPre(chart, year, type, shift = 0, wide = false) {
   if (!ctx.dx) return false; // 童限
   const d = ctx.dx.branch, A = n => at(d, n), N = n => at(ctx.chart.mingBranch, n), stem = chart.palaces[bi(d)].stem;
   const hua = SIHUA_TABLE[stem], fly = h => L.starBranch(chart, hua[h]), dlu = L.daxianStars(stem).大祿;
-  const dl = n => [A(n), L.opposite(A(n))];
+  const dl = n => [A(n), L.opposite(A(n))], nl = n => [...dl(n), N(n), L.opposite(N(n))]; // nl＝大限＋本命同名線（昆鴻 12/3：大限跡象落在本命或大限相關線都算）
   const n = (bs, ks, lays) => ctx.marks.filter(x => bs.includes(x.b) && ks.includes(x.k) && lays.includes(x.lay)).length;
   switch (type) {
     case '結婚': return ['祿', '權', '科', '忌'].some(h => fly(h) === A('夫妻')) || [A('夫妻'), N('夫妻')].includes(fly('祿')); // 大限夫妻有四化，或大限命干化祿入大限／本命夫妻
     // 本命＋大限一起算（12/3 改回：大限條件求「事件幾乎都抓得到」，一般年份常成立沒關係；只算大限時離婚年只剩 20%）
     case '分手離婚': return n(dl('夫妻'), ['羊', '陀', '火鈴', '忌'], ['本', '大']) >= 2 || (MA4.includes(A('夫妻')) && n(dl('夫妻'), ['羊', '陀', '火鈴'], ['本', '大']) >= 1); // 大限夫官線兩顆以上煞忌（例：本羊＋大羊＝雙羊），或四馬地＋煞
     case '懷孕生子': return dl('子女').includes(dlu) || A('疾厄') === N('子女'); // 大限祿存入子田，或大限疾厄疊本命子女
-    case '升遷': return ['祿', '權', '科'].some(h => fly(h) === A('官祿'));
-    case '離職': return fly('忌') === A('官祿') || n([A('官祿')], ['羊', '陀'], ['大']) > 0;
-    case '搬家買房': return fly('祿') === A('田宅') || dlu === A('田宅');
-    case '破財負債': return n([A('財帛'), A('福德')], ['羊', '陀', '忌'], ['大']) > 0;
-    case '生病開刀': return n(dl('疾厄'), ['羊', '陀', '忌'], ['大']) > 0;
+    case '升遷': return ['祿', '權', '科'].some(h => [A('官祿'), N('官祿')].includes(fly(h)));
+    case '離職': return [A('官祿'), N('官祿')].includes(fly('忌')) || n([A('官祿'), N('官祿')], ['羊', '陀'], ['大']) > 0;
+    case '搬家買房': return [A('田宅'), N('田宅')].includes(fly('祿')) || [A('田宅'), N('田宅')].includes(dlu);
+    case '破財負債': return n([A('財帛'), A('福德'), N('財帛'), N('福德')], ['羊', '陀', '忌'], ['大']) > 0;
+    case '生病開刀': return n(nl('疾厄'), ['羊', '陀', '忌'], ['大']) > 0;
     case '親人過世': return n([A('福德')], ['羊', '陀', '火鈴', '忌'], ['本', '大']) > 0;
     case '出國遠行': return MA4.includes(d) || MA4.includes(A('子女'));
   }
@@ -9824,10 +9824,13 @@ function palHit(chart, year, month, key, shift = 0) {
   const dbl = ['羊', '陀', '忌'].some(k => B.some(b => on(b) && ctx.marks.filter(x => x.b === b && x.k === k && x.lay !== '月').length >= 2));
   // heavy＝運限命宮（大限／流年／小限）走到這條線，且流年化忌進線或雙煞忌（12/3 回測 44 件：yr 倍數 1.13、heavy 1.72，但只抓到 25%）
   const yj = B.some(b => on(b) && ctx.marks.some(x => x.b === b && x.k === '忌' && x.lay === '年'));
-  const dx = on(ctx.dx?.branch), run = on(ctx.ys.branch) || on(ctx.xx);
+  // stk＝流年這條線疊到本命同名線（例：流年疾厄落在本命疾厄／父母）也算引動（昆鴻 12/3 同意）。
+  // 回測：生病抓到率 43→57%（3.16 倍）、結婚 1.02→1.20；疊大限同名線每一類都變差，所以不算。
+  const stk = B.some(b => ns.includes(yn[b]) && ns.includes(nat[b]));
+  const dx = on(ctx.dx?.branch), run = on(ctx.ys.branch) || on(ctx.xx) || stk;
   // lucky＝好事用：運限命宮走到，且流年祿（化祿或祿存）或流年鸞喜進線（12/3 回測：結婚 23 件 26% vs 一般 17%、生子 4 件 50% vs 23%）
   const yg = ctx.marks.some(x => on(x.b) && x.lay === '年' && (x.k === '祿' || x.k === '鸞喜'));
-  return { dx, yr: run || dbl, heavy: (run || dx) && (yj || dbl), lucky: (run || dx) && yg, mon: ns.includes(yn[ctx.mb]) };
+  return { dx, stk, yr: run || dbl, heavy: (run || dx) && (yj || dbl), lucky: (run || dx) && yg, mon: ns.includes(yn[ctx.mb]) };
 }
 
 // 擇日（昆鴻 12/2；筆記「擇日:結婚、創業」、高階04：擇日＝參與者當天運勢平順，大限→流年→流月→流日逐層，不可跳流月）。
@@ -10373,10 +10376,10 @@ function renderEvents() {
       <li>記${cur.name}或家人過去發生的事（國曆日期）；長輩的事選「父親／母親」，會用立太極看。${n ? `已記 ${n} 件，流年有標 ${ny} 件。` : ''}</li>
       <li>六條線都會列出，底線＝這類事通常相關的線。</li>
       <li>壞事看「重／輕／－」（流年化忌、煞星）；好事（結婚、懷孕、買房、升遷、出國）看「吉／－」（流年祿、鸞喜）。</li>
-      <li>大限✓／✗＝筆記裡這類事的大限條件（大限沒跡象，流年再像也不會發生）；✓又有吉／重最可信。</li>
+      <li>大限✓／✗＝筆記裡這類事的大限條件（大限沒跡象，流年再像也不會發生）；✓又有吉／重最可信。生病、破財、離職、升遷、買房的大限四化或煞忌，落在大限或本命的相關宮位都算。</li>
       <li>結婚另看「流年夫妻宮」有沒有流年化祿、化科（從流年命宮起算；回測 17 件，2.7 倍）；離婚另看「流年命宮」有沒有大限擎羊、陀羅、化忌（命宮狀態最差；回測 10 件，1.8 倍）。</li>
       <li>·大＝大限命宮在這條線；·月＝那個月流月命宮走進來。</li>
-      <li>舊的線分類事件：大限＝大限命宮疊到這條線；流年＝流年或小限命宮疊到，或雙羊、雙陀、雙忌落在這裡；那個月＝流月命宮走進流年同名宮位。</li>
+      <li>舊的線分類事件：大限＝大限命宮疊到這條線；流年＝流年或小限命宮疊到、流年這條線疊到本命同名線（例：流年疾厄落在本命疾厄），或雙羊、雙陀、雙忌落在這裡；那個月＝流月命宮走進流年同名宮位。</li>
       <li>事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</li></ul>
     <h3>事件視窗年份</h3>
     <div class="evform"><select id="wint" aria-label="哪類事件">${Object.keys(SC.EV_TYPES).filter(t => t !== '其他').map(t => `<option>${t}</option>`).join('')}</select>
