@@ -8742,14 +8742,11 @@ dialog::backdrop { background: #0007; }
     <label id="hmL">時間<input name="hm" type="time"></label>
     <label class="full">雙胞胎<select name="twin"><option value="">不是／第一位（先出生）</option><option value="2">第二位：命宮＝第一位的遷移宮</option></select></label>
     <label>分類<select name="tag"><option>自己</option><option>家人</option><option>朋友</option><option>客人</option><option>考題</option><option>其他</option></select></label>
-    <label>婚姻<select name="marital"><option value="">不填</option><option>未婚</option><option>已婚</option><option>離婚</option></select></label>
-    <label>小孩<select name="kids"><option value="">不填</option><option>有</option><option>沒有</option></select></label>
-    <label>父親<select name="father"><option value="">不填</option><option>健在</option><option>已過世</option></select></label>
+    <label>婚姻／配偶<select name="marital"></select></label>
+    <label>父親<select name="father"></select></label>
+    <label>母親<select name="momId"></select></label>
     <label>跟母親<select name="withMom"><option value="">不填</option><option>同住</option><option>沒同住</option></select></label>
-    <label>配偶<select name="spouse"></select></label>
-    <label>父親（名單）<select name="dadId"></select></label>
-    <label>母親（名單）<select name="momId"></select></label>
-    <fieldset class="full kidset"><legend>小孩（名單）</legend><div id="kidbox"></div></fieldset>
+    <fieldset class="full kidset"><legend>小孩</legend><div id="kidbox"></div></fieldset>
     <label class="full">自訂標籤<input name="tags" placeholder="用空白或逗號分隔，例如：離婚 開刀 創業"></label>
     <label class="full">備註<textarea name="note" rows="2"></textarea></label>
     <div class="err full" id="ferr"></div>
@@ -10026,7 +10023,7 @@ const ADV_K = {
   身體健康: { 羊: '留意發炎、外傷，運動量力而為', 陀: '慢性病、筋骨痠痛要規律保養，別拖', 火鈴: '少熬夜、少上火，留意發燒急症', 忌: '放在心上的老毛病，該回診就回診', 鸞喜: '血液、婦科相關的檢查照時間做' },
 };
 // 沒登記已婚就不說「離婚」（昆鴻 11/28：模擬諮詢 4 位出現、3 位未婚）
-const noteOf = n => !n || /四馬地|對拱/.test(n) ? '' : cur?.marital !== '已婚' && !sel.taiji ? n.replace('離婚等級（官非跡象）', '感情重大變動，可能牽涉合約或糾紛') : n;
+const noteOf = n => !n || /四馬地|對拱/.test(n) ? '' : (cur?.marital || (cur && spouseOf(cur) ? '已婚' : '')) !== '已婚' && !sel.taiji ? n.replace('離婚等級（官非跡象）', '感情重大變動，可能牽涉合約或糾紛') : n;
 function sayTxt(t, sg, lay, months) {
   const F = FOCUS[t], kk = [...new Set(sg.c.list.map(x => x.k).filter(k => PLAIN[k]))], ks = kk.map(k => PLAIN[k]).join('、');
   const tips = kk.map(k => ADV_K[t][k]).filter(Boolean);
@@ -10417,11 +10414,25 @@ const relOpts = () => [...REL.map(([r]) => r), ...kidsOf(cur).map(q => '子女:'
 const famLine = () => { const f = [['配偶', spouseOf(cur)], ['父親', parentOf(cur, 'dadId', 'M')], ['母親', parentOf(cur, 'momId', 'F')]].filter(x => x[1]).map(([r, q]) => `${r} ${q.name}`), k = kidsOf(cur);
   if (k.length) f.push('小孩 ' + k.map(q => q.name).join('、'));
   return `<div class="evform"><span class="muted">家人連結：${f.length ? f.join('　') : '還沒連'}</span><button id="famedit">連家人</button></div>`; };
+// 表單（昆鴻 12/3 整理重複欄位）：婚姻併配偶（「已婚：名字」＝連名單）、父親併名單（選名字＝健在）、小孩＝勾名單＋「沒有／有但不在名單」
 function famForm(p) {
-  const others = people.filter(q => q.id !== p?.id), opt = (sel, g) => `<option value="none">無</option>` + others.filter(q => !g || q.gender === g).map(q => `<option value="${q.id}"${sel?.id === q.id ? ' selected' : ''}>${q.name}</option>`).join('');
-  E.spouse.innerHTML = opt(p && spouseOf(p)); E.dadId.innerHTML = opt(p && parentOf(p, 'dadId', 'M'), 'M'); E.momId.innerHTML = opt(p && parentOf(p, 'momId', 'F'), 'F');
-  const ks = p ? kidsOf(p).map(q => q.id) : [];
-  $('#kidbox').innerHTML = others.map(q => `<label class="kid"><input type="checkbox" name="kid" value="${q.id}"${ks.includes(q.id) ? ' checked' : ''}>${q.name}</label>`).join('') || '<span class="muted">名單裡沒有其他人</span>';
+  const others = people.filter(q => q.id !== p?.id), o = (v, t) => `<option value="${v}">${t}</option>`;
+  const sp = p && spouseOf(p), dad = p && parentOf(p, 'dadId', 'M'), mom = p && parentOf(p, 'momId', 'F');
+  E.marital.innerHTML = o('', '不填') + o('未婚', '未婚') + o('已婚', '已婚（配偶不在名單）') + o('離婚', '離婚') + others.map(q => o('已婚:' + q.id, '已婚：' + q.name)).join('');
+  E.marital.value = sp ? '已婚:' + sp.id : p?.marital || '';
+  E.father.innerHTML = o('', '不填') + o('健在', '健在（不在名單）') + o('已過世', '已過世') + others.filter(q => q.gender === 'M').map(q => o('id:' + q.id, q.name)).join('');
+  E.father.value = dad ? 'id:' + dad.id : p?.father || '';
+  E.momId.innerHTML = o('none', '不填／不在名單') + others.filter(q => q.gender === 'F').map(q => o(q.id, q.name)).join('');
+  E.momId.value = mom ? mom.id : 'none';
+  const ks = p ? kidsOf(p).map(q => q.id) : [], ck = (n, v, on, t) => `<label class="kid"><input type="checkbox" name="${n}" value="${v}"${on ? ' checked' : ''}>${t}</label>`;
+  $('#kidbox').innerHTML = ck('kidno', 1, p?.kids === '沒有', '沒有小孩') + ck('kidout', 1, p?.kids === '有' && !ks.length, '有，不在名單')
+    + others.map(q => ck('kid', q.id, ks.includes(q.id), q.name)).join('');
+}
+function famSave() {
+  const m = E.marital.value, f = E.father.value, kidIds = [...F.querySelectorAll('[name=kid]:checked')].map(x => x.value);
+  const out = F.querySelector('[name=kidout]').checked, no = F.querySelector('[name=kidno]').checked;
+  return { marital: m.split(':')[0], spouse: m.startsWith('已婚:') ? m.slice(3) : 'none', father: f.startsWith('id:') ? '健在' : f, dadId: f.startsWith('id:') ? f.slice(3) : 'none',
+    kidIds, kids: kidIds.length || out ? '有' : no ? '沒有' : '' };
 }
 function relOf(c, rel) {
   const pn = REL.find(r => r[0] === rel.split(':')[0])[1], nm = L.namesFrom(c.mingBranch), pal = Object.keys(nm).find(b => nm[b] === pn);
@@ -10878,7 +10889,7 @@ function openForm(p) {
   if (p) {
     E.name.value = p.name; E.cal.value = p.cal; E.gender.value = p.gender; E.y.value = p.y; E.m.value = p.m; E.d.value = p.d;
     E.leap.value = p.leap ? '1' : ''; E.tmode.value = p.tmode || 'zhi'; E.zhi.value = String(p.h); E.hm.value = `${String(p.h).padStart(2, '0')}:${String(p.min).padStart(2, '0')}`; if (![...E.tag.options].some(o => o.value === p.tag)) E.tag.add(new Option(p.tag)); E.tag.value = p.tag; // 舊資料的分類不在選單裡也保留
-    E.note.value = p.note || ''; E.tags.value = (p.tags || []).join(' '); E.marital.value = p.marital || ''; E.kids.value = p.kids || ''; E.father.value = p.father || ''; E.withMom.value = p.withMom || ''; E.twin.value = p.twin ? String(p.twin) : '';
+    E.note.value = p.note || ''; E.tags.value = (p.tags || []).join(' '); E.withMom.value = p.withMom || ''; E.twin.value = p.twin ? String(p.twin) : '';
   }
   famForm(p);
   syncForm(); $('#dlg').showModal();
@@ -10891,7 +10902,7 @@ $('#save').addEventListener('click', e => {
     if (!E.hm.value) { $('#ferr').textContent = '請輸入時間'; return; }
     [h, min] = E.hm.value.split(':').map(Number);
   }
-  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, marital: E.marital.value, kids: E.kids.value, father: E.father.value, withMom: E.withMom.value, twin: E.twin.value ? 2 : undefined, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}), ...(editing?.evDel ? { evDel: editing.evDel } : {}), spouse: E.spouse.value, dadId: E.dadId.value, momId: E.momId.value, kidIds: [...F.querySelectorAll('[name=kid]:checked')].map(x => x.value), u: Date.now() }; // 編輯不洗掉事件紀錄
+  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, ...famSave(), withMom: E.withMom.value, twin: E.twin.value ? 2 : undefined, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}), ...(editing?.evDel ? { evDel: editing.evDel } : {}), momId: E.momId.value, u: Date.now() }; // 編輯不洗掉事件紀錄
   try { chartOf(p); }
   catch (err) { $('#ferr').textContent = '生辰有誤：' + err.message; return; }
   people = editing ? people.map(x => x.id === p.id ? p : x) : [...people, p];
