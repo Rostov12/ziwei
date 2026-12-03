@@ -9678,7 +9678,8 @@ const LINES = Object.keys(PAIRS);
 // 大限先決（速查表 7.4.1：「大限沒有跡象，流年再像也不會真的發生」）。回 true／false；null＝筆記沒寫這類事的大限條件。
 // 出處：結婚、離婚＝進階03；懷孕＝速查表 7.1；升遷、離職、買房、破財＝7.4.2；過世＝7.4.2 大限福德；出國＝7.1 四馬地。
 const MA4 = ['寅', '申', '巳', '亥'];
-function dxPre(chart, year, type, shift = 0) {
+function dxPre(chart, year, type, shift = 0, wide = false) {
+  if (wide) { const r = dxPre(chart, year, type, shift, false); if (r !== false) return r; return dxWide(chart, year, type, shift); }
   const ctx = shiftCtx(context(chart, year, 1), shift);
   if (!['結婚', '分手離婚', '懷孕生子', '升遷', '離職', '搬家買房', '破財負債', '生病開刀', '親人過世', '出國遠行'].includes(type)) return null;
   if (!ctx.dx) return false; // 童限
@@ -9688,8 +9689,8 @@ function dxPre(chart, year, type, shift = 0) {
   const n = (bs, ks, lays) => ctx.marks.filter(x => bs.includes(x.b) && ks.includes(x.k) && lays.includes(x.lay)).length;
   switch (type) {
     case '結婚': return ['祿', '權', '科', '忌'].some(h => fly(h) === A('夫妻')) || [A('夫妻'), N('夫妻')].includes(fly('祿')); // 大限夫妻有四化，或大限命干化祿入大限／本命夫妻
-    // 只算大限的煞忌（昆鴻 12/3 同意）：連本命一起算，一般年份 64% 都成立（離婚年 70%），等於沒篩
-    case '分手離婚': return n(dl('夫妻'), ['羊', '陀', '火鈴', '忌'], ['大']) >= 2 || (MA4.includes(A('夫妻')) && n(dl('夫妻'), ['羊', '陀', '火鈴'], ['大']) >= 1); // 大限夫官線兩顆以上煞忌，或四馬地＋煞
+    // 本命＋大限一起算（12/3 改回：大限條件求「事件幾乎都抓得到」，一般年份常成立沒關係；只算大限時離婚年只剩 20%）
+    case '分手離婚': return n(dl('夫妻'), ['羊', '陀', '火鈴', '忌'], ['本', '大']) >= 2 || (MA4.includes(A('夫妻')) && n(dl('夫妻'), ['羊', '陀', '火鈴'], ['本', '大']) >= 1); // 大限夫官線兩顆以上煞忌（例：本羊＋大羊＝雙羊），或四馬地＋煞
     case '懷孕生子': return dl('子女').includes(dlu) || A('疾厄') === N('子女'); // 大限祿存入子田，或大限疾厄疊本命子女
     case '升遷': return ['祿', '權', '科'].some(h => fly(h) === A('官祿'));
     case '離職': return fly('忌') === A('官祿') || n([A('官祿')], ['羊', '陀'], ['大']) > 0;
@@ -9699,6 +9700,18 @@ function dxPre(chart, year, type, shift = 0) {
     case '親人過世': return n([A('福德')], ['羊', '陀', '火鈴', '忌'], ['本', '大']) > 0;
     case '出國遠行': return MA4.includes(d) || MA4.includes(A('子女'));
   }
+}
+// wide＝加上通用路（試驗中，App 還沒用）。12/3 回測：結婚抓到率 41→71%、離婚 70→90%、破財 50→88%，生病仍 29%；生子變 100%（一般年也 100%，太寬）。
+// 大限跡象的通用路（12/3 昆鴻：重大事件大限一定有跡象，大限條件要「事件幾乎都抓得到」）：
+// ①大限命宮疊到本命相關線（例：第四大限疊本田＝這十年家庭、子女是主題）②大限四化進大限相關線（好事看祿權科、壞事看忌）③壞事：大限羊陀進大限相關線
+function dxWide(chart, year, type, shift = 0) {
+  const ctx = shiftCtx(context(chart, year, 1), shift), rel = EV_TYPES[type] || [];
+  if (!ctx.dx || !rel.length) return false;
+  const d = ctx.dx.branch, nat = L.namesFrom(ctx.chart.mingBranch), dn = L.namesFrom(d), stem = chart.palaces[bi(d)].stem, good = EV_GOOD.includes(type);
+  const onN = b => rel.some(l => PAIRS[l].includes(nat[b])), onD = b => !!b && rel.some(l => PAIRS[l].includes(dn[b]));
+  if (onN(d)) return true;
+  if ((good ? ['祿', '權', '科'] : ['忌']).some(h => onD(L.starBranch(chart, SIHUA_TABLE[stem][h])))) return true;
+  return !good && ctx.marks.some(x => x.lay === '大' && ['羊', '陀'].includes(x.k) && onD(x.b));
 }
 // 好事類型看「吉」（祿、鸞喜），其餘看「重」（忌、煞）。筆記：結婚看祿鸞喜化科、買房成交看化祿、升職看祿科（速查表 7.1）
 const EV_GOOD = ['結婚', '懷孕生子', '搬家買房', '升遷', '出國遠行'];
@@ -9754,6 +9767,21 @@ function flowWife(chart, year, shift = 0) {
 function flowMingSha(chart, year, shift = 0) {
   const ctx = shiftCtx(context(chart, year, 1), shift), ks = ctx.marks.filter(x => x.b === ctx.ys.branch && x.lay === '大' && ['羊', '陀', '忌'].includes(x.k)).map(x => x.k);
   return { hit: ks.length > 0, txt: ks.map(k => ({ 羊: '大限擎羊', 陀: '大限陀羅', 忌: '大限化忌' })[k]).join('、') };
+}
+// 流年自己的宮位（12/3 昆鴻同意的架構：流年用流年的宮位看，再看它疊到大限／本命哪一宮＝事情從哪來）。
+// 只算因人而異的星：好事＝流年化祿、化科；壞事＝流年化忌、雙羊／雙陀（本＋大＋年同宮）。單顆大限羊陀忌也算的話一般年份 55–79% 成立，太鬆。
+// 流年擎羊、陀羅、祿存、鸞喜的位置只看年份干支（人人一樣），單獨出現不算。
+function flowLine(chart, year, l, good, shift = 0) {
+  const ctx = shiftCtx(context(chart, year, 1), shift), b0 = at(ctx.ys.branch, PAIRS[l][0]), bs = [b0, L.opposite(b0)], h = SIHUA_TABLE[ctx.ys.stem];
+  const nat = L.namesFrom(ctx.chart.mingBranch), dxn = ctx.dx ? L.namesFrom(ctx.dx.branch) : {}, yn = L.namesFrom(ctx.ys.branch), why = [];
+  const fly = k => { const b = L.starBranch(chart, h[k]); if (bs.includes(b)) why.push(`流年${h[k]}化${k}入流年${yn[b]}`); };
+  if (good) { fly('祿'); fly('科'); } else {
+    fly('忌');
+    for (const b of bs) {
+      for (const k of ['羊', '陀']) if (ctx.marks.filter(x => x.b === b && x.k === k && x.lay !== '月').length >= 2 && !ctx.marks.some(x => x.b === b && x.k === k && x.lay === '大')) why.push(`雙${k === '羊' ? '羊' : '陀'}在流年${yn[b]}`);
+    }
+  }
+  return { hit: why.length > 0, why, src: bs.map(b => `流年${yn[b]}＝大限${dxn[b] || '－'}＝本命${nat[b]}`) };
 }
 const WIN_TIER = ['', '三層疊', '兩層疊＋四化', '兩層疊', '暗合＋四化', '只有流年四化'];
 function evWindow(chart, type, from, to, shift = 0) {
@@ -9852,7 +9880,7 @@ function hpStarMatch(ca, cb, y0, y1) {
   return out;
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
 })();
 
 const $ = s => document.querySelector(s);
