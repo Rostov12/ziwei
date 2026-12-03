@@ -9663,19 +9663,19 @@ function dieSentence(chart, b, topic, year) {
 const PAIRS = { 命遷: ['命宮', '遷移'], 兄友: ['兄弟', '交友'], 夫官: ['夫妻', '官祿'], 子田: ['子女', '田宅'], 財福: ['財帛', '福德'], 父疾: ['父母', '疾厄'] };
 // 事件類型（昆鴻 12/3）：一件事常牽兩條線，記「發生什麼」、六條線都看。
 // 相關線照 Notion〈命理師大賽速查表〉第 7 節（7.1、7.4.2）：結婚＝夫官被引動；離婚＝大限夫妻＋流年先看命遷；
-// 懷孕＝子田（受孕）＋父疾（流年父疾疊大限子田、生產血光）；買房搬家＝子田；出國＝命遷疊子田；升遷離職＝官祿＋命宮；
+// 懷孕＝子田（受孕）＋父疾（流年父疾疊大限子田、生產血光）；買房搬家＝子田；出國＝命遷疊子田；升遷＝官祿見祿科＋命宮疊本官；離職＝看命宮狀態差＋官祿無祿（7.4.2）；
 // 生病受傷＝父疾；破財＝財福；官非＝父疾線（學會）＋兄友（小人）；過世＝立太極後父疾＋福德（App 的線＝財福）
 const EV_TYPES = { 結婚: ['夫官'], 分手離婚: ['夫官', '命遷'], 懷孕生子: ['子田', '父疾'], 搬家買房: ['子田'], 出國遠行: ['命遷', '子田'],
-  換工作升遷: ['夫官', '命遷'], 生病開刀: ['父疾'], 意外受傷: ['父疾'], 破財負債: ['財福'], 官司是非: ['父疾', '兄友'], 親人過世: ['父疾', '財福'], 其他: [] };
+  升遷: ['夫官', '命遷'], 離職: ['夫官', '命遷'], 生病開刀: ['父疾'], 意外受傷: ['父疾'], 破財負債: ['財福'], 官司是非: ['父疾', '兄友'], 親人過世: ['父疾', '財福'], 其他: [] };
 // 舊格式事件（線／主題）批次轉類型時，用說明文字猜；猜不到＝其他。順序有差（「孩子出生」要先中懷孕生子）
 const GUESS = [[/結婚|婚禮|登記|訂婚/, '結婚'], [/分手|離婚|分居/, '分手離婚'], [/懷孕|出生|生產|剖腹|生小孩|胚胎|流產|小產|引流/, '懷孕生子'],
-  [/搬家|買房|新房|新屋|交屋|入宅|下訂|租屋/, '搬家買房'], [/出國|旅遊|旅行|首爾|釜山|日本|遠行/, '出國遠行'], [/工作|升遷|離職|轉職|就職|創業|調職/, '換工作升遷'],
+  [/搬家|買房|新房|新屋|交屋|入宅|下訂|租屋/, '搬家買房'], [/出國|旅遊|旅行|首爾|釜山|日本|遠行/, '出國遠行'], [/離職|辭職|裁員|資遣|失業|換工作|轉職/, '離職'], [/升遷|升職|升官|加薪|錄取|考上|就職|創業|調職|工作/, '升遷'],
   [/過世|往生|去世|離世|告別式/, '親人過世'], [/開刀|手術|生病|住院|牙|病/, '生病開刀'], [/受傷|車禍|跌倒|骨折|意外/, '意外受傷'],
   [/破財|負債|欠|虧|被騙|借錢/, '破財負債'], [/官司|訴訟|是非|小人|糾紛/, '官司是非']];
 const guessType = text => (GUESS.find(([r]) => r.test(text || '')) || [, '其他'])[1];
 const LINES = Object.keys(PAIRS);
 // 好事類型看「吉」（祿、鸞喜），其餘看「重」（忌、煞）。筆記：結婚看祿鸞喜化科、買房成交看化祿、升職看祿科（速查表 7.1）
-const EV_GOOD = ['結婚', '懷孕生子', '搬家買房', '換工作升遷', '出國遠行'];
+const EV_GOOD = ['結婚', '懷孕生子', '搬家買房', '升遷', '出國遠行'];
 const EV_PALS = [...Object.values(L.namesFrom('子')).map(n => n === '命宮' ? n : n + '宮'), ...Object.keys(PAIRS).map(k => k + '線')];
 const palNames = key => key.endsWith('線') ? PAIRS[key.slice(0, -1)] : [key === '命宮' ? '命宮' : key.slice(0, -1)];
 function palHit(chart, year, month, key, shift = 0) {
@@ -10170,10 +10170,10 @@ function accHtml() {
 }
 let evEdit = null; // 正在修改第幾筆（null＝新增）
 // 舊格式（線／主題）事件批次轉類型（昆鴻 12/3）：先猜、列出來讓人逐筆改，按確認才轉
-const oldEvs = () => people.flatMap(p => (p.events || []).map((e, i) => ({ p, e, i })).filter(x => !x.e.type));
+const oldEvs = () => people.flatMap(p => (p.events || []).map((e, i) => ({ p, e, i })).filter(x => !(x.e.type in SC.EV_TYPES))); // 沒類型，或類型已改名（例：換工作升遷→升遷／離職）
 function migHtml() {
   const opts = v => Object.keys(SC.EV_TYPES).map(t => `<option${t === v ? ' selected' : ''}>${t}</option>`).join('');
-  return `<ul class="flist">${oldEvs().map(({ p, e, i }) => `<li class="evli"><div class="evmain"><b>${p.name}</b>　${e.date.replaceAll('-', '/')}　<small>${e.pal || e.theme}</small><br>${(e.text || '（沒寫說明）').replace(/</g, '&lt;')}</div>
+  return `<ul class="flist">${oldEvs().map(({ p, e, i }) => `<li class="evli"><div class="evmain"><b>${p.name}</b>　${e.date.replaceAll('-', '/')}　<small>${e.pal || e.theme || e.type}</small><br>${(e.text || '（沒寫說明）').replace(/</g, '&lt;')}</div>
     <div class="evbtns"><select data-mig="${p.id}|${i}" aria-label="事件類型">${opts(SC.guessType(e.text))}</select></div></li>`).join('')}</ul>
     <div class="muted">依說明文字先猜好了，猜錯的直接改；按確認才會轉。</div><button id="evmigok" class="primary">確認全部轉換</button> <button id="evmigno">取消</button>`;
 }
@@ -10202,7 +10202,7 @@ $('#events').addEventListener('click', e => {
   if (t.id === 'evmigok') { // 舊 key 進 evDel，同步才不會把舊格式合併回來
     for (const sl of document.querySelectorAll('[data-mig]')) {
       const [pid, i] = sl.dataset.mig.split('|'), p = people.find(x => x.id === pid), e = p?.events?.[+i];
-      if (!e || e.type) continue;
+      if (!e || e.type in SC.EV_TYPES) continue;
       const ne = { date: e.date, type: sl.value, rel: e.rel || '本人', text: e.text || '' };
       p.evDel = [...(p.evDel || []), evKey(e)]; p.events[+i] = ne; p.u = Date.now();
     }
