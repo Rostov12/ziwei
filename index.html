@@ -10135,7 +10135,7 @@ function accHtml() {
   const rows = Object.entries(R).map(([t, r]) => { const a = r.hit / r.n, b = r.bn ? r.bh / r.bn : 0, x = b ? a / b : 0;
     return `<tr><td>${t}</td><td>${r.hit}/${r.n}</td><td>${Math.round(a * 100)}%</td><td>${Math.round(b * 100)}%</td><td>${b ? x.toFixed(1) : '—'}${r.n < 5 ? '<small>（樣本少）</small>' : x >= 1.5 ? '<small>（有用）</small>' : x <= 1.1 ? '<small>（沒分辨力）</small>' : ''}</td></tr>`; });
   return rows.length ? `<table class="acc"><tr><th>分類</th><th>標到</th><th>事件年</th><th>一般年</th><th>倍數</th></tr>${rows.join('')}</table>
-    <div class="muted">事件年有標的比例 ÷ 一般年份有標的比例＝倍數；1 左右＝跟亂猜一樣，1.5 以上才算有用。每個分類至少 5 件事才看得出來。</div>` : '<div class="muted">名單裡還沒有人記事件。</div>';
+    <div class="muted">事件年有標的比例 ÷ 一般年份有標的比例＝倍數；1 左右＝跟亂猜一樣，1.5 以上才算有用。每個分類至少 5 件事才看得出來。「・重」＝大限／流年／小限走到這條線，又有流年化忌或雙煞忌。</div>` : '<div class="muted">名單裡還沒有人記事件。</div>';
 }
 function renderEvents() {
   const el = $('#events'), evs = cur.events || [];
