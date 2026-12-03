@@ -8769,6 +8769,7 @@ dialog::backdrop { background: #0007; }
     <button value="import">匯入備份檔</button>
     <button value="sync" id="syncbtn">雲端同步</button>
     <button value="syncset">雲端同步設定</button>
+    <button value="synccode">產生設定碼（給新裝置）</button>
     <button value="theme">切換深淺色</button>
     <button value="cancel">關閉</button>
   </form>
@@ -11011,6 +11012,7 @@ $('#menu').addEventListener('close', () => {
   if (v === 'import') $('#file').click();
   if (v === 'sync') syncNow(false);
   if (v === 'syncset') syncSetup();
+  if (v === 'synccode') syncCode();
   if (v === 'theme') { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; store.set('zw-theme', r.dataset.theme); render(); }
 });
 $('#file').addEventListener('change', async e => {
@@ -11105,14 +11107,27 @@ async function syncNow(quiet) {
   })();
   return syncing;
 }
-function syncSetup() {
+// 設定碼（昆鴻 12/4）：已設定的裝置把權杖用同步密碼加密成一段文字，新裝置貼上＋輸入密碼就好；權杖不放進公開的 App。
+const CODE = 'ZW1:';
+async function syncCode() {
+  const s = store.get('zw-sync', null);
+  if (!s?.tok || !s?.pass) return alert('這台還沒設定雲端同步，請在已經設定好的裝置上產生設定碼');
+  const code = CODE + btoa(await seal({ tok: s.tok }, s.pass));
+  try { await navigator.clipboard.writeText(code); alert('設定碼已複製。到新裝置選「雲端同步設定」貼上，再輸入同步密碼。\n（設定碼要密碼才解得開，但還是別公開貼）'); }
+  catch { prompt('複製這段設定碼，到新裝置「雲端同步設定」貼上', code); }
+}
+async function syncSetup() {
   const s = store.get('zw-sync', {}) || {};
-  const tok = prompt('貼上 GitHub 權杖（只需 Gist 權限）。留空＝關閉這台的雲端同步', s.tok || '');
-  if (tok === null) return;
-  if (!tok.trim()) { localStorage.removeItem('zw-sync'); setSyncTxt('未設定'); return; }
+  const inp = prompt('貼上設定碼（從已設定的裝置選單「產生設定碼」取得），或 GitHub 權杖。留空＝關閉這台的雲端同步', s.tok || '');
+  if (inp === null) return;
+  if (!inp.trim()) { localStorage.removeItem('zw-sync'); setSyncTxt('未設定'); return; }
   const pass = prompt('同步密碼（每台裝置要填同一組；忘了就解不開雲端那份）', s.pass || '');
   if (!pass) return;
-  store.set('zw-sync', { tok: tok.trim(), pass, gid: s.tok === tok.trim() ? s.gid : undefined });
+  let tok = inp.trim();
+  if (tok.startsWith(CODE)) {
+    try { tok = (await unseal(atob(tok.slice(CODE.length)), pass)).tok; } catch { return alert('同步密碼不對，或設定碼不完整'); }
+  }
+  store.set('zw-sync', { tok, pass, gid: s.tok === tok ? s.gid : undefined });
   syncNow(false);
 }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncNow(true); });
