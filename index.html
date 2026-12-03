@@ -9690,7 +9690,9 @@ function dxPre(chart, year, type, shift = 0, wide = false) {
   const dl = n => [A(n), L.opposite(A(n))], nl = n => [...dl(n), N(n), L.opposite(N(n))]; // nl＝大限＋本命同名線（昆鴻 12/3：大限跡象落在本命或大限相關線都算）
   const n = (bs, ks, lays) => ctx.marks.filter(x => bs.includes(x.b) && ks.includes(x.k) && lays.includes(x.lay)).length;
   switch (type) {
-    case '結婚': return ['祿', '權', '科', '忌'].some(h => fly(h) === A('夫妻')) || [A('夫妻'), N('夫妻')].includes(fly('祿')); // 大限夫妻有四化，或大限命干化祿入大限／本命夫妻
+    case '結婚': return ['祿', '權', '科', '忌'].some(h => fly(h) === A('夫妻')) || [A('夫妻'), N('夫妻')].includes(fly('祿'))
+      // 夫官線頁「沒有四化」的兩條（12/3 補）：大限命宮疊本命夫／子／田／福；大限命干化忌入本命夫妻或大限子田。回測大限抓到率 41→88%（一般年 76%）
+      || ['夫妻', '子女', '田宅', '福德'].some(x => N(x) === d) || [N('夫妻'), A('子女'), A('田宅')].includes(fly('忌')); // 大限夫妻有四化，或大限命干化祿入大限／本命夫妻
     // 本命＋大限一起算（12/3 改回：大限條件求「事件幾乎都抓得到」，一般年份常成立沒關係；只算大限時離婚年只剩 20%）
     case '分手離婚': return n(dl('夫妻'), ['羊', '陀', '火鈴', '忌'], ['本', '大']) >= 2 || (MA4.includes(A('夫妻')) && n(dl('夫妻'), ['羊', '陀', '火鈴'], ['本', '大']) >= 1); // 大限夫官線兩顆以上煞忌（例：本羊＋大羊＝雙羊），或四馬地＋煞
     case '懷孕生子': return dl('子女').includes(dlu) || A('疾厄') === N('子女'); // 大限祿存入子田，或大限疾厄疊本命子女
