@@ -8660,7 +8660,7 @@ dialog::backdrop { background: #0007; }
 #ov .t { display: inline-block; margin: 1px 2px 1px 0; font-size: 11px; padding: 0 4px; border-radius: 3px; background: #f2a65a; color: #3a1a00; }
 #ov .none { color: var(--muted); } #ov .t.chg { background: #c9d9f2; color: #102a4c; }
 .evform { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .evform input[type=text] { flex: 1 1 140px; min-width: 0; }
-.evok { color: var(--ji); font-weight: 700; } .evno { color: var(--muted); } .evlt { color: var(--ji); opacity: .55; } .evl { white-space: nowrap; } .evgd { color: var(--lu); font-weight: 700; } .hetu { font-size: .8em; color: var(--muted); margin-left: 1px; } .evhelp { padding-left: 1.2em; margin: 6px 0; } .evhelp li { margin: 3px 0; } .evli { display: flex; gap: 8px; align-items: flex-start; } .evmain { flex: 1; min-width: 0; } .evbtns { display: flex; gap: 4px; flex-shrink: 0; } .evrel { text-decoration: underline; font-weight: 700; }
+.evok { color: var(--ji); font-weight: 700; } .evno { color: var(--muted); } .evlt { color: var(--ji); opacity: .55; } .evl { white-space: nowrap; } .evgd { color: var(--lu); font-weight: 700; } .kidset { border: 1px solid var(--line, #ccc); border-radius: 6px; padding: 4px 8px; } .kidset .kid { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; margin: 2px 12px 2px 0; white-space: nowrap; } .kidset .kid input { width: auto; margin: 0; } .hetu { font-size: .8em; color: var(--muted); margin-left: 1px; } .evhelp { padding-left: 1.2em; margin: 6px 0; } .evhelp li { margin: 3px 0; } .evli { display: flex; gap: 8px; align-items: flex-start; } .evmain { flex: 1; min-width: 0; } .evbtns { display: flex; gap: 4px; flex-shrink: 0; } .evrel { text-decoration: underline; font-weight: 700; }
 .fcopy { float: right; font-size: 12px; }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .form label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 2px; }
@@ -8746,6 +8746,10 @@ dialog::backdrop { background: #0007; }
     <label>小孩<select name="kids"><option value="">不填</option><option>有</option><option>沒有</option></select></label>
     <label>父親<select name="father"><option value="">不填</option><option>健在</option><option>已過世</option></select></label>
     <label>跟母親<select name="withMom"><option value="">不填</option><option>同住</option><option>沒同住</option></select></label>
+    <label>配偶<select name="spouse"></select></label>
+    <label>父親（名單）<select name="dadId"></select></label>
+    <label>母親（名單）<select name="momId"></select></label>
+    <fieldset class="full kidset"><legend>小孩（名單）</legend><div id="kidbox"></div></fieldset>
     <label class="full">自訂標籤<input name="tags" placeholder="用空白或逗號分隔，例如：離婚 開刀 創業"></label>
     <label class="full">備註<textarea name="note" rows="2"></textarea></label>
     <div class="err full" id="ferr"></div>
@@ -10305,19 +10309,19 @@ function renderEvents() {
   const el = $('#events'), evs = cur.events || [];
   const yes = v => v ? '<span class="evok">有標</span>' : '<span class="evno">沒標</span>';
   const rows = evs.map((e, i) => { const k = evCheck(e), g = L.yearGZ(k.lu.year);
-    return `<li class="evli"><div class="evmain"><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.type || e.theme}${e.rel && e.rel !== '本人' ? `（${e.rel}${k.via ? `，用${k.via}的盤` : ''}）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
+    return `<li class="evli"><div class="evmain"><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.type || e.theme}${e.rel && e.rel !== '本人' ? `（${relName(e.rel)}${k.via ? `，用${k.via}的盤` : ''}）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
       <br><small>${k.type ? (k.pre == null ? '' : k.pre ? '<span class="evl evgd">大限✓</span>　' : '<span class="evl evno">大限✗</span>　')
         + (k.wife ? `<span class="evl evrel">夫妻宮 ${k.good2 ? (k.wife.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : k.wife.heavy ? '<span class="evok">重</span>' : k.wife.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}</span>　` : '')
         + k.lines.map(x => `<span class="evl${x.rel ? ' evrel' : ''}">${x.k} ${k.good2 ? (x.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : x.heavy ? '<span class="evok">重</span>' : x.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}${x.dx ? '·大' : ''}${x.mon ? '·月' : ''}</span>`).join('　') : k.pal ? `大限 ${yes(k.dx)}　流年 ${k.heavy ? '<span class="evok">重</span>' : k.yr ? '<span class="evlt">輕</span>' : yes(false)}　那個月 ${yes(k.mon)}` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}`}</small></div><div class="evbtns"><button data-evedit="${i}" aria-label="修改這筆">改</button><button data-evdel="${i}" aria-label="刪除這筆">刪</button></div></li>`; });
   const n = evs.length, ny = evs.filter(e => evCheck(e).yr).length;
   el.innerHTML = `<h3>事件紀錄</h3>
     <div class="evform"><input type="date" id="evd" aria-label="國曆日期"><select id="evt" aria-label="哪類事件">${Object.keys(SC.EV_TYPES).map(t => `<option>${t}</option>`).join('')}</select>
-      <select id="evr" aria-label="是誰的事">${REL.map(([r]) => `<option>${r}</option>`).join('')}</select>
+      <select id="evr" aria-label="是誰的事">${relOpts()}</select>
       <input type="text" id="evx" placeholder="發生什麼（例：開刀、分手）"><button id="evadd" class="primary">記下</button><button id="evcancel" hidden>取消</button></div>
-    <div class="evform"><label for="evsp">${cur.name}的配偶</label><select id="evsp">${spOpts()}</select></div>
+    ${famLine()}
     ${n ? `<ul class="flist">${rows.join('')}</ul>` : ''}
     <ul class="muted evhelp">
-      <li>配偶也在名單裡就選出來：「配偶」的事改用對方自己的命盤看（例：懷孕看懷孕那個人的盤）；沒選＝用立太極看${cur.name}盤上的夫妻宮。在一方選好，另一方會自動連上。</li>
+      <li>家人也在名單裡，就在命主資料把他連上：配偶、父親、母親、小孩的事改用對方自己的命盤看（例：懷孕看懷孕那個人的盤）；沒連＝用立太極看${cur.name}盤上的對應宮位。在一方連好，另一方會自動連上（小孩連父母、父母也看得到小孩）。</li>
       <li>記${cur.name}或家人過去發生的事（國曆日期）；長輩的事選「父親／母親」，會用立太極看。${n ? `已記 ${n} 件，流年有標 ${ny} 件。` : ''}</li>
       <li>六條線都會列出，底線＝這類事通常相關的線。</li>
       <li>壞事看「重／輕／－」（流年化忌、煞星）；好事（結婚、懷孕、買房、升遷、出國）看「吉／－」（流年祿、鸞喜）。</li>
@@ -10328,16 +10332,12 @@ function renderEvents() {
       <li>事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</li></ul>
     <h3>事件視窗年份</h3>
     <div class="evform"><select id="wint" aria-label="哪類事件">${Object.keys(SC.EV_TYPES).filter(t => t !== '其他').map(t => `<option>${t}</option>`).join('')}</select>
-      <select id="winr" aria-label="是誰的事">${REL.map(([r]) => `<option>${r}</option>`).join('')}</select>
+      <select id="winr" aria-label="是誰的事">${relOpts()}</select>
       <input type="number" id="winy" value="${L.lunarOf(new Date()).year}" aria-label="從哪一年" style="width:6em"><span>起 10 年</span><button id="winbtn" class="primary">排排看</button></div>
     <div id="win"></div>
     <button id="accbtn">準確度報表（全部名單）</button><div id="acc"></div>
     ${oldEvs().length ? `<button id="evmig">舊事件轉成類型（全部名單 ${oldEvs().length} 筆）</button><div id="evmigbox"></div>` : ''}`;
 }
-$('#events').addEventListener('change', e => {
-  if (e.target.id !== 'evsp') return;
-  cur.spouse = e.target.value; cur.u = Date.now(); store.set('zw-people', people); renderEvents();
-});
 $('#events').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'accbtn') { $('#acc').innerHTML = accHtml(); return; }
@@ -10385,16 +10385,42 @@ const SHORT_T = { 感情婚姻: '感情', 血光意外: '血光', 財運: '財�
 let ovYear = L.lunarOf(new Date()).year, ovRel = '本人', ovTag = '全部';
 const NEXT3 = (() => { const t = L.lunarOf(new Date()); return [0, 1, 2].map(k => [t.year + Math.floor((t.month - 1 + k) / 12), (t.month - 1 + k) % 12 + 1]); })();
 // 「看誰」→ 本命那一宮與位移（配偶＝夫妻、父親＝父母、母親＝兄弟、子女＝子女）
-// 配偶自動轉盤（昆鴻 12/3）：p.spouse＝配偶在名單裡的 id；對方連到自己也算；'none'＝刻意用立太極
-const spouseOf = p => p.spouse === 'none' ? null : people.find(q => q.id === p.spouse) || people.find(q => q.spouse === p.id && q.id !== p.id) || null;
+// 家人連結（昆鴻 12/3）：spouse／dadId／momId＝名單裡的 id，'none'＝無；kidIds＝小孩 id 陣列。
+// 對方連到自己也算（配偶互連；小孩的 dadId／momId 指向我＝我的小孩；我列在某人的 kidIds＝那人是我父或母，依性別）。
+const byId = id => id && id !== 'none' ? people.find(q => q.id === id) : null;
+const spouseOf = p => p.spouse === 'none' ? null : byId(p.spouse) || people.find(q => q.spouse === p.id && q.id !== p.id) || null;
+const parent0 = (p, k, g) => p[k] === 'none' ? null : byId(p[k]) || people.find(q => q.gender === g && q.kidIds?.includes(p.id)) || null;
+// 只知道父母其中一位時，那位的配偶（性別對）就是另一位
+const parentOf = (p, k, g) => { if (p[k] === 'none') return null; const x = parent0(p, k, g); if (x) return x;
+  const o = k === 'dadId' ? parent0(p, 'momId', 'F') : parent0(p, 'dadId', 'M'), s = o && spouseOf(o); return s?.gender === g ? s : null; };
+const kidsOf = p => people.filter(q => q.id !== p.id && [parentOf(q, 'dadId', 'M'), parentOf(q, 'momId', 'F')].some(x => x?.id === p.id));
+function famOf(p, rel) {
+  if (!p) return null;
+  if (rel === '配偶') return spouseOf(p);
+  if (rel === '父親') return parentOf(p, 'dadId', 'M');
+  if (rel === '母親') return parentOf(p, 'momId', 'F');
+  if (rel.startsWith('子女:')) return kidsOf(p).find(q => q.id === rel.slice(3)) || null;
+  if (rel === '子女') { const k = kidsOf(p); return k.length === 1 ? k[0] : null; }
+  return null;
+}
 function relTarget(p, c, rel) {
-  const s = rel === '配偶' && p && spouseOf(p);
+  const s = famOf(p, rel);
   return s ? { c: chartOf(s), shift: 0, via: s.name } : { c, shift: relOf(c, rel).shift };
 }
-const spOpts = () => { const s = spouseOf(cur);
-  return `<option value="none">不連（用立太極）</option>` + people.filter(q => q.id !== cur.id).map(q => `<option value="${q.id}"${s?.id === q.id ? ' selected' : ''}>${q.name}</option>`).join(''); };
+const relName = r => r.startsWith('子女:') ? `子女・${byId(r.slice(3))?.name || '已刪除'}` : r;
+// 「是誰的事」選單：小孩有連上就逐一列名字（選「子女」＝不指定哪個，立太極）
+const relOpts = () => [...REL.map(([r]) => r), ...kidsOf(cur).map(q => '子女:' + q.id)].map(r => `<option value="${r}">${relName(r)}</option>`).join('');
+const famLine = () => { const f = [['配偶', spouseOf(cur)], ['父親', parentOf(cur, 'dadId', 'M')], ['母親', parentOf(cur, 'momId', 'F')]].filter(x => x[1]).map(([r, q]) => `${r} ${q.name}`), k = kidsOf(cur);
+  if (k.length) f.push('小孩 ' + k.map(q => q.name).join('、'));
+  return `<div class="muted">家人連結：${f.length ? f.join('　') : '還沒連'}（在命主資料修改）</div>`; };
+function famForm(p) {
+  const others = people.filter(q => q.id !== p?.id), opt = (sel, g) => `<option value="none">無</option>` + others.filter(q => !g || q.gender === g).map(q => `<option value="${q.id}"${sel?.id === q.id ? ' selected' : ''}>${q.name}</option>`).join('');
+  E.spouse.innerHTML = opt(p && spouseOf(p)); E.dadId.innerHTML = opt(p && parentOf(p, 'dadId', 'M'), 'M'); E.momId.innerHTML = opt(p && parentOf(p, 'momId', 'F'), 'F');
+  const ks = p ? kidsOf(p).map(q => q.id) : [];
+  $('#kidbox').innerHTML = others.map(q => `<label class="kid"><input type="checkbox" name="kid" value="${q.id}"${ks.includes(q.id) ? ' checked' : ''}>${q.name}</label>`).join('') || '<span class="muted">名單裡沒有其他人</span>';
+}
 function relOf(c, rel) {
-  const pn = REL.find(r => r[0] === rel)[1], nm = L.namesFrom(c.mingBranch), pal = Object.keys(nm).find(b => nm[b] === pn);
+  const pn = REL.find(r => r[0] === rel.split(':')[0])[1], nm = L.namesFrom(c.mingBranch), pal = Object.keys(nm).find(b => nm[b] === pn);
   return { pn, pal, shift: (B.indexOf(pal) - B.indexOf(c.mingBranch) + 12) % 12 };
 }
 function ovPerson(p) {
@@ -10850,6 +10876,7 @@ function openForm(p) {
     E.leap.value = p.leap ? '1' : ''; E.tmode.value = p.tmode || 'zhi'; E.zhi.value = String(p.h); E.hm.value = `${String(p.h).padStart(2, '0')}:${String(p.min).padStart(2, '0')}`; if (![...E.tag.options].some(o => o.value === p.tag)) E.tag.add(new Option(p.tag)); E.tag.value = p.tag; // 舊資料的分類不在選單裡也保留
     E.note.value = p.note || ''; E.tags.value = (p.tags || []).join(' '); E.marital.value = p.marital || ''; E.kids.value = p.kids || ''; E.father.value = p.father || ''; E.withMom.value = p.withMom || ''; E.twin.value = p.twin ? String(p.twin) : '';
   }
+  famForm(p);
   syncForm(); $('#dlg').showModal();
 }
 $('#save').addEventListener('click', e => {
@@ -10860,7 +10887,7 @@ $('#save').addEventListener('click', e => {
     if (!E.hm.value) { $('#ferr').textContent = '請輸入時間'; return; }
     [h, min] = E.hm.value.split(':').map(Number);
   }
-  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, marital: E.marital.value, kids: E.kids.value, father: E.father.value, withMom: E.withMom.value, twin: E.twin.value ? 2 : undefined, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}), ...(editing?.evDel ? { evDel: editing.evDel } : {}), ...(editing?.spouse ? { spouse: editing.spouse } : {}), u: Date.now() }; // 編輯不洗掉事件紀錄
+  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, marital: E.marital.value, kids: E.kids.value, father: E.father.value, withMom: E.withMom.value, twin: E.twin.value ? 2 : undefined, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}), ...(editing?.evDel ? { evDel: editing.evDel } : {}), spouse: E.spouse.value, dadId: E.dadId.value, momId: E.momId.value, kidIds: [...F.querySelectorAll('[name=kid]:checked')].map(x => x.value), u: Date.now() }; // 編輯不洗掉事件紀錄
   try { chartOf(p); }
   catch (err) { $('#ferr').textContent = '生辰有誤：' + err.message; return; }
   people = editing ? people.map(x => x.id === p.id ? p : x) : [...people, p];
