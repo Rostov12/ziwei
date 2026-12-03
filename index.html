@@ -9820,6 +9820,16 @@ function yrSig(chart, year, type, shift = 0) {
   }
   return { hit: why.length > 0, why };
 }
+// 時辰校正（昆鴻 12/4，借鏡吠陀 rectifier「用人生大事反推出生時間」）：已知事件逐件打分——
+// 大限先決成立 +1、流年訊號成立 +1（筆記沒寫條件的不計分母）。12/4 試驗 6 位（各 ≥3 件）4 位真時辰排第 1，但常並列。
+function hourScore(chart, evs) {
+  let score = 0, max = 0;
+  for (const [y, t] of evs) {
+    const p = dxPre(chart, y, t); if (p !== null) { max++; score += p ? 1 : 0; }
+    const s = yrSig(chart, y, t); if (s) { max++; score += s.hit ? 1 : 0; }
+  }
+  return { score, max };
+}
 const WIN_TIER = ['', '三層疊', '兩層疊＋四化', '兩層疊', '暗合＋四化', '只有流年四化'];
 function evWindow(chart, type, from, to, shift = 0) {
   const S = STACKS[type], good = EV_GOOD.includes(type), out = [];
@@ -9921,7 +9931,7 @@ function hpStarMatch(ca, cb, y0, y1) {
   return out;
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, yrSig, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, yrSig, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10419,12 +10429,15 @@ function renderEvents() {
       <input type="number" id="winy" value="${L.lunarOf(new Date()).year}" aria-label="從哪一年" style="width:6em"><span>起 10 年</span><button id="winbtn" class="primary">排排看</button></div>
     <div id="win"></div>
     <button id="accbtn">準確度報表（全部名單）</button><div id="acc"></div>
+    <h3>時辰校正</h3>
+    <button id="rectbtn">用${cur.name}記過的事比對 12 個時辰</button><div id="rect"></div>
     ${oldEvs().length ? `<button id="evmig">舊事件轉成類型（全部名單 ${oldEvs().length} 筆）</button><div id="evmigbox"></div>` : ''}`;
 }
 $('#events').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'famedit') { openForm(cur); setTimeout(() => F.querySelector('[name=spouse]').scrollIntoView({ block: 'center' }), 50); return; }
   if (t.id === 'accbtn') { $('#acc').innerHTML = accHtml(); return; }
+  if (t.id === 'rectbtn') { $('#rect').innerHTML = rectHtml(); return; }
   if (t.id === 'winbtn') { $('#win').innerHTML = winHtml($('#wint').value, $('#winr').value, +$('#winy').value); return; }
   if (t.id === 'evmig') { $('#evmigbox').innerHTML = migHtml(); return; }
   if (t.id === 'evmigno') { $('#evmigbox').innerHTML = ''; return; }
@@ -10571,6 +10584,21 @@ const TAG_ORDER = ['自己', '家人', '朋友', '客人', '考題', '其他'];
 function groupTags() {
   const tags = [...new Set(people.map(p => p.tag))].sort((a, b) => (TAG_ORDER.indexOf(a) + 1 || 99) - (TAG_ORDER.indexOf(b) + 1 || 99));
   return tags.map(t => [t, people.filter(p => p.tag === t)]);
+}
+// 時辰校正（昆鴻 12/4）：本人記過的事件，換 12 個時辰各排一次盤打分（SC.hourScore），分數高的時辰較符合
+const SHI_NAMES = ['子', '丑', '寅', '卯', '辰', '巳', '午', '未', '申', '酉', '戌', '亥'];
+function rectHtml() {
+  const evs = (cur.events || []).filter(e => e.type && (!e.rel || e.rel === '本人')).map(e => { const [Y, M, D] = e.date.split('-').map(Number); return [L.lunarOf(new Date(Y, M - 1, D)).year, e.type]; });
+  const use = evs.filter(([y, t]) => SC.hourScore(chart, [[y, t]]).max > 0);
+  if (use.length < 3) return `<div class="muted">至少要記 3 件${cur.name}本人的事（結婚、離婚、生病開刀、意外、破財、官司、懷孕生子、升遷、離職、買房、出國），目前可用 ${use.length} 件。</div>`;
+  const now = Math.floor(((cur.h + 1) % 24) / 2);
+  const rows = SHI_NAMES.map((n, i) => { const c = chartOf({ ...cur, h: i * 2, min: 0 }); return { n, i, ming: c.mingBranch, ...SC.hourScore(c, use) }; }).sort((a, b) => b.score - a.score || a.i - b.i);
+  const top = rows[0].score, ties = rows.filter(r => r.score === top).length;
+  const hr = i => `${String((i * 2 + 23) % 24).padStart(2, '0')}–${String(i * 2 + 1).padStart(2, '0')}`;
+  return `<ul class="flist">${rows.map(r => `<li class="evli"><div class="evmain"><b>${r.n}時</b> <small>${hr(r.i)}</small>　命宮${r.ming}　${r.score === top ? '<span class="evgd">' : ''}${r.score}／${r.max}${r.score === top ? '</span>' : ''}${r.i === now ? '　<span class="evl evrel">目前填的時辰</span>' : ''}</div></li>`).join('')}</ul>
+    <ul class="muted evhelp"><li>用 ${use.length} 件事打分：每件事大限條件成立 +1、流年訊號成立 +1。分數高＝那個時辰的盤比較能解釋這些事。</li>
+      <li>${ties > 1 ? `最高分有 ${ties} 個時辰並列，事件還不夠分出來，多記幾件（最好 5 件以上、不同類型）再看。` : '最高分只有一個時辰。'}${rows.find(r => r.i === now).score === top ? '目前填的時辰在最高分裡。' : '目前填的時辰不在最高分，可以拿最高分那幾個時辰的盤，問命主過去的事來確認（驗前事）。'}</li>
+      <li>只是參考：12/4 用大賽和家人 6 位試過，4 位的真時辰排第 1，但常有並列；判斷規則也是用同一批案例調的，實際會差一些。</li></ul>`;
 }
 function chartOf(p) { return computeChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.min, gender: p.gender, calendar: p.cal, isLeapMonth: !!p.leap, twin: p.twin }); }
 
