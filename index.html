@@ -9663,7 +9663,13 @@ function dieSentence(chart, b, topic, year) {
 const PAIRS = { 命遷: ['命宮', '遷移'], 兄友: ['兄弟', '交友'], 夫官: ['夫妻', '官祿'], 子田: ['子女', '田宅'], 財福: ['財帛', '福德'], 父疾: ['父母', '疾厄'] };
 // 事件類型（昆鴻 12/3）：一件事常牽兩條線，記「發生什麼」、六條線都看；相關線是草稿，待照學會說法修
 const EV_TYPES = { 結婚: ['命遷', '夫官'], 分手離婚: ['夫官', '命遷'], 懷孕生子: ['子田', '命遷'], 搬家買房: ['子田', '財福'], 出國遠行: ['命遷', '子田'],
-  換工作升遷: ['夫官', '命遷'], 生病開刀: ['父疾', '命遷'], 意外受傷: ['父疾', '命遷'], 破財負債: ['財福', '兄友'], 官司是非: ['兄友', '父疾'], 其他: [] };
+  換工作升遷: ['夫官', '命遷'], 生病開刀: ['父疾', '命遷'], 意外受傷: ['父疾', '命遷'], 破財負債: ['財福', '兄友'], 官司是非: ['兄友', '父疾'], 親人過世: ['父疾', '命遷'], 其他: [] };
+// 舊格式事件（線／主題）批次轉類型時，用說明文字猜；猜不到＝其他。順序有差（「孩子出生」要先中懷孕生子）
+const GUESS = [[/結婚|婚禮|登記|訂婚/, '結婚'], [/分手|離婚|分居/, '分手離婚'], [/懷孕|出生|生產|剖腹|生小孩|胚胎|流產|小產|引流/, '懷孕生子'],
+  [/搬家|買房|新房|新屋|交屋|入宅|下訂|租屋/, '搬家買房'], [/出國|旅遊|旅行|首爾|釜山|日本|遠行/, '出國遠行'], [/工作|升遷|離職|轉職|就職|創業|調職/, '換工作升遷'],
+  [/過世|往生|去世|離世|告別式/, '親人過世'], [/開刀|手術|生病|住院|牙|病/, '生病開刀'], [/受傷|車禍|跌倒|骨折|意外/, '意外受傷'],
+  [/破財|負債|欠|虧|被騙|借錢/, '破財負債'], [/官司|訴訟|是非|小人|糾紛/, '官司是非']];
+const guessType = text => (GUESS.find(([r]) => r.test(text || '')) || [, '其他'])[1];
 const LINES = Object.keys(PAIRS);
 const EV_PALS = [...Object.values(L.namesFrom('子')).map(n => n === '命宮' ? n : n + '宮'), ...Object.keys(PAIRS).map(k => k + '線')];
 const palNames = key => key.endsWith('線') ? PAIRS[key.slice(0, -1)] : [key === '命宮' ? '命宮' : key.slice(0, -1)];
@@ -9727,7 +9733,7 @@ function hpStarMatch(ca, cb, y0, y1) {
   return out;
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, LINES, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10155,6 +10161,14 @@ function accHtml() {
     <div class="muted">事件年有標的比例 ÷ 一般年份有標的比例＝倍數；1 左右＝跟亂猜一樣，1.5 以上才算有用。每個分類至少 5 件事才看得出來。「・重」＝大限／流年／小限走到這條線，又有流年化忌或雙煞忌。</div>` : '<div class="muted">名單裡還沒有人記事件。</div>';
 }
 let evEdit = null; // 正在修改第幾筆（null＝新增）
+// 舊格式（線／主題）事件批次轉類型（昆鴻 12/3）：先猜、列出來讓人逐筆改，按確認才轉
+const oldEvs = () => people.flatMap(p => (p.events || []).map((e, i) => ({ p, e, i })).filter(x => !x.e.type));
+function migHtml() {
+  const opts = v => Object.keys(SC.EV_TYPES).map(t => `<option${t === v ? ' selected' : ''}>${t}</option>`).join('');
+  return `<ul class="flist">${oldEvs().map(({ p, e, i }) => `<li class="evli"><div class="evmain"><b>${p.name}</b>　${e.date.replaceAll('-', '/')}　<small>${e.pal || e.theme}</small><br>${(e.text || '（沒寫說明）').replace(/</g, '&lt;')}</div>
+    <div class="evbtns"><select data-mig="${p.id}|${i}" aria-label="事件類型">${opts(SC.guessType(e.text))}</select></div></li>`).join('')}</ul>
+    <div class="muted">依說明文字先猜好了，猜錯的直接改；按確認才會轉。</div><button id="evmigok" class="primary">確認全部轉換</button> <button id="evmigno">取消</button>`;
+}
 function renderEvents() {
   evEdit = null; // 重畫表單＝離開修改模式（換人、同步也一樣），避免改到別人的事件
   const el = $('#events'), evs = cur.events || [];
@@ -10169,11 +10183,23 @@ function renderEvents() {
       <input type="text" id="evx" placeholder="發生什麼（例：開刀、分手）"><button id="evadd" class="primary">記下</button><button id="evcancel" hidden>取消</button></div>
     ${n ? `<ul class="flist">${rows.join('')}</ul>` : ''}
     <div class="muted">記${cur.name}或家人過去發生的事（國曆日期；長輩的事選「父親／母親」會用立太極看）。${n ? `已記 ${n} 件，流年有標 ${ny} 件。` : ''}選事件類型，六條線都會列出：底線＝這類事通常相關的線；重／輕／－＝那年流年；·大＝大限命宮在這條線；·月＝那個月流月命宮走進來。舊的線分類事件：大限：大限命宮疊到這條線；流年：流年或小限命宮疊到，或雙羊、雙陀、雙忌落在這裡；那個月：流月命宮走進流年同名宮位。事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</div>
-    <button id="accbtn">準確度報表（全部名單）</button><div id="acc"></div>`;
+    <button id="accbtn">準確度報表（全部名單）</button><div id="acc"></div>
+    ${oldEvs().length ? `<button id="evmig">舊事件轉成類型（全部名單 ${oldEvs().length} 筆）</button><div id="evmigbox"></div>` : ''}`;
 }
 $('#events').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'accbtn') { $('#acc').innerHTML = accHtml(); return; }
+  if (t.id === 'evmig') { $('#evmigbox').innerHTML = migHtml(); return; }
+  if (t.id === 'evmigno') { $('#evmigbox').innerHTML = ''; return; }
+  if (t.id === 'evmigok') { // 舊 key 進 evDel，同步才不會把舊格式合併回來
+    for (const sl of document.querySelectorAll('[data-mig]')) {
+      const [pid, i] = sl.dataset.mig.split('|'), p = people.find(x => x.id === pid), e = p?.events?.[+i];
+      if (!e || e.type) continue;
+      const ne = { date: e.date, type: sl.value, rel: e.rel || '本人', text: e.text || '' };
+      p.evDel = [...(p.evDel || []), evKey(e)]; p.events[+i] = ne; p.u = Date.now();
+    }
+    store.set('zw-people', people); renderEvents(); alert('轉換完成'); return;
+  }
   if (t.dataset.evedit != null) { // 編輯（昆鴻 12/3）：把那筆填回表單；舊的線／主題格式改存成事件類型
     const ev = cur.events[+t.dataset.evedit]; evEdit = +t.dataset.evedit;
     $('#evd').value = ev.date; $('#evt').value = ev.type || '其他'; $('#evr').value = ev.rel || '本人'; $('#evx').value = ev.text || '';
