@@ -9719,6 +9719,26 @@ const STACKS = {
   官司是非: { st: [['父疾', '父疾', '父疾'], ['兄友', '兄友', '兄友']], sig: ['父疾', '兄友'] },
 };
 const STACK_GUESS = ['離職', '搬家買房', '破財負債', '意外受傷', '官司是非'];
+// 應期月份（速查表 7.4、7.4.2）：先有流年跡象，再看流月命宮走進「流年有訊號的那條線」的月份（不是看流月命宮本身坐什麼）。
+// 特例：生產月＝流月父疾線有流年鸞喜或流月陀羅（陀羅只算流月：算進流年陀羅一年會列 6 個月以上；命例06、老婆、陳三件生產月都有中）（血光；本命、大限的星整年不動，不算）；離婚、離職＝流月命宮最差（月忌，或兩顆以上羊陀）；生病、意外＝流月父疾線有煞又有鸞喜。
+function evMonths(chart, year, type, shift = 0) {
+  const S = STACKS[type], good = EV_GOOD.includes(type), out = [];
+  if (!S) return out;
+  for (let m = 1; m <= 12; m++) {
+    const ctx = shiftCtx(context(chart, year, m), shift), ys = ctx.ys.branch, mb = ctx.mb;
+    const line = (base, n) => { const b = at(base, n); return [b, L.opposite(b)]; };
+    const on = (bs, f) => ctx.marks.filter(x => bs.includes(x.b) && f(x));
+    const why = [];
+    for (const l of S.sig) { const bs = line(ys, PAIRS[l][0]), ms = on(bs, x => x.lay !== '月');
+      const sig = good ? ms.some(x => x.lay === '年' && (x.k === '祿' || x.k === '鸞喜')) : ms.some(x => x.lay === '年' && x.k === '忌') || ['羊', '陀', '忌'].some(k => bs.some(b => ms.filter(x => x.b === b && x.k === k).length >= 2));
+      if (sig && bs.includes(mb)) why.push(type === '懷孕生子' && l === '子田' ? '受孕' : `疊流年${l}`); }
+    if (type === '懷孕生子' && on(line(mb, '父母'), x => (x.k === '鸞喜' && x.lay === '年') || (x.k === '陀' && x.lay === '月')).length) why.push('生產');
+    if (['分手離婚', '離職'].includes(type)) { const k = on([mb], x => true); if (k.some(x => x.k === '忌' && x.lay === '月') || k.filter(x => x.k === '羊' || x.k === '陀').length >= 2) why.push('命宮最差'); }
+    if (['生病開刀', '意外受傷'].includes(type)) { const bs = line(mb, '疾厄'); if (on(bs, x => ['羊', '陀'].includes(x.k) && ['年', '月'].includes(x.lay)).length && on(bs, x => x.k === '鸞喜' && x.lay === '年').length) why.push('血光'); }
+    if (why.length) out.push({ m, why });
+  }
+  return out;
+}
 const WIN_TIER = ['', '三層疊', '兩層疊＋四化', '兩層疊', '暗合＋四化', '只有流年四化'];
 function evWindow(chart, type, from, to, shift = 0) {
   const S = STACKS[type], good = EV_GOOD.includes(type), out = [];
@@ -9813,7 +9833,7 @@ function hpStarMatch(ca, cb, y0, y1) {
   return out;
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10264,16 +10284,21 @@ function winHtml(type, rel, from) {
   const { shift } = relOf(chart, rel), w = SC.evWindow(chart, type, from, from + 9, shift);
   const li = w.map(x => { const g = L.yearGZ(x.year), sig = x.sig.length ? `${x.sig.join('、')}有${SC.EV_GOOD.includes(type) ? '祿／鸞喜' : '忌／雙煞'}` : '';
     return `<li class="evli"><div class="evmain"><b>${x.year}</b> ${g.stem}${g.branch}　<b>${SC.WIN_TIER[x.tier]}</b>${x.pre == null ? '' : x.pre ? '　<span class="evgd">大限✓</span>' : '　<span class="evno">大限✗</span>'}
-      <br><small>${[x.why, sig].filter(Boolean).join('；')}</small></div></li>`; });
+      <br><small>${[x.why, sig].filter(Boolean).join('；')}</small>${(() => { const ms = SC.evMonths(chart, x.year, type, shift);
+        return ms.length ? `<br><small>可能月份（農曆）：${ms.map(o => `${o.m}月（${o.why.join('、')}）`).join('、')}</small>` : ''; })()}</div></li>`; });
   return (w.length ? `<ul class="flist">${li.join('')}</ul>` : `<div class="muted">${from}–${from + 9} 這十年都沒有跡象。</div>`)
     + `<ul class="muted evhelp">
       <li>${from}–${from + 9} 沒列出的年份＝沒有疊宮、也沒有流年訊號。</li>
       <li>「疊」＝流年某條線，跟大限或本命某條線落在同一組宮位（筆記 7.1 每類事件各有組合，例：出國＝流年命遷疊大限子田、本命夫官）。</li>
       <li>排序（筆記 7.5）：三層疊（大限、本命都疊到）＞兩層疊＋四化＞兩層疊＞暗合＋四化＞只有流年四化。</li>
       <li>大限✗的年份排最後：大限沒跡象，流年再像也不會發生。</li>
+      <li>可能月份（筆記 7.4）：流月命宮走進「流年有訊號的那條線」的月份（疊流年○○）；不是看流月命宮本身坐什麼。</li>
+      <li>懷孕另列：受孕＝流月命宮疊流年子田；生產＝流月父疾線有流年鸞喜或流月陀羅（血光）。</li>
+      <li>離婚、離職另列「命宮最差」（流月命宮有月忌或兩顆羊陀）；生病、意外另列「血光」（流月父疾線有流年／流月羊陀＋流年鸞喜）。</li>
+      <li>月份只是微調：流年沒跡象，流月再像也只是雜訊。</li>
       <li>命盤給的是「視窗」，哪年真的發生，命主會挑條件最好的那年（筆記 7.4.7）。</li>
       ${SC.STACK_GUESS.includes(type) ? `<li>「${type}」筆記沒寫疊宮組合，先比照相近事件，準度待驗證。</li>` : ''}
-      <li>12/3 回測 57 件：分手離婚、結婚排得比亂猜前面一點；生病、生子、破財還排不出來，參考就好。</li></ul>`;
+      <li>12/3 回測 57 件：分手離婚、結婚排得比亂猜前面一點；生病、生子、破財還排不出來，參考就好。月份只對過 6 件（5 件有列到；沒中的是不屬血光的手術），還不能算準。</li></ul>`;
 }
 function renderEvents() {
   evEdit = null; // 重畫表單＝離開修改模式（換人、同步也一樣），避免改到別人的事件
