@@ -8660,7 +8660,7 @@ dialog::backdrop { background: #0007; }
 #ov .t { display: inline-block; margin: 1px 2px 1px 0; font-size: 11px; padding: 0 4px; border-radius: 3px; background: #f2a65a; color: #3a1a00; }
 #ov .none { color: var(--muted); } #ov .t.chg { background: #c9d9f2; color: #102a4c; }
 .evform { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .evform input[type=text] { flex: 1 1 140px; min-width: 0; }
-.evok { color: var(--ji); font-weight: 700; } .evno { color: var(--muted); }
+.evok { color: var(--ji); font-weight: 700; } .evno { color: var(--muted); } .evlt { color: var(--ji); opacity: .55; }
 .fcopy { float: right; font-size: 12px; }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .form label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 2px; }
@@ -9667,7 +9667,10 @@ function palHit(chart, year, month, key, shift = 0) {
   const ctx = shiftCtx(context(chart, year, month), shift), ns = palNames(key);
   const nat = L.namesFrom(ctx.chart.mingBranch), yn = L.namesFrom(ctx.ys.branch), on = b => !!b && ns.includes(nat[b]);
   const dbl = ['羊', '陀', '忌'].some(k => B.some(b => on(b) && ctx.marks.filter(x => x.b === b && x.k === k && x.lay !== '月').length >= 2));
-  return { dx: on(ctx.dx?.branch), yr: on(ctx.ys.branch) || on(ctx.xx) || dbl, mon: ns.includes(yn[ctx.mb]) };
+  // heavy＝運限命宮（大限／流年／小限）走到這條線，且流年化忌進線或雙煞忌（12/3 回測 44 件：yr 倍數 1.13、heavy 1.72，但只抓到 25%）
+  const yj = B.some(b => on(b) && ctx.marks.some(x => x.b === b && x.k === '忌' && x.lay === '年'));
+  const dx = on(ctx.dx?.branch), run = on(ctx.ys.branch) || on(ctx.xx);
+  return { dx, yr: run || dbl, heavy: (run || dx) && (yj || dbl), mon: ns.includes(yn[ctx.mb]) };
 }
 
 // 擇日（昆鴻 12/2；筆記「擇日:結婚、創業」、高階04：擇日＝參與者當天運勢平順，大限→流年→流月→流日逐層，不可跳流月）。
@@ -10119,9 +10122,14 @@ function accHtml() {
     for (const e of p.events) {
       const t = e.pal || e.theme, k = evCheck(e, c), r = (R[t] ||= { n: 0, hit: 0, bn: 0, bh: 0 });
       r.n++; r.hit += (k.good ? k.yr || k.prev : k.yr) ? 1 : 0;
+      const hv = k.pal && (R[t + '・重'] ||= { n: 0, hit: 0, bn: 0, bh: 0 }); // 宮位／線分兩級：yr＝輕以上、heavy＝重
+      if (hv) { hv.n++; hv.hit += k.heavy ? 1 : 0; }
       const key = t + ':' + k.shift;
       if (base[key]) continue; base[key] = 1;
-      for (let y = by + 18; y <= Math.min(by + 65, now); y++) { r.bn++; r.bh += flag(c, t, y, k.shift) ? 1 : 0; }
+      for (let y = by + 18; y <= Math.min(by + 65, now); y++) {
+        r.bn++; r.bh += flag(c, t, y, k.shift) ? 1 : 0;
+        if (hv) { hv.bn++; hv.bh += SC.palHit(c, y, 1, t, k.shift).heavy ? 1 : 0; }
+      }
     }
   }
   const rows = Object.entries(R).map(([t, r]) => { const a = r.hit / r.n, b = r.bn ? r.bh / r.bn : 0, x = b ? a / b : 0;
@@ -10134,7 +10142,7 @@ function renderEvents() {
   const yes = v => v ? '<span class="evok">有標</span>' : '<span class="evno">沒標</span>';
   const rows = evs.map((e, i) => { const k = evCheck(e), g = L.yearGZ(k.lu.year);
     return `<li><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.theme}${e.rel && e.rel !== '本人' ? `（${e.rel}）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
-      <button data-evdel="${i}" aria-label="刪除這筆" style="float:right">刪</button><br><small>${k.pal ? `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${yes(k.mon)}</small></li>` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}</small></li>` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}</small></li>`}`; });
+      <button data-evdel="${i}" aria-label="刪除這筆" style="float:right">刪</button><br><small>${k.pal ? `大限 ${yes(k.dx)}　流年 ${k.heavy ? '<span class="evok">重</span>' : k.yr ? '<span class="evlt">輕</span>' : yes(false)}　那個月 ${yes(k.mon)}</small></li>` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}</small></li>` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}</small></li>`}`; });
   const n = evs.length, ny = evs.filter(e => evCheck(e).yr).length;
   el.innerHTML = `<h3>事件紀錄</h3>
     <div class="evform"><input type="date" id="evd" aria-label="國曆日期"><select id="evt" aria-label="哪條線">${SC.EV_PALS.filter(t => t.endsWith('線')).map(t => `<option>${t}</option>`).join('')}</select>
