@@ -9470,7 +9470,9 @@ function yearGood(chart, year, opts = {}) {
   const weak = on(zt, ['祿']).length && (on(zt, ['鸞喜']).length || on(fj, ['鸞喜']).length);
   if (age <= 50 && (strong || weak)) {
     const sha = on([yAt('子女'), yAt('田宅')], ['羊', '陀', '火鈴']).length;
-    good.push(['子女', `有懷孕生子的跡象${sha ? '（子田有煞，懷孕期間多留意、好好安胎）' : ''}`, '懷孕生子', strong ? 1 : 2]);
+    // 昆鴻 12/3：子田線的祿、鸞喜也代表出遠門、存到錢、家有喜事、對小孩好，不只生子；筆記「要不要生小孩看妻子的盤」
+    const male = chart.input.gender === 'M';
+    good.push(['子女', `家裡有喜：可能懷孕生子，也可能是家有喜事、出遠門、存到錢、對小孩有好處${male ? '（生子看太太的盤較準）' : ''}${sha ? '（子田有煞，若懷孕要多留意、好好安胎）' : ''}`, '懷孕生子', strong ? 1 : 2]);
   }
   if (on(zt, ['羊', '陀', '火鈴', '忌']).length && (on(zt, ['祿']).length || zt.includes(yh.權)))
     good.push(['家', `有買房（貸款）的跡象${on(zt, ['陀']).length ? '；有陀羅，選房容易選錯，多比較' : ''}`, '買房', 2]);
@@ -10270,7 +10272,7 @@ function wifeHit(c, y, m, type, shift) {
 }
 function evCheck(e, c = chart, p = cur) {
   const [Y, M, D] = e.date.split('-').map(Number), lu = L.lunarOf(new Date(Y, M - 1, D));
-  const tg = relTarget(p, c, e.rel || '本人'), shift = tg.shift, key = (tg.via || '') + ':' + shift, via = tg.via; c = tg.c;
+  const tg = relTarget(p, c, e.rel || '本人', e.type), shift = tg.shift, key = (tg.via || '') + ':' + shift, via = tg.via; c = tg.c;
   if (e.type) { const lines = SC.LINES.map(k => ({ k, rel: SC.EV_TYPES[e.type]?.includes(k), ...SC.palHit(c, lu.year, lu.month, k + '線', shift) }));
     const good = SC.EV_GOOD.includes(e.type), pre = SC.dxPre(c, lu.year, e.type, shift);
     const wife = wifeHit(c, lu.year, lu.month, e.type, shift);
@@ -10336,7 +10338,7 @@ function migHtml() {
 }
 // 事件視窗年份（速查表 7.1 疊宮組合、7.5 強度、7.4.7 視窗）：列出十年裡這類事有跡象的年份，強的排前面；大限✗排最後
 function winHtml(type, rel, from) {
-  const tg = relTarget(cur, chart, rel), { shift } = tg, c = tg.c, w = SC.evWindow(c, type, from, from + 9, shift);
+  const tg = relTarget(cur, chart, rel, type), { shift } = tg, c = tg.c, w = SC.evWindow(c, type, from, from + 9, shift);
   const li = w.map(x => { const g = L.yearGZ(x.year), sig = x.sig.join('、');
     return `<li class="evli"><div class="evmain"><b>${x.year}</b> ${g.stem}${g.branch}　<b>${SC.WIN_TIER[x.tier]}</b>${x.pre == null ? '' : x.pre ? '　<span class="evgd">大限✓</span>' : '　<span class="evno">大限✗</span>'}
       <br><small>${[x.why, sig].filter(Boolean).join('；')}</small>${(() => { const ms = SC.evMonths(c, x.year, type, shift);
@@ -10360,7 +10362,7 @@ function renderEvents() {
   const el = $('#events'), evs = cur.events || [];
   const yes = v => v ? '<span class="evok">有標</span>' : '<span class="evno">沒標</span>';
   const rows = evs.map((e, i) => { const k = evCheck(e), g = L.yearGZ(k.lu.year);
-    return `<li class="evli"><div class="evmain"><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.type || e.theme}${e.rel && e.rel !== '本人' ? `（${relName(e.rel)}${k.via ? `，用${k.via}的盤` : ''}）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
+    return `<li class="evli"><div class="evmain"><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.type || e.theme}${e.rel && e.rel !== '本人' ? `（${relName(e.rel)}${k.via ? `，用${k.via}的盤` : ''}）` : k.via ? `（用${k.via}的盤）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
       <br><small>${k.type ? (k.pre == null ? '' : k.pre ? '<span class="evl evgd">大限✓</span>　' : '<span class="evl evno">大限✗</span>　')
         + (k.wife ? `<span class="evl evrel">${k.wife.name} ${k.good2 ? (k.wife.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : k.wife.heavy ? '<span class="evok">重</span>' : k.wife.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}</span>　` : '')
         + k.lines.map(x => `<span class="evl${x.rel ? ' evrel' : ''}">${x.k} ${k.good2 ? (x.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : x.heavy ? '<span class="evok">重</span>' : x.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}${x.dx ? '·大' : ''}${x.mon ? '·月' : ''}</span>`).join('　') : k.pal ? `大限 ${yes(k.dx)}　流年 ${k.heavy ? '<span class="evok">重</span>' : k.yr ? '<span class="evlt">輕</span>' : yes(false)}　那個月 ${yes(k.mon)}` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}`}</small></div><div class="evbtns"><button data-evedit="${i}" aria-label="修改這筆">改</button><button data-evdel="${i}" aria-label="刪除這筆">刪</button></div></li>`; });
@@ -10372,6 +10374,7 @@ function renderEvents() {
     ${famLine()}
     ${n ? `<ul class="flist">${rows.join('')}</ul>` : ''}
     <ul class="muted evhelp">
+      <li>男命記「懷孕生子」、配偶有連上時，自動改看太太的盤（筆記：要不要生小孩看妻子的盤）。生子條件目前女性只有 5 件生產紀錄驗證，還看不出準度，多記幾件再調。</li>
       <li>家人也在名單裡，就在命主資料把他連上：配偶、父親、母親、小孩的事改用對方自己的命盤看（例：懷孕看懷孕那個人的盤）；沒連＝用立太極看${cur.name}盤上的對應宮位。在一方連好，另一方會自動連上（小孩連父母、父母也看得到小孩）。</li>
       <li>記${cur.name}或家人過去發生的事（國曆日期）；長輩的事選「父親／母親」，會用立太極看。${n ? `已記 ${n} 件，流年有標 ${ny} 件。` : ''}</li>
       <li>六條線都會列出，底線＝這類事通常相關的線。</li>
@@ -10455,8 +10458,9 @@ function famOf(p, rel) {
   if (rel === '子女') { const k = kidsOf(p); return k.length === 1 ? k[0] : null; }
   return null;
 }
-function relTarget(p, c, rel) {
-  const s = famOf(p, rel);
+// type＝懷孕生子、本人是男性、配偶有連：改看太太的盤（筆記：要不要生小孩看妻子的盤；昆鴻 12/3）
+function relTarget(p, c, rel, type) {
+  const s = famOf(p, type === '懷孕生子' && rel === '本人' && p?.gender === 'M' ? '配偶' : rel);
   return s ? { c: chartOf(s), shift: 0, via: s.name } : { c, shift: relOf(c, rel).shift };
 }
 const relName = r => r.startsWith('子女:') ? `子女・${byId(r.slice(3))?.name || '已刪除'}` : r;
