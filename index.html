@@ -9709,7 +9709,7 @@ const EV_GOOD = ['結婚', '懷孕生子', '搬家買房', '升遷', '出國遠�
 const STACKS = {
   出國遠行: { st: [['命遷', '子田', '夫官'], ['子田', '命遷', '父疾']], am: ['命遷', '子田'], sig: ['子田'] },
   懷孕生子: { st: [['父疾', '子田', '命遷']], sig: ['子田', '父疾'] },
-  結婚: { st: [['命遷', '夫官', '夫官']], sig: ['夫官'] },
+  結婚: { st: [['命遷', '夫官', '夫官']], sig: ['夫官'], fw: true },
   分手離婚: { st: [['命遷', '夫官', '夫官']], sig: ['夫官', '命遷'] },
   升遷: { st: [['命遷', '夫官', '夫官']], sig: ['夫官'] },
   離職: { st: [['命遷', '夫官', '夫官']], sig: ['命遷'] },
@@ -9733,7 +9733,7 @@ function evMonths(chart, year, type, shift = 0) {
     const on = (bs, f) => ctx.marks.filter(x => bs.includes(x.b) && f(x));
     const why = [];
     for (const l of S.sig) { const bs = line(ys, PAIRS[l][0]), ms = on(bs, x => x.lay !== '月');
-      const sig = good ? ms.some(x => x.lay === '年' && (x.k === '祿' || x.k === '鸞喜')) : ms.some(x => x.lay === '年' && x.k === '忌') || ['羊', '陀', '忌'].some(k => bs.some(b => ms.filter(x => x.b === b && x.k === k).length >= 2));
+      const sig = S.fw ? flowWife(chart, year, shift).hit : good ? ms.some(x => x.lay === '年' && (x.k === '祿' || x.k === '鸞喜')) : ms.some(x => x.lay === '年' && x.k === '忌') || ['羊', '陀', '忌'].some(k => bs.some(b => ms.filter(x => x.b === b && x.k === k).length >= 2));
       if (sig && bs.includes(mb)) why.push(type === '懷孕生子' && l === '子田' ? '受孕' : `疊流年${l}`); }
     if (type === '懷孕生子' && on(line(mb, '父母'), x => (x.k === '鸞喜' && x.lay === '年') || (x.k === '陀' && x.lay === '月')).length) why.push('生產');
     if (['分手離婚', '離職'].includes(type)) { const k = on([mb], x => true); if (k.some(x => x.k === '忌' && x.lay === '月') || k.filter(x => x.k === '羊' || x.k === '陀').length >= 2) why.push('命宮最差'); }
@@ -9741,6 +9741,13 @@ function evMonths(chart, year, type, shift = 0) {
     if (why.length) out.push({ m, why });
   }
   return out;
+}
+// 結婚的流年訊號（12/3 回測 17 件）：流年化祿或化科進「流年夫妻宮」（從流年命宮起算）事件年 47%、一般年 17%＝2.73 倍；
+// 原本看本命夫官線的祿、鸞喜只有 1.02。流年祿存、鸞喜進流年夫妻宮是年份共通性質（鸞喜根本不會落在流年夫妻），不算。
+function flowWife(chart, year, shift = 0) {
+  const ctx = shiftCtx(context(chart, year, 1), shift), w = at(ctx.ys.branch, '夫妻'), h = SIHUA_TABLE[ctx.ys.stem];
+  const lu = L.starBranch(chart, h.祿) === w, ke = L.starBranch(chart, h.科) === w;
+  return { lu, ke, hit: lu || ke, txt: [lu && `${h.祿}化祿`, ke && `${h.科}化科`].filter(Boolean).join('、') };
 }
 const WIN_TIER = ['', '三層疊', '兩層疊＋四化', '兩層疊', '暗合＋四化', '只有流年四化'];
 function evWindow(chart, type, from, to, shift = 0) {
@@ -9754,7 +9761,8 @@ function evWindow(chart, type, from, to, shift = 0) {
     const sigOf = l => { const bs = line(ys, l), m = ctx.marks.filter(x => bs.includes(x.b) && x.lay !== '月');
       return good ? m.some(x => x.lay === '年' && (x.k === '祿' || x.k === '鸞喜'))
         : m.some(x => x.lay === '年' && x.k === '忌') || ['羊', '陀', '忌'].some(k => bs.some(b => m.filter(x => x.b === b && x.k === k).length >= 2)); };
-    const sl = S.sig.filter(sigOf), sig = sl.length > 0;
+    const fw = S.fw && flowWife(chart, y, shift);
+    const sl = fw ? (fw.hit ? [`流年夫妻宮有${fw.txt}`] : []) : S.sig.filter(sigOf).map(l => `流年${l}有${good ? '祿／鸞喜' : '忌／雙煞'}`), sig = sl.length > 0;
     let best = 0, why = '';
     if (S.hit) { const h = palHit(chart, y, 1, S.hit, shift); if (h.heavy) { best = 2; why = `運限命宮走到${S.hit}`; } else if (h.yr) { best = 3; why = `運限命宮走到${S.hit}或雙煞忌`; } }
     for (const [f, d, n] of S.st || []) {
@@ -9768,7 +9776,7 @@ function evWindow(chart, type, from, to, shift = 0) {
         || (S.am && line(ys, S.am[0]).some(b => line(ys, S.am[1]).includes(LIUHE[b])));
       best = am ? 4 : 5; why = am ? '暗合' : '';
     }
-    if (best) out.push({ year: y, tier: best, why, sig: sl.map(l => `流年${l}`), pre: dxPre(chart, y, type, shift) });
+    if (best) out.push({ year: y, tier: best, why, sig: sl, pre: dxPre(chart, y, type, shift) });
   }
   return out.sort((a, b) => (a.pre === false) - (b.pre === false) || a.tier - b.tier || a.year - b.year);
 }
@@ -9837,7 +9845,7 @@ function hpStarMatch(ca, cb, y0, y1) {
   return out;
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10216,13 +10224,17 @@ async function saveOvPng() {
 }
 
 // 事件紀錄（昆鴻 11/27）：記「哪天發生什麼」，當場看盤上有沒有標；跟著匯出備份走，給薇拉加進回測。
+// 感情類另看夫妻宮：結婚＝流年化祿／化科進流年夫妻宮（12/3 回測 2.73 倍）；離婚＝本命夫妻宮單宮（重／輕）
+function wifeHit(c, y, m, type, shift) {
+  if (type === '結婚') { const w = SC.flowWife(c, y, shift); return { name: '流年夫妻宮', lucky: w.hit, heavy: false, yr: false }; }
+  return type === '分手離婚' ? { name: '夫妻宮', ...SC.palHit(c, y, m, '夫妻宮', shift) } : null;
+}
 function evCheck(e, c = chart, p = cur) {
   const [Y, M, D] = e.date.split('-').map(Number), lu = L.lunarOf(new Date(Y, M - 1, D));
   const tg = relTarget(p, c, e.rel || '本人'), shift = tg.shift, key = (tg.via || '') + ':' + shift, via = tg.via; c = tg.c;
   if (e.type) { const lines = SC.LINES.map(k => ({ k, rel: SC.EV_TYPES[e.type]?.includes(k), ...SC.palHit(c, lu.year, lu.month, k + '線', shift) }));
     const good = SC.EV_GOOD.includes(e.type), pre = SC.dxPre(c, lu.year, e.type, shift);
-    // 感情類另看夫妻宮單宮（12/3 回測：結婚夫妻宮倍數 2.15 > 夫官線 1.55）
-    const wife = ['結婚', '分手離婚'].includes(e.type) ? SC.palHit(c, lu.year, lu.month, '夫妻宮', shift) : null;
+    const wife = wifeHit(c, lu.year, lu.month, e.type, shift);
     return { lu, shift, c, key, via, type: true, good2: good, lines, pre, wife, yr: lines.some(x => x.rel && (good ? x.lucky : x.yr)) }; }
   if (e.pal) { const h = SC.palHit(c, lu.year, lu.month, e.pal, shift); return { lu, shift, c, key, via, pal: true, ...h }; }
   if (SC.GOOD_EV[e.theme]) { const h = SC.goodHit(c, lu.year, e.theme, shift); return { lu, shift, c, key, via, good: true, yr: !!h.yr, prev: !!h.prev, tier: h.yr?.[3] }; }
@@ -10251,8 +10263,8 @@ function accHtml() {
         const rel = SC.EV_TYPES[e.type] || [], top = y => SC.dxPre(c, y, e.type, k.shift) !== false && rel.some(l => SC.palHit(c, y, 1, l + '線', k.shift)[f]);
         if (rel.length) { const rr = (R[`${e.type}・大限先決＋相關線${sg}`] ||= Z()); rr.n++; rr.hit += top(k.lu.year) ? 1 : 0;
           if (nb) for (let y = by + 18; y <= Math.min(by + 65, now); y++) { rr.bn++; rr.bh += top(y) ? 1 : 0; } }
-        if (k.wife) { const rr = (R[`${e.type}→夫妻宮★・${sg}`] ||= Z()); rr.n++; rr.hit += k.wife[f] ? 1 : 0;
-          if (nb) for (let y = by + 18; y <= Math.min(by + 65, now); y++) { rr.bn++; rr.bh += SC.palHit(c, y, 1, '夫妻宮', k.shift)[f] ? 1 : 0; } }
+        if (k.wife) { const rr = (R[`${e.type}→${k.wife.name}★・${sg}`] ||= Z()); rr.n++; rr.hit += k.wife[f] ? 1 : 0;
+          if (nb) for (let y = by + 18; y <= Math.min(by + 65, now); y++) { rr.bn++; rr.bh += wifeHit(c, y, 1, e.type, k.shift)[f] ? 1 : 0; } }
         continue;
       }
       const t = e.pal || e.theme, r = (R[t] ||= { n: 0, hit: 0, bn: 0, bh: 0 });
@@ -10286,7 +10298,7 @@ function migHtml() {
 // 事件視窗年份（速查表 7.1 疊宮組合、7.5 強度、7.4.7 視窗）：列出十年裡這類事有跡象的年份，強的排前面；大限✗排最後
 function winHtml(type, rel, from) {
   const tg = relTarget(cur, chart, rel), { shift } = tg, c = tg.c, w = SC.evWindow(c, type, from, from + 9, shift);
-  const li = w.map(x => { const g = L.yearGZ(x.year), sig = x.sig.length ? `${x.sig.join('、')}有${SC.EV_GOOD.includes(type) ? '祿／鸞喜' : '忌／雙煞'}` : '';
+  const li = w.map(x => { const g = L.yearGZ(x.year), sig = x.sig.join('、');
     return `<li class="evli"><div class="evmain"><b>${x.year}</b> ${g.stem}${g.branch}　<b>${SC.WIN_TIER[x.tier]}</b>${x.pre == null ? '' : x.pre ? '　<span class="evgd">大限✓</span>' : '　<span class="evno">大限✗</span>'}
       <br><small>${[x.why, sig].filter(Boolean).join('；')}</small>${(() => { const ms = SC.evMonths(c, x.year, type, shift);
         return ms.length ? `<br><small>可能月份（農曆）：${ms.map(o => `${o.m}月（${o.why.join('、')}）`).join('、')}</small>` : ''; })()}</div></li>`; });
@@ -10311,7 +10323,7 @@ function renderEvents() {
   const rows = evs.map((e, i) => { const k = evCheck(e), g = L.yearGZ(k.lu.year);
     return `<li class="evli"><div class="evmain"><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.type || e.theme}${e.rel && e.rel !== '本人' ? `（${relName(e.rel)}${k.via ? `，用${k.via}的盤` : ''}）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
       <br><small>${k.type ? (k.pre == null ? '' : k.pre ? '<span class="evl evgd">大限✓</span>　' : '<span class="evl evno">大限✗</span>　')
-        + (k.wife ? `<span class="evl evrel">夫妻宮 ${k.good2 ? (k.wife.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : k.wife.heavy ? '<span class="evok">重</span>' : k.wife.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}</span>　` : '')
+        + (k.wife ? `<span class="evl evrel">${k.wife.name} ${k.good2 ? (k.wife.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : k.wife.heavy ? '<span class="evok">重</span>' : k.wife.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}</span>　` : '')
         + k.lines.map(x => `<span class="evl${x.rel ? ' evrel' : ''}">${x.k} ${k.good2 ? (x.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : x.heavy ? '<span class="evok">重</span>' : x.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}${x.dx ? '·大' : ''}${x.mon ? '·月' : ''}</span>`).join('　') : k.pal ? `大限 ${yes(k.dx)}　流年 ${k.heavy ? '<span class="evok">重</span>' : k.yr ? '<span class="evlt">輕</span>' : yes(false)}　那個月 ${yes(k.mon)}` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}`}</small></div><div class="evbtns"><button data-evedit="${i}" aria-label="修改這筆">改</button><button data-evdel="${i}" aria-label="刪除這筆">刪</button></div></li>`; });
   const n = evs.length, ny = evs.filter(e => evCheck(e).yr).length;
   el.innerHTML = `<h3>事件紀錄</h3>
@@ -10326,7 +10338,7 @@ function renderEvents() {
       <li>六條線都會列出，底線＝這類事通常相關的線。</li>
       <li>壞事看「重／輕／－」（流年化忌、煞星）；好事（結婚、懷孕、買房、升遷、出國）看「吉／－」（流年祿、鸞喜）。</li>
       <li>大限✓／✗＝筆記裡這類事的大限條件（大限沒跡象，流年再像也不會發生）；✓又有吉／重最可信。</li>
-      <li>結婚、離婚另看夫妻宮單宮。</li>
+      <li>結婚另看「流年夫妻宮」有沒有流年化祿、化科（從流年命宮起算；回測 17 件，2.7 倍）；離婚另看本命夫妻宮單宮。</li>
       <li>·大＝大限命宮在這條線；·月＝那個月流月命宮走進來。</li>
       <li>舊的線分類事件：大限＝大限命宮疊到這條線；流年＝流年或小限命宮疊到，或雙羊、雙陀、雙忌落在這裡；那個月＝流月命宮走進流年同名宮位。</li>
       <li>事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</li></ul>
