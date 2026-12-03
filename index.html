@@ -10343,6 +10343,7 @@ function renderEvents() {
 }
 $('#events').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'famedit') { openForm(cur); setTimeout(() => F.querySelector('[name=spouse]').scrollIntoView({ block: 'center' }), 50); return; }
   if (t.id === 'accbtn') { $('#acc').innerHTML = accHtml(); return; }
   if (t.id === 'winbtn') { $('#win').innerHTML = winHtml($('#wint').value, $('#winr').value, +$('#winy').value); return; }
   if (t.id === 'evmig') { $('#evmigbox').innerHTML = migHtml(); return; }
@@ -10415,7 +10416,7 @@ const relName = r => r.startsWith('子女:') ? `子女・${byId(r.slice(3))?.nam
 const relOpts = () => [...REL.map(([r]) => r), ...kidsOf(cur).map(q => '子女:' + q.id)].map(r => `<option value="${r}">${relName(r)}</option>`).join('');
 const famLine = () => { const f = [['配偶', spouseOf(cur)], ['父親', parentOf(cur, 'dadId', 'M')], ['母親', parentOf(cur, 'momId', 'F')]].filter(x => x[1]).map(([r, q]) => `${r} ${q.name}`), k = kidsOf(cur);
   if (k.length) f.push('小孩 ' + k.map(q => q.name).join('、'));
-  return `<div class="muted">家人連結：${f.length ? f.join('　') : '還沒連'}（在命主資料修改）</div>`; };
+  return `<div class="evform"><span class="muted">家人連結：${f.length ? f.join('　') : '還沒連'}</span><button id="famedit">連家人</button></div>`; };
 function famForm(p) {
   const others = people.filter(q => q.id !== p?.id), opt = (sel, g) => `<option value="none">無</option>` + others.filter(q => !g || q.gender === g).map(q => `<option value="${q.id}"${sel?.id === q.id ? ' selected' : ''}>${q.name}</option>`).join('');
   E.spouse.innerHTML = opt(p && spouseOf(p)); E.dadId.innerHTML = opt(p && parentOf(p, 'dadId', 'M'), 'M'); E.momId.innerHTML = opt(p && parentOf(p, 'momId', 'F'), 'F');
