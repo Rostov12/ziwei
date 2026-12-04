@@ -9755,7 +9755,10 @@ function evMonths(chart, year, type, shift = 0) {
       if (sig && bs.includes(mb)) why.push(type === '懷孕生子' && l === '子田' ? '受孕' : `疊流年${l}`); }
     if (type === '懷孕生子' && on(line(mb, '父母'), x => (x.k === '鸞喜' && x.lay === '年') || (x.k === '陀' && x.lay === '月')).length) why.push('生產');
     if (['分手離婚', '離職'].includes(type)) { const k = on([mb], x => true); if (k.some(x => x.k === '忌' && x.lay === '月') || k.filter(x => x.k === '羊' || x.k === '陀').length >= 2) why.push('命宮最差'); }
-    if (['生病開刀', '意外受傷'].includes(type)) { const bs = line(mb, '疾厄'); if (on(bs, x => ['羊', '陀'].includes(x.k) && ['年', '月'].includes(x.lay)).length && on(bs, x => x.k === '鸞喜' && x.lay === '年').length) why.push('血光'); }
+    if (['生病開刀', '意外受傷'].includes(type)) { const bs = line(mb, '疾厄'); if (on(bs, x => ['羊', '陀'].includes(x.k) && ['年', '月'].includes(x.lay)).length && on(bs, x => x.k === '鸞喜' && x.lay === '年').length) {
+      why.push('血光');
+      // 昆鴻 12/4 解讀：血光月份流月父疾線又有雙陀（任何層）＝同一件事要分好幾次處理（例：2025 農曆 10 月牙周病手術分 5 次）。12/4 回測：血光月份一般月 8%，加雙陀 2%
+      if (bs.some(b => on([b], x => x.k === '陀').length >= 2)) why.push('雙陀：同一件事分次處理'); } }
     if (why.length) out.push({ m, why });
   }
   return out;
@@ -9837,6 +9840,16 @@ function yrSig(chart, year, type, shift = 0) {
     if (why.length === n0) miss.push(TXT[k]);
   }
   return { hit: why.length > 0, why, miss };
+}
+// 宮干飛化（昆鴻 12/4 選做法 2）：只列給人對照官方解答，不計分。12/4 回測：當「或」條件會讓一般年也一直標（倍數掉），
+// 當「且」加強一級有 3 條看起來有用（結婚、生病、破財），但用昆鴻本人 5 件事件驗證 0 件命中，先不上「強」標記。
+// 宮干用本命宮干（官方解答例：2011 流年子女子宮丙干廉貞忌、2024 流年疾厄亥宮丁干巨門忌）。
+const GAN_KEY = { 結婚: '夫妻', 分手離婚: '夫妻', 懷孕生子: '子女', 搬家買房: '田宅', 出國遠行: '遷移', 升遷: '官祿', 離職: '官祿', 生病開刀: '疾厄', 意外受傷: '疾厄', 破財負債: '財帛', 官司是非: '父母', 親人過世: '疾厄' };
+function ganFly(chart, year, type, shift = 0) {
+  const k = GAN_KEY[type]; if (!k) return null;
+  const ctx = shiftCtx(context(chart, year, 1), shift), b = at(ctx.ys.branch, k), stem = chart.palaces[bi(b)].stem, h = SIHUA_TABLE[stem], yn = L.namesFrom(ctx.ys.branch), nat = L.namesFrom(ctx.chart.mingBranch);
+  const go = x => { const to = L.starBranch(chart, h[x]); return to ? `${h[x]}化${x}入流年${yn[to]}（本命${nat[to]}）` : `${h[x]}化${x}（不在盤上）`; };
+  return `流年${k}（${b}宮${stem}干）：${go('祿')}、${go('忌')}`;
 }
 // 時辰校正（昆鴻 12/4，借鏡吠陀 rectifier「用人生大事反推出生時間」）：已知事件逐件打分——
 // 大限先決成立 +1、流年訊號成立 +1（筆記沒寫條件的不計分母）。12/4 試驗 6 位（各 ≥3 件）4 位真時辰排第 1，但常並列。
@@ -9949,7 +9962,7 @@ function hpStarMatch(ca, cb, y0, y1) {
   return out;
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, ganFly, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10335,7 +10348,8 @@ function evCheck(e, c = chart, p = cur) {
   if (e.type) { const lines = SC.LINES.map(k => ({ k, rel: SC.EV_TYPES[e.type]?.includes(k), ...SC.palHit(c, lu.year, lu.month, k + '線', shift) }));
     const good = SC.EV_GOOD.includes(e.type), pre = SC.dxPre(c, lu.year, e.type, shift);
     const ysg = SC.yrSig(c, lu.year, e.type, shift); // 每類事件的流年訊號（scan.js YS）；沒定義的類型照舊看相關線
-    return { lu, shift, c, key, via, type: true, good2: good, lines, pre, ysg, yr: ysg ? ysg.hit : lines.some(x => x.rel && (good ? x.lucky : x.yr)) }; }
+    const mo = SC.evMonths(c, lu.year, e.type, shift).find(o => o.m === lu.month); // 那個月有沒有列為應期（昆鴻 12/4：小手術常只在流月看得到）
+    return { lu, shift, c, key, via, type: true, good2: good, lines, pre, ysg, mo, yr: ysg ? ysg.hit : lines.some(x => x.rel && (good ? x.lucky : x.yr)) }; }
   if (e.pal) { const h = SC.palHit(c, lu.year, lu.month, e.pal, shift); return { lu, shift, c, key, via, pal: true, ...h }; }
   if (SC.GOOD_EV[e.theme]) { const h = SC.goodHit(c, lu.year, e.theme, shift); return { lu, shift, c, key, via, good: true, yr: !!h.yr, prev: !!h.prev, tier: h.yr?.[3] }; }
   const x = SC.layerSigns(c, lu.year, { ...SCAN_OPTS, shift })[e.theme];
@@ -10422,8 +10436,10 @@ function renderEvents() {
     return `<li class="evli"><div class="evmain"><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.type || e.theme}${e.rel && e.rel !== '本人' ? `（${relName(e.rel)}${k.via ? `，用${k.via}的盤` : ''}）` : k.via ? `（用${k.via}的盤）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
       <br><small>${k.type ? (k.pre == null ? '' : k.pre ? '<span class="evl evgd">大限✓</span>　' : '<span class="evl evno">大限✗</span>　')
         + (k.ysg ? `流年 ${yes(k.ysg.hit)}${k.ysg.hit ? `：${k.ysg.why.join('；')}` : ''}` : '')
+        + `　那個月 ${yes(!!k.mo)}${k.mo ? `：${k.mo.why.join('、')}` : ''}`
         + (() => { const no = [k.pre === false && `大限：${SC.DX_RULE[e.type]}`, k.ysg?.miss.length && `流年：${k.ysg.miss.join('；')}`].filter(Boolean); // 昆鴻 12/4：反方理由也列
           return no.length ? `<details class="evdet"><summary>沒成立的條件</summary><span class="muted">${no.join('<br>')}</span></details>` : ''; })()
+        + (() => { const gf = SC.ganFly(k.c, k.lu.year, e.type, k.shift); return gf ? `<details class="evdet"><summary>宮干飛化（對照用，不計分）</summary><span class="muted">${gf}</span></details>` : ''; })()
         + (k.ysg ? '' : `流年 ${yes(k.yr)}`) // 各線吉／重／輕收進「各線細節」（昆鴻 12/3）
         + `<details class="evdet"><summary>各線細節</summary>${k.lines.map(x => `<span class="evl${x.rel ? ' evrel' : ''}">${x.k} ${k.good2 ? (x.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : x.heavy ? '<span class="evok">重</span>' : x.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}${x.dx ? '·大' : ''}${x.mon ? '·月' : ''}</span>`).join('　')}</details>` : k.pal ? `大限 ${yes(k.dx)}　流年 ${k.heavy ? '<span class="evok">重</span>' : k.yr ? '<span class="evlt">輕</span>' : yes(false)}　那個月 ${yes(k.mon)}` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}`}</small></div><div class="evbtns"><button data-evedit="${i}" aria-label="修改這筆">改</button><button data-evdel="${i}" aria-label="刪除這筆">刪</button></div></li>`; });
   const n = evs.length, ny = evs.filter(e => evCheck(e).yr).length;
