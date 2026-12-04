@@ -10434,13 +10434,13 @@ function renderEvents() {
   const yes = v => v ? '<span class="evok">有標</span>' : '<span class="evno">沒標</span>';
   const rows = evs.map((e, i) => { const k = evCheck(e), g = L.yearGZ(k.lu.year);
     return `<li class="evli"><div class="evmain"><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.type || e.theme}${e.rel && e.rel !== '本人' ? `（${relName(e.rel)}${k.via ? `，用${k.via}的盤` : ''}）` : k.via ? `（用${k.via}的盤）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
-      <br><small>${k.type ? (k.pre == null ? '' : k.pre ? '<span class="evl evgd">大限✓</span>　' : '<span class="evl evno">大限✗</span>　')
-        + (k.ysg ? `流年 ${yes(k.ysg.hit)}${k.ysg.hit ? `：${k.ysg.why.join('；')}` : ''}` : '')
-        + `　那個月 ${yes(!!k.mo)}${k.mo ? `：${k.mo.why.join('、')}` : ''}`
+      <br><small>${k.type ? (() => { // 昆鴻 12/4：三層併一行「大限：✓　流年：✗　流月：✓」，理由放下一行
+          const ck = v => v == null ? '<span class="evno">－</span>' : v ? '<span class="evgd">✓</span>' : '<span class="evno">✗</span>', yh = k.ysg ? k.ysg.hit : k.yr;
+          const why = [yh && k.ysg?.why.length && `流年：${k.ysg.why.join('；')}`, k.mo && `流月：${k.mo.why.join('、')}`].filter(Boolean);
+          return `大限：${ck(k.pre)}　流年：${ck(yh)}　流月：${ck(!!k.mo)}${why.length ? `<br><span class="muted">${why.join('<br>')}</span>` : ''}`; })()
         + (() => { const no = [k.pre === false && `大限：${SC.DX_RULE[e.type]}`, k.ysg?.miss.length && `流年：${k.ysg.miss.join('；')}`].filter(Boolean); // 昆鴻 12/4：反方理由也列
           return no.length ? `<details class="evdet"><summary>沒成立的條件</summary><span class="muted">${no.join('<br>')}</span></details>` : ''; })()
         + (() => { const gf = SC.ganFly(k.c, k.lu.year, e.type, k.shift); return gf ? `<details class="evdet"><summary>宮干飛化（對照用，不計分）</summary><span class="muted">${gf}</span></details>` : ''; })()
-        + (k.ysg ? '' : `流年 ${yes(k.yr)}`) // 各線吉／重／輕收進「各線細節」（昆鴻 12/3）
         + `<details class="evdet"><summary>各線細節</summary>${k.lines.map(x => `<span class="evl${x.rel ? ' evrel' : ''}">${x.k} ${k.good2 ? (x.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : x.heavy ? '<span class="evok">重</span>' : x.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}${x.dx ? '·大' : ''}${x.mon ? '·月' : ''}</span>`).join('　')}</details>` : k.pal ? `大限 ${yes(k.dx)}　流年 ${k.heavy ? '<span class="evok">重</span>' : k.yr ? '<span class="evlt">輕</span>' : yes(false)}　那個月 ${yes(k.mon)}` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}`}</small></div><div class="evbtns"><button data-evedit="${i}" aria-label="修改這筆">改</button><button data-evdel="${i}" aria-label="刪除這筆">刪</button></div></li>`; });
   const n = evs.length, ny = evs.filter(e => evCheck(e).yr).length;
   el.innerHTML = `<h3>事件紀錄</h3>
