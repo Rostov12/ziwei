@@ -10044,10 +10044,19 @@ function monthRead(chart, year, month, shift = 0) {
     const yl = PN[o.yLine[0]], ls = [...new Set([o.line, yl])], asp = ls.filter(l => ASPECT[l]), cau = ls.filter(l => CAUSE[l]);
     const say = (asp.length ? asp : [o.line]).map(l => `${ASPECT[l] || l}方面，${ks.map(k => LINE_STAR[l][k]).join('；')}`).join('。');
     const why = asp.length && cau.length ? `，起因多半是${cau.map(l => CAUSE[l]).join('、')}` : '';
-    const lv = ks.some(k => o.cnt[k].length >= 3) ? '重' : '留意';
+    // 12/5 昆鴻同意：本命、大限、流年疊的煞整年不動、每個月都會落在某條線＝「背景」；流月的星加進來湊到三顆以上，或宮干化忌進這條線才算「重」
+    // 宮干化忌進這條線不升「重」（試過會變成 12 個月有 10 個月重），只在宮干那行標加重
+    const mk = ks.filter(k => o.cnt[k].some(x => x.lay === '月')); // 同一種煞要有流月那顆
+    const lv = mk.some(k => o.cnt[k].length >= 3) ? '重' : mk.length ? '留意' : '背景';
     const tag = ks.map(k => `${NUM[o.cnt[k].length] || o.cnt[k].length}${k}（${o.cnt[k].map(x => x.lay).join('、')}）`).join('、');
     return [{ lv, text: `${say}${why}。`, src: `流月${o.line}線＝流年${yl}線${o.dLine ? `＝大限${PN[o.dLine[0]]}線` : ''}：${tag}` }];
-  }).sort((p, q) => (p.lv === '重' ? 0 : 1) - (q.lv === '重' ? 0 : 1));
+  }).sort((p, q) => ['重', '留意', '背景'].indexOf(p.lv) - ['重', '留意', '背景'].indexOf(q.lv));
+}
+// 今年背景：同一宮本命、大限、流年疊兩顆以上同一種煞（不含流月），整年不動
+function yearBackdrop(chart, year, shift = 0) {
+  const ctx = shiftCtx(context(chart, year, 1), shift), yn = L.namesFrom(ctx.ys.branch), NUM = ['', '一', '兩', '三', '四', '五'];
+  return B.flatMap(b => ['羊', '陀', '忌'].map(k => { const ms = ctx.marks.filter(x => x.b === b && x.k === k && x.lay !== '月');
+    return ms.length >= 2 ? { b, k, n: ms.length, text: `${b}宮（流年${yn[b].replace(/宮$/, '')}）${NUM[ms.length]}${k}（${ms.map(x => x.lay).join('、')}）` } : null; })).filter(Boolean).sort((p, q) => q.n - p.n);
 }
 
 // 流月命宮宮干飛化（昆鴻 12/5 計畫第 4 步，看盤說明未回測）：流月命宮所在本命宮的宮干，化祿、化忌進哪條流月線；
@@ -10062,7 +10071,7 @@ function monthGan(chart, year, month, shift = 0) {
     return { h: x, star: h[x], to, pal: mn[to], line: ln, heavy: x === '忌' && hot.includes(ln), text: `${mb}宮${stem}干，${h[x]}化${x}進流月${mn[to].replace(/宮$/, '')}：${GAN_SAY[x][ln]}${x === '忌' && hot.includes(ln) ? '，而且這條線本來就有煞疊著，加重' : ''}。` }; }).filter(Boolean);
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, ganFly, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthFocus, monthLines, monthRead, monthGan };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, ganFly, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthFocus, monthLines, monthRead, yearBackdrop, monthGan };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10381,12 +10390,14 @@ function renderMonth() {
   const sh = tjShift(), g = L.yearGZ(sel.year);
   const F = SC.monthFocus(chart, sel.year, sh), short = t => t.replace(/(.{2}).*/, '$1');
   let h = `<h3>本月要注意${sh ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3><div class="ms">${MONTHS.map((m, i) => { const r = F[i];
-    return `<button class="v${[0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${r.level === 2 ? '多方面' : [r.blood && '血光', r.sign && '簽約'].filter(Boolean).join('·') || (r.good.length ? '' : '—')}${r.good.length ? '<i class="good">好事</i>' : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t ? '✎' : ''}</small></button>`; }).join('')}</div>`;
+    const hv = SC.monthRead(chart, sel.year, i + 1, sh).some(x => x.lv === '重');
+    return `<button class="v${[hv ? 1 : 0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${[r.level === 2 && '多方面', r.blood && '血光', r.sign && '簽約', hv && '注意'].filter(Boolean).join('·') || (r.good.length ? '' : '—')}${r.good.length ? '<i class="good">好事</i>' : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t ? '✎' : ''}</small></button>`; }).join('')}</div>`;
+  const BD = SC.yearBackdrop(chart, sel.year, sh); if (BD.length) h += `<div class="muted lines">今年背景（本命、大限、流年疊的煞，整年都在；流月走到哪條線就寫在那個月的「背景」）：${BD.map(x => x.text).join('；')}</div>`;
   if (!sel.month) h += '<div class="muted">點一個月份，或在上方選流月。</div>';
   else { const r = SC.monthSigns(chart, sel.year, sel.month, sh), f = F[sel.month - 1];
     h += `<div class="why"><b>${sel.year} ${g.stem}${g.branch}年　${MONTHS[sel.month - 1]}月（${r.ms}干）${['', '　留意', '　重'][f.level]}</b>
       <div class="lines">流月命宮＝${r.head.replace(/^流月命宮（(.*)）$/, '$1').replaceAll('／', '＝')}</div>
-      ${(() => { const R = SC.monthRead(chart, sel.year, sel.month, sh); return `<div class="say"><b>這個月要注意</b><small class="muted">（看盤說明，還沒回測）</small><br>${R.length ? R.map(x => `・<b>${x.lv}</b>｜${x.text}<br><small class="muted">　${x.src}</small>`).join('<br>') : '這個月沒有兩顆以上同一種煞疊在同一條線。'}${SC.monthGan(chart, sel.year, sel.month, sh).map(g => `<br>・<b>宮干化${g.h}${g.heavy ? '（加重）' : ''}</b>｜${g.text}`).join('')}</div>`; })()}
+      ${(() => { const R = SC.monthRead(chart, sel.year, sel.month, sh); return `<div class="say"><b>這個月要注意</b><small class="muted">（看盤說明，還沒回測）</small><br>${R.length ? R.map(x => `<span class="${x.lv === '背景' ? 'muted' : ''}">・<b>${x.lv}</b>｜${x.text}</span><br><small class="muted">　${x.src}</small>`).join('<br>') : '這個月沒有兩顆以上同一種煞疊在同一條線。'}${SC.monthGan(chart, sel.year, sel.month, sh).map(g => `<br>・<b>宮干化${g.h}${g.heavy ? '（加重）' : ''}</b>｜${g.text}`).join('')}</div>`; })()}
       <div class="say"><b>這個月實際狀況</b><small class="muted">（記一句，之後拿來回測）</small><br><textarea id="mnote" rows="2" style="width:100%" placeholder="例如：有吵架、多花一筆錢、身體比較累">${(cur?.mNotes?.[sel.year + '-' + sel.month]?.t || '').replace(/</g, '&lt;')}</textarea><button data-mnote="1">存</button></div>
       <div class="say">${f.types.length ? '動到：' + f.types.map(x => short(x.type)).join('、') + '<br>' + f.types.map(x => `・${x.type}：${x.why.join('、')}`).join('<br>') : '這個月沒有踩到任何事件類型的流月跡象。'}${f.good.length ? `<br>好事：${f.good.join('、')}` : ''}</div>
       <details class="evdet"><summary>盤上其他跡象（回測沒過，參考用）</summary><span class="muted">${r.signs.join('<br>') || '無'}</span></details>
