@@ -9796,7 +9796,7 @@ function flowLine(chart, year, l, good, shift = 0) {
 // 每類事件的流年訊號（昆鴻 12/3：不求極準，事件年抓到 6–7 成就合格）＝下列任一成立。
 // 用 45 件大賽＋家人案例逐類挑兩條（同一批資料挑的，有過度貼合的風險，新案例要再驗）：抓到率 vs 一般年
 const YS = {
-  結婚: ['夫祿科', '流命大限線'], // 71% vs 31%
+  結婚: ['夫祿科', '流命大限線', '本夫祿科'], // 71% vs 31%；12/5 加 App 4 件後掉到 57%，昆鴻選加「流年祿科入本命夫官線」→ 81% vs 53%
   分手離婚: ['流命大限煞', '四馬煞忌'], // 70% vs 41%（筆記：流年夫官線四馬地變動）
   生病開刀: ['引動', '流年線四化'], // 71% vs 31%
   意外受傷: ['引動', '流命大限線帶煞'], // 100% vs 36%（只有 4 件）
@@ -9824,13 +9824,14 @@ function yrSig(chart, year, type, shift = 0) {
   const lb = base => base ? rel.flatMap(l => line(base, PAIRS[l][0])) : [];
   const R = rel.join('／'), TXT = { 引動: `運限命宮走到本命${R}線＋流年${good ? '祿／鸞喜' : '忌／雙煞'}進線`, 流年線四化: `流年${good ? '化祿、化科' : '化忌或雙煞'}進流年${R}線`,
     夫祿科: '流年夫妻宮有流年化祿或化科', 流命大限煞: '流年命宮有大限擎羊、陀羅或化忌', 流命大限線: `流年命宮走進大限${R}線`, 流命大限線帶煞: `流年命宮走進大限${R}線又有煞忌`,
-    四馬煞忌: '流年夫官線在四馬地又有煞忌', 疊本命線: `流年${R}線疊到本命${R}線` }, miss = [];
+    四馬煞忌: '流年夫官線在四馬地又有煞忌', 本夫祿科: '流年化祿或化科進本命夫官線', 疊本命線: `流年${R}線疊到本命${R}線` }, miss = [];
   const dl = dx ? rel.find(l => line(dx, PAIRS[l][0]).includes(ys)) : null;
   for (const k of ks) {
     const n0 = why.length;
     if (k === '引動') for (const l of rel) { if (palHit(chart, year, 1, l + '線', shift)[good ? 'lucky' : 'heavy']) why.push(`運限命宮走到本命${l}線，流年${good ? '祿／鸞喜' : '忌／雙煞'}進線`); }
     if (k === '流年線四化') for (const l of rel) why.push(...flowLine(chart, year, l, good, shift).why);
     if (k === '夫祿科') { const w = flowWife(chart, year, shift); if (w.hit) why.push(`流年夫妻宮有${w.txt}`); }
+    if (k === '本夫祿科') { const h = SIHUA_TABLE[ctx.ys.stem], nb = line(nm, '夫妻'); for (const x of ['祿', '科']) { const b = L.starBranch(chart, h[x]); if (nb.includes(b)) why.push(`流年${h[x]}化${x}進本命${nat[b]}`); } }
     if (k === '流命大限煞') { const w = flowMingSha(chart, year, shift); if (w.hit) why.push(`流年命宮有${w.txt}`); }
     if (k === '流命大限線' && dl) why.push(`流年命宮走進大限${dl}線`);
     if (k === '流命大限線帶煞' && dl) { const m = ctx.marks.filter(x => x.b === ys && x.lay !== '月' && ['羊', '陀', '忌'].includes(x.k));
@@ -10367,6 +10368,8 @@ function accHtml() {
     if (!p.events?.length) continue;
     const c0 = chartOf(p), base = {};
     for (const e of p.events) {
+      // 昆鴻 12/5：出國旅遊不算大事、不列；同一系列（說明寫「(2/5)」這種第 2 次以後）只算第一次
+      if (e.type === '出國遠行' || /[（(]\s*([2-9]|\d{2,})\s*\/\s*\d+\s*[）)]/.test(e.text || '')) continue;
       const k = evCheck(e, c0, p), c = k.c, by = L.birthSolar(c).getFullYear(); // 配偶的事可能換成配偶自己的盤
       if (k.type) { // 事件類型：每條線各算「重」的倍數，讓資料說這類事該看哪條線（★＝草稿裡的相關線）
         const nb = !base['T' + e.type + ':' + k.key]; base['T' + e.type + ':' + k.key] = 1;
