@@ -8720,9 +8720,10 @@ dialog::backdrop { background: #0007; }
     <span>立太極：</span><span id="tjbtns"></span>
   </div>
   <p class="note" id="note"></p>
-  <div class="tabs ptabs" id="tabs"><button data-tab="detail">宮位</button><button data-tab="focus">今年</button><button data-tab="dec">十年</button><button data-tab="scan">應期</button><button data-tab="events">事件</button></div>
+  <div class="tabs ptabs" id="tabs"><button data-tab="detail">宮位</button><button data-tab="focus">今年</button><button data-tab="month">本月</button><button data-tab="dec">十年</button><button data-tab="scan">應期</button><button data-tab="events">事件</button></div>
   <div class="detail pane" id="detail">點任一宮：看宮干飛化、誰飛進來、以此宮立太極。</div>
   <div class="scan pane" id="focus"></div>
+  <div class="scan pane" id="month"></div>
   <div class="scan pane" id="dec"></div>
   <div class="scan pane" id="scan"></div>
   <div class="scan pane" id="events"></div>
@@ -9964,7 +9965,35 @@ function hpStarMatch(ca, cb, y0, y1) {
   return out;
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, ganFly, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch };
+// 本月分頁（昆鴻 12/5）：只列流月盤上的跡象，不對應事件類型。
+// 回傳：流月命宮疊到流年／大限／本命哪宮、流月四化落點、月祿羊陀魁鉞、跡象清單（含短標籤給 12 格用）。
+const LAYN = { 本: '本命', 大: '大限', 年: '流年', 月: '流月' }, KN = { 羊: '擎羊', 陀: '陀羅', 忌: '化忌', 火鈴: '火鈴' };
+function monthSigns(chart, year, month, shift = 0) {
+  const ctx = shiftCtx(context(chart, year, month), shift), mb = ctx.mb;
+  const mn = L.namesFrom(mb), yn = L.namesFrom(ctx.ys.branch), dn = ctx.dx ? L.namesFrom(ctx.dx.branch) : {}, nn = L.namesFrom(ctx.chart.mingBranch);
+  const where = b => `流月${mn[b]}（流年${yn[b]}${ctx.dx ? `／大限${dn[b]}` : ''}／本命${nn[b]}）`;
+  const hua = ['祿', '權', '科', '忌'].map(h => { const star = SIHUA_TABLE[ctx.ms][h], b = L.starBranch(chart, star); return { h, star, b, txt: b ? where(b) : '（不在盤上）' }; });
+  const ms = L.liuyueStars(ctx.ms), stars = Object.entries(ms).map(([k, b]) => ({ k, b, txt: where(b) }));
+  const signs = [], tags = [], on = (bs, f) => ctx.marks.filter(x => bs.includes(x.b) && f(x));
+  const lst = m => m.map(x => LAYN[x.lay] + KN[x.k]).join('、');
+  // ① 流月命宮坐煞忌
+  const mm = on([mb], x => KN[x.k]); if (mm.length) { signs.push(`流月命宮有 ${lst(mm)}`); if (mm.some(x => x.k !== '火鈴')) tags.push('命煞'); }
+  // ② 同宮雙羊／雙陀／雙忌：有流月參與的才算這個月的事；沒有流月的（整年或十年都在），落在流月命宮或流月父疾線才列
+  const keyB = [mb, ...line(mb, '疾厄')];
+  for (const b of B) for (const k of ['羊', '陀', '忌']) {
+    const m = on([b], x => x.k === k); if (m.length < 2) continue;
+    if (!m.some(x => x.lay === '月') && !keyB.includes(b)) continue;
+    signs.push(`${where(b)} 雙${k === '忌' ? '忌' : k}：${lst(m)}${k === '陀' ? '（拖延、分次處理）' : ''}`); if (keyB.includes(b)) tags.push('雙' + k); // 12 格只標落在流月命宮、父疾線的，其他宮的雙煞只列在詳情
+  }
+  // ③ 血光：流月父疾線有流年／流月羊陀＋流年鸞喜（同 evMonths 生病意外的血光）
+  const fj = line(mb, '疾厄'), sh = on(fj, x => ['羊', '陀'].includes(x.k) && ['年', '月'].includes(x.lay)), lx = on(fj, x => x.k === '鸞喜' && x.lay === '年');
+  if (sh.length && lx.length) { signs.push(`流月父疾線有 ${lst(sh)}＋流年鸞喜（血光跡象）`); tags.push('血光'); }
+  // ④ 流月化忌進流月命遷線
+  const ji = hua[3]; if (line(mb, '命宮').includes(ji.b)) { signs.push(`流月${ji.star}化忌進${where(ji.b)}`); tags.push('月忌入命'); }
+  return { mb, head: where(mb), hua, stars, signs, tags: [...new Set(tags)], ms: ctx.ms };
+}
+
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, ganFly, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10046,7 +10075,7 @@ function selDateTxt() {
 }
 function render() {
   const g = $('#grid');
-  if (!chart) { g.innerHTML = ''; $('#scan').innerHTML = ''; $('#focus').innerHTML = ''; $('#events').innerHTML = ''; $('#bar').innerHTML = ''; $('#arrows').innerHTML = ''; $('#tjbtns').innerHTML = ''; return; }
+  if (!chart) { g.innerHTML = ''; $('#scan').innerHTML = ''; $('#month').innerHTML = ''; $('#focus').innerHTML = ''; $('#events').innerHTML = ''; $('#bar').innerHTML = ''; $('#arrows').innerHTML = ''; $('#tjbtns').innerHTML = ''; return; }
   const lys = activeLayers();
   const dxl = L.daxianList(chart), rng = Object.fromEntries(dxl.map(d => [d.branch, `${d.from}–${d.to}`]));
   const yg = sel.year ? L.yearGZ(sel.year) : null;
@@ -10088,7 +10117,7 @@ function render() {
     ${selDateTxt() ? `<div class="seld">${selDateTxt()}</div>` : ''}
   </div>`;
   g.innerHTML = html;
-  renderBar(dxl); renderTj(lys); renderDetail(lys); renderFocus(); renderScan(); renderEvents(); renderBk();
+  renderBar(dxl); renderTj(lys); renderDetail(lys); renderFocus(); renderMonth(); renderScan(); renderEvents(); renderBk();
   requestAnimationFrame(drawArrows);
 }
 
@@ -10277,6 +10306,26 @@ if (!SCAN[scanTheme]) scanTheme = '感情婚姻';
 const HIT = c => [c.羊 && `羊×${c.羊}`, c.陀 && `陀×${c.陀}`, c.火鈴 && `火鈴×${c.火鈴}`, c.忌 && `忌×${c.忌}`, c.鸞喜 && '鸞喜'].filter(Boolean).join(' ');
 const tjShift = () => sel.taiji ? sel.tjShift || 0 : 0;
 const scanAt = (y, m) => SC.scanMonth(SC.shiftCtx(SC.context(chart, y, m), tjShift()), scanTheme, SCAN_OPTS);
+// 本月（昆鴻 12/5）：只列流月盤上的跡象（SC.monthSigns），不對應事件類型；跟著上方選的流年／流月走
+function renderMonth() {
+  const el = $('#month'); if (!sel.year) { el.innerHTML = '<div class="muted">先在上方選一個流年。</div>'; return; }
+  const sh = tjShift(), g = L.yearGZ(sel.year);
+  let h = `<h3>本月跡象${sh ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3><div class="ms">${MONTHS.map((m, i) => { const r = SC.monthSigns(chart, sel.year, i + 1, sh);
+    return `<button class="${r.tags.length ? 'v1' : ''}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${r.tags.join('·') || '—'}</small></button>`; }).join('')}</div>`;
+  if (!sel.month) h += '<div class="muted">點一個月份，或在上方選流月。</div>';
+  else { const r = SC.monthSigns(chart, sel.year, sel.month, sh);
+    h += `<div class="why"><b>${sel.year} ${g.stem}${g.branch}年　${MONTHS[sel.month - 1]}月（${r.ms}干）</b>
+      <div class="lines">流月命宮＝${r.head.replace(/^流月命宮（(.*)）$/, '$1').replaceAll('／', '＝')}</div>
+      <div class="say">${r.signs.length ? r.signs.map(s => '・' + s).join('<br>') : '這個月盤上沒有明顯的煞忌跡象。'}</div>
+      <details class="evdet"><summary>流月四化</summary><span class="muted">${r.hua.map(x => `${x.star}化${x.h}→${x.txt}`).join('<br>')}</span></details>
+      <details class="evdet"><summary>月祿羊陀魁鉞</summary><span class="muted">${r.stars.map(x => `${x.k}→${x.txt}`).join('<br>')}</span></details></div>`; }
+  h += `<details class="how"><summary>怎麼看</summary><div class="muted lines">命煞＝流月命宮有羊、陀或化忌。
+雙羊／雙陀／雙忌＝同一宮兩顆以上（本命、大限、流年、流月合算）；格子只標落在流月命宮、流月父疾線的，其他宮的列在詳情。雙陀＝拖延、同一件事分次處理（昆鴻）。
+血光＝流月父疾線有流年或流月的羊陀，加上流年鸞喜。
+月忌入命＝流月化忌進流月命遷線。</div></details>`;
+  el.innerHTML = h;
+}
+$('#month').addEventListener('click', e => { const b = e.target.closest('[data-mo]'); if (!b) return; const m = +b.dataset.mo; sel.month = sel.month === m ? null : m; sel.day = null; sel.date = null; render(); });
 function renderScan() {
   const el = $('#scan'), T = SCAN[scanTheme];
   const tabs = `<div class="tabs">${Object.keys(SCAN).map(t => `<button class="${t === scanTheme ? 'on' : ''}" data-st="${t}">${t}</button>`).join('')}</div>`;
@@ -10495,7 +10544,7 @@ $('#events').addEventListener('click', e => {
   }
   if (t.dataset.evgo != null) { // 昆鴻 12/4：排盤直接跳到事件那天的流日
     const [Y, M, D] = cur.events[+t.dataset.evgo].date.split('-').map(Number);
-    goDate(new Date(Y, M - 1, D)); render(); $('#grid').scrollIntoView({ block: 'start' }); return;
+    goDate(new Date(Y, M - 1, D)); setTab('month'); render(); $('#grid').scrollIntoView({ block: 'start' }); return;
   }
   if (t.dataset.evedit != null) { // 編輯（昆鴻 12/3）：把那筆填回表單；舊的線／主題格式改存成事件類型
     const ev = cur.events[+t.dataset.evedit]; evEdit = +t.dataset.evedit;
