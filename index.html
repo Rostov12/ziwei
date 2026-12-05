@@ -10011,8 +10011,38 @@ function monthFocus(chart, year, shift = 0) {
     return { m: i + 1, types, level: types.length >= 4 ? 2 : blood || sign ? 1 : 0, blood, sign, good };
   });
 }
+// 本月分線疊星（昆鴻 12/5 計畫第 2 步）：流月六條線各列羊陀忌疊幾顆（本大年月合算），
+// 對到哪條流年線、大限線，流年那條線有沒有大限或流年的煞忌（＝今年有狀況、被引動）。
+function monthLines(chart, year, month, shift = 0) {
+  const ctx = shiftCtx(context(chart, year, month), shift), mb = ctx.mb, yb = ctx.ys.branch, db = ctx.dx?.branch;
+  const yn = L.namesFrom(yb), dn = db ? L.namesFrom(db) : null, ln = n => n.replace('交友', '兄友').replace(/宮$/, '');
+  return Object.entries(PAIRS).map(([nm, [a]]) => {
+    const bs = line(mb, a), ms = ctx.marks.filter(x => bs.includes(x.b) && ['羊', '陀', '忌'].includes(x.k));
+    const cnt = Object.fromEntries(['羊', '陀', '忌'].map(k => [k, ms.filter(x => x.k === k)]));
+    const yLine = bs.map(b => yn[b]), live = ctx.marks.some(x => bs.includes(x.b) && ['羊', '陀', '忌'].includes(x.k) && ['大', '年'].includes(x.lay));
+    return { line: nm, bs, cnt, n: ms.length, yLine, dLine: dn && bs.map(b => dn[b]), live };
+  }).filter(o => o.n).sort((p, q) => q.n - p.n);
+}
+// 本月白話提醒（昆鴻 12/5 對照表，看盤說明、回測沒過：backtest_months --lines 重 0.96）：
+// 命遷、父疾當原因，財福、夫官、兄友、子田當要注意的方面；同一種煞三顆＝重、兩顆＝留意；本命火鈴不算。
+const ASPECT = { 財福: '錢的進出、開支', 夫官: '伴侶感情或工作', 兄友: '朋友、同事的人際互動', 子田: '小孩、家裡或房子' };
+const CAUSE = { 命遷: '自己的想法、心態或外出', 父疾: '自己的言行表現或身體' };
+const STAR_SAY = { 羊: '突然的衝突或一次性的大開支', 陀: '拖延、想法有落差、悶著冷戰', 忌: '誤會、短少、卡住而焦慮' };
+const PN = { 命宮: '命遷', 遷移: '命遷', 兄弟: '兄友', 交友: '兄友', 夫妻: '夫官', 官祿: '夫官', 子女: '子田', 田宅: '子田', 財帛: '財福', 福德: '財福', 父母: '父疾', 疾厄: '父疾' };
+function monthRead(chart, year, month, shift = 0) {
+  const NUM = ['', '一', '兩', '三', '四', '五'];
+  return monthLines(chart, year, month, shift).flatMap(o => {
+    const ks = ['羊', '陀', '忌'].filter(k => o.cnt[k].length >= 2); if (!ks.length) return [];
+    const yl = PN[o.yLine[0]], ls = [...new Set([o.line, yl])], asp = ls.filter(l => ASPECT[l]), cau = ls.filter(l => CAUSE[l]);
+    const area = asp.length ? asp.map(l => ASPECT[l]).join('、') : cau.map(l => CAUSE[l].replace(/^自己的/, '自己的')).join('、');
+    const why = asp.length && cau.length ? `，起因多半是${cau.map(l => CAUSE[l]).join('、')}` : '';
+    const lv = ks.some(k => o.cnt[k].length >= 3) ? '重' : '留意';
+    const tag = ks.map(k => `${NUM[o.cnt[k].length] || o.cnt[k].length}${k}（${o.cnt[k].map(x => x.lay).join('、')}）`).join('、');
+    return [{ lv, text: `${area}：要注意${ks.map(k => STAR_SAY[k]).join('；')}${why}。`, src: `流月${o.line}線＝流年${yl}線${o.dLine ? `＝大限${PN[o.dLine[0]]}線` : ''}：${tag}` }];
+  }).sort((p, q) => (p.lv === '重' ? 0 : 1) - (q.lv === '重' ? 0 : 1));
+}
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, ganFly, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthFocus };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, ganFly, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthFocus, monthLines, monthRead };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10331,11 +10361,13 @@ function renderMonth() {
   const sh = tjShift(), g = L.yearGZ(sel.year);
   const F = SC.monthFocus(chart, sel.year, sh), short = t => t.replace(/(.{2}).*/, '$1');
   let h = `<h3>本月要注意${sh ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3><div class="ms">${MONTHS.map((m, i) => { const r = F[i];
-    return `<button class="v${[0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${r.level === 2 ? '多方面' : [r.blood && '血光', r.sign && '簽約'].filter(Boolean).join('·') || (r.good.length ? '' : '—')}${r.good.length ? '<i class="good">好事</i>' : ''}</small></button>`; }).join('')}</div>`;
+    return `<button class="v${[0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${r.level === 2 ? '多方面' : [r.blood && '血光', r.sign && '簽約'].filter(Boolean).join('·') || (r.good.length ? '' : '—')}${r.good.length ? '<i class="good">好事</i>' : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t ? '✎' : ''}</small></button>`; }).join('')}</div>`;
   if (!sel.month) h += '<div class="muted">點一個月份，或在上方選流月。</div>';
   else { const r = SC.monthSigns(chart, sel.year, sel.month, sh), f = F[sel.month - 1];
     h += `<div class="why"><b>${sel.year} ${g.stem}${g.branch}年　${MONTHS[sel.month - 1]}月（${r.ms}干）${['', '　留意', '　重'][f.level]}</b>
       <div class="lines">流月命宮＝${r.head.replace(/^流月命宮（(.*)）$/, '$1').replaceAll('／', '＝')}</div>
+      ${(() => { const R = SC.monthRead(chart, sel.year, sel.month, sh); return `<div class="say"><b>這個月要注意</b><small class="muted">（看盤說明，還沒回測）</small><br>${R.length ? R.map(x => `・<b>${x.lv}</b>｜${x.text}<br><small class="muted">　${x.src}</small>`).join('<br>') : '這個月沒有兩顆以上同一種煞疊在同一條線。'}</div>`; })()}
+      <div class="say"><b>這個月實際狀況</b><small class="muted">（記一句，之後拿來回測）</small><br><textarea id="mnote" rows="2" style="width:100%" placeholder="例如：有吵架、多花一筆錢、身體比較累">${(cur?.mNotes?.[sel.year + '-' + sel.month]?.t || '').replace(/</g, '&lt;')}</textarea><button data-mnote="1">存</button></div>
       <div class="say">${f.types.length ? '動到：' + f.types.map(x => short(x.type)).join('、') + '<br>' + f.types.map(x => `・${x.type}：${x.why.join('、')}`).join('<br>') : '這個月沒有踩到任何事件類型的流月跡象。'}${f.good.length ? `<br>好事：${f.good.join('、')}` : ''}</div>
       <details class="evdet"><summary>盤上其他跡象（回測沒過，參考用）</summary><span class="muted">${r.signs.join('<br>') || '無'}</span></details>
       <details class="evdet"><summary>流月四化</summary><span class="muted">${r.hua.map(x => `${x.star}化${x.h}→${x.txt}`).join('<br>')}</span></details>
@@ -10346,7 +10378,9 @@ function renderMonth() {
 命煞、雙羊、雙陀、雙忌、單純流月踩進流年有煞忌的線都低於 1 倍，不再亮燈，只放在「盤上其他跡象」。</div></details>`;
   el.innerHTML = h;
 }
-$('#month').addEventListener('click', e => { const b = e.target.closest('[data-mo]'); if (!b) return; const m = +b.dataset.mo; sel.month = sel.month === m ? null : m; sel.day = null; sel.date = null; render(); });
+$('#month').addEventListener('click', e => { if (e.target.closest('[data-mnote]')) { if (!cur) return; const k = sel.year + '-' + sel.month, t = $('#mnote').value.trim();
+  cur.mNotes = { ...(cur.mNotes || {}), [k]: { t, u: Date.now() } }; cur.u = Date.now(); store.set('zw-people', people); renderMonth(); return; }
+  const b = e.target.closest('[data-mo]'); if (!b) return; const m = +b.dataset.mo; sel.month = sel.month === m ? null : m; sel.day = null; sel.date = null; render(); });
 function renderScan() {
   const el = $('#scan'), T = SCAN[scanTheme];
   const tabs = `<div class="tabs">${Object.keys(SCAN).map(t => `<button class="${t === scanTheme ? 'on' : ''}" data-st="${t}">${t}</button>`).join('')}</div>`;
@@ -11140,7 +11174,7 @@ $('#save').addEventListener('click', e => {
     if (!E.hm.value) { $('#ferr').textContent = '請輸入時間'; return; }
     [h, min] = E.hm.value.split(':').map(Number);
   }
-  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, ...famSave(), withMom: E.withMom.value, twin: E.twin.value ? 2 : undefined, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}), ...(editing?.evDel ? { evDel: editing.evDel } : {}), momId: E.momId.value, u: Date.now() }; // 編輯不洗掉事件紀錄
+  const p = { id: editing?.id || String(Date.now()), name: E.name.value.trim(), cal: E.cal.value, gender: E.gender.value, y: +E.y.value, m: +E.m.value, d: +E.d.value, leap: E.cal.value === 'lunar' && E.leap.value === '1', tmode: E.tmode.value, h, min, tag: E.tag.value, ...famSave(), withMom: E.withMom.value, twin: E.twin.value ? 2 : undefined, note: E.note.value, tags: [...new Set(E.tags.value.split(/[\s,，、]+/).filter(Boolean))], ...(editing?.events ? { events: editing.events } : {}), ...(editing?.evDel ? { evDel: editing.evDel } : {}), ...(editing?.mNotes ? { mNotes: editing.mNotes } : {}), momId: E.momId.value, u: Date.now() }; // 編輯不洗掉事件紀錄
   try { chartOf(p); }
   catch (err) { $('#ferr').textContent = '生辰有誤：' + err.message; return; }
   people = editing ? people.map(x => x.id === p.id ? p : x) : [...people, p];
@@ -11195,7 +11229,8 @@ function mergePeople(A, B) {
     const evDel = [...new Set([...(w.evDel || []), ...(l.evDel || [])])];
     const ev = new Map([...(l.events || []), ...(w.events || [])].map(e => [evKey(e), e]));
     const events = [...ev.values()].filter(e => !evDel.includes(evKey(e))).sort((a, b) => a.date.localeCompare(b.date));
-    m.set(p.id, { ...w, ...(events.length || w.events ? { events } : {}), ...(evDel.length ? { evDel } : {}) });
+    const mNotes = { ...(l.mNotes || {}) }; for (const [k, v] of Object.entries(w.mNotes || {})) if (!mNotes[k] || v.u >= mNotes[k].u) mNotes[k] = v; // 每月實際狀況逐月取新的
+    m.set(p.id, { ...w, ...(events.length || w.events ? { events } : {}), ...(evDel.length ? { evDel } : {}), ...(Object.keys(mNotes).length ? { mNotes } : {}) });
   }
   return { people: [...m.values()].filter(p => !(del[p.id] >= (p.u || 0))), deleted: del };
 }
