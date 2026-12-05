@@ -10000,7 +10000,11 @@ function monthFocus(chart, year, shift = 0) {
   return Array.from({ length: 12 }, (_, i) => {
     const types = all.map(([t, o]) => [t, o.find(x => x.m === i + 1)]).filter(x => x[1]).map(([type, o]) => ({ type, why: o.why }));
     const blood = types.some(x => x.why.includes('血光'));
-    return { m: i + 1, types, level: types.length >= 4 ? 2 : blood ? 1 : 0, blood };
+    // 簽約文書（12/5 回測 10 件簽約月：訂婚、結婚、下訂、交屋、入宅、登記）：流月天相或文昌化忌進流月命遷線，簽約月 20%、一般月 3%＝6.31 倍。
+    // 筆記：官非＝文昌、天相化忌。只中昆鴻 2 件（2016 訂婚、2026 入宅），樣本小。加文曲是 4.17 倍但沒多中，不加。
+    const s = monthSigns(chart, year, i + 1, shift), ji = s.hua[3], sign = ['天相', '文昌'].includes(ji.star) && line(s.mb, '命宮').includes(ji.b);
+    if (sign) types.push({ type: '簽約文書', why: [`流月${ji.star}化忌進${ji.b === s.mb ? '流月命宮' : '流月遷移'}`] });
+    return { m: i + 1, types, level: types.length >= 4 ? 2 : blood || sign ? 1 : 0, blood, sign };
   });
 }
 
@@ -10323,7 +10327,7 @@ function renderMonth() {
   const sh = tjShift(), g = L.yearGZ(sel.year);
   const F = SC.monthFocus(chart, sel.year, sh), short = t => t.replace(/(.{2}).*/, '$1');
   let h = `<h3>本月要注意${sh ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3><div class="ms">${MONTHS.map((m, i) => { const r = F[i];
-    return `<button class="v${[0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${r.level ? (r.level === 2 ? '多方面' : '血光') : '—'}</small></button>`; }).join('')}</div>`;
+    return `<button class="v${[0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${r.level === 2 ? '多方面' : [r.blood && '血光', r.sign && '簽約'].filter(Boolean).join('·') || '—'}</small></button>`; }).join('')}</div>`;
   if (!sel.month) h += '<div class="muted">點一個月份，或在上方選流月。</div>';
   else { const r = SC.monthSigns(chart, sel.year, sel.month, sh), f = F[sel.month - 1];
     h += `<div class="why"><b>${sel.year} ${g.stem}${g.branch}年　${MONTHS[sel.month - 1]}月（${r.ms}干）${['', '　留意', '　重'][f.level]}</b>
@@ -10333,8 +10337,8 @@ function renderMonth() {
       <details class="evdet"><summary>流月四化</summary><span class="muted">${r.hua.map(x => `${x.star}化${x.h}→${x.txt}`).join('<br>')}</span></details>
       <details class="evdet"><summary>月祿羊陀魁鉞</summary><span class="muted">${r.stars.map(x => `${x.k}→${x.txt}`).join('<br>')}</span></details></div>`; }
   h += `<details class="how"><summary>怎麼看</summary><div class="muted lines">動到＝這個月成立的事件類型流月跡象（跟事件頁「流月 ✓」同一套），大多是「流月命宮走進流年有狀況的那條線」。
-重＝同一個月 4 類以上同時成立；留意＝有血光（流月父疾線有流年或流月羊陀，加流年鸞喜）。
-回測（12/5，24 件有月份的事件）：事件自己類型的跡象 1.79 倍；4 類以上 2.16 倍；血光 1.98 倍。
+重＝同一個月 4 類以上同時成立；留意＝有血光（流月父疾線有流年或流月羊陀，加流年鸞喜），或簽約文書（流月天相或文昌化忌進流月命遷線，筆記：官非＝文昌、天相化忌）。
+回測（12/5，24 件有月份的事件）：事件自己類型的跡象 1.79 倍；4 類以上 2.16 倍；血光 1.98 倍；簽約文書 6.31 倍（10 件簽約月中 2 件，一般月 3%）。
 命煞、雙羊、雙陀、雙忌、單純流月踩進流年有煞忌的線都低於 1 倍，不再亮燈，只放在「盤上其他跡象」。</div></details>`;
   el.innerHTML = h;
 }
