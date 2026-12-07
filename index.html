@@ -8553,21 +8553,21 @@
 <style>
 :root {
   --bg: #f4efe4; --panel: #fffdf7; --panel2: #efe7d4; --line: #c9b994; --ink: #1f1a12; --muted: #74684f;
-  --main: #b3261e; --aux: #1d5fa8; --sha: #3d3a33; --misc: #7a7262; --flow: #0f766e;
+  --main: #b3261e; --aux: #1d5fa8; --sha: #3d3a33; --shabg: #3d3a33; --misc: #7a7262; --flow: #0f766e;
   --lu: #1f8a4c; --quan: #7b3fbf; --ke: #2563eb; --ji: #d0312d;
   --L本: #d0312d; --L大: #1f8a4c; --L年: #2563eb; --L月: #7b3fbf; --L日: #d97706; --tj: #a87900;
   --pick: #fff1c7; --btn: #7a2e24; --btnink: #fff;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --bg: #14110c; --panel: #1d1913; --panel2: #29231a; --line: #4f4430; --ink: #efe7d6; --muted: #a59a80;
-  --main: #ff8a7a; --aux: #86b8f0; --sha: #d6cfbf; --misc: #9d947f; --flow: #5fd1c0;
+  --main: #ff8a7a; --aux: #86b8f0; --sha: #d6cfbf; --shabg: #6b6455; --misc: #9d947f; --flow: #5fd1c0;
   --lu: #5fcf8a; --quan: #c39af0; --ke: #7fa8ff; --ji: #ff6b66;
   --L本: #ff6b66; --L大: #5fcf8a; --L年: #7fa8ff; --L月: #c39af0; --L日: #f5a54a; --tj: #f2c64b;
   --pick: #3a321c; --btn: #9c3a2e;
 } }
 :root[data-theme="dark"] {
   --bg: #14110c; --panel: #1d1913; --panel2: #29231a; --line: #4f4430; --ink: #efe7d6; --muted: #a59a80;
-  --main: #ff8a7a; --aux: #86b8f0; --sha: #d6cfbf; --misc: #9d947f; --flow: #5fd1c0;
+  --main: #ff8a7a; --aux: #86b8f0; --sha: #d6cfbf; --shabg: #6b6455; --misc: #9d947f; --flow: #5fd1c0;
   --lu: #5fcf8a; --quan: #c39af0; --ke: #7fa8ff; --ji: #ff6b66;
   --L本: #ff6b66; --L大: #5fcf8a; --L年: #7fa8ff; --L月: #c39af0; --L日: #f5a54a; --tj: #f2c64b;
   --pick: #3a321c; --btn: #9c3a2e;
@@ -8596,7 +8596,9 @@ button.primary { background: var(--btn); color: var(--btnink); border-color: var
 .st.aux { color: var(--aux); }
 .st.sha { color: var(--sha); }
 /* 四煞（本命火鈴羊陀＋大限／流年／流月羊陀）填滿白字，跟四化一致，昆鴻 12/7 */
-.st.sha4 .n { background: currentColor; -webkit-text-fill-color: #fff; border-radius: 2px; }
+/* 底色、字色都明寫：存圖（html2canvas）不認 text-fill-color，會只剩色塊沒有字 */
+.st.sha .n, .st.sha4 .n { background: var(--shabg); color: #fff; border-radius: 2px; }
+.st.sha4.L大 .n { background: var(--L大); } .st.sha4.L年 .n { background: var(--L年); } .st.sha4.L月 .n { background: var(--L月); }
 .st.misc, .st.flow { font-size: 11px; width: 13px; line-height: 12px; }
 .st.misc { color: var(--misc); }
 .st .br { font-size: 9px; color: var(--muted); }
@@ -10141,7 +10143,6 @@ const store = {
 };
 let people = store.get('zw-people', []);
 let cur = null, chart = null, sel = {}, editing = null;
-const SHA4 = ['擎羊', '陀羅', '火星', '鈴星']; // 四煞：填滿白字（昆鴻 12/7）；地空地劫不算
 const hideK = new Set(); // 盤中間點「本命／大限／流年／流月」關掉那層四化（昆鴻 11/29）
 
 $('#pf [name=zhi]').innerHTML = ZHI.map(([t, h]) => `<option value="${h}">${t}</option>`).join('');
@@ -10226,7 +10227,7 @@ function render() {
       const hs = [];
       if (s.sihua && !hideK.has('本')) hs.push(['本', s.sihua]);
       for (const l of lys) if (l.k !== '日' && !hideK.has(l.k) && l.hua[s.name]) hs.push([l.k, l.hua[s.name]]); // 流日四化不標（昆鴻 11/27）
-      return `<span class="st ${s.type}${SHA4.includes(s.name) ? ' sha4' : ''}"><span class="n">${s.name}</span>${s.brightness ? `<span class="br">${s.brightness}</span>` : ''}${hs.map(([k, h]) => `<span class="hua k${k}" title="${k}化${h}">${h}</span>`).join('')}</span>`;
+      return `<span class="st ${s.type}"><span class="n">${s.name}</span>${s.brightness ? `<span class="br">${s.brightness}</span>` : ''}${hs.map(([k, h]) => `<span class="hua k${k}" title="${k}化${h}">${h}</span>`).join('')}</span>`;
     }).join('') + flow.filter(([n, b]) => b === p.branch && !(hideK.has(n[0]) && /[羊陀]$/.test(n))).map(([n]) => `<span class="st flow L${n[0]}${/[羊陀]$/.test(n) ? ' sha4' : ''}"><span class="n">${n}</span></span>`).join('');
     const marks = [p.isShen && '身宮', xiao === p.branch && '小限', monthAt[p.branch]].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     html += `<div class="cell${sel.pick === p.branch ? ' pick' : ''}${sf.includes(p.branch) ? ' sf' : ''}${sel.taiji === p.branch ? ' tj' : ''}" style="grid-row:${r};grid-column:${c}" data-b="${p.branch}">
