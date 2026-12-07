@@ -9796,7 +9796,7 @@ function flowLine(chart, year, l, good, shift = 0) {
 // 用 45 件大賽＋家人案例逐類挑兩條（同一批資料挑的，有過度貼合的風險，新案例要再驗）：抓到率 vs 一般年
 const YS = {
   結婚: ['夫祿科', '流命大限線', '本夫祿科'], // 71% vs 31%；12/5 加 App 4 件後掉到 57%，昆鴻選加「流年祿科入本命夫官線」→ 81% vs 53%
-  分手離婚: ['流命大限煞', '四馬煞忌'], // 70% vs 41%（筆記：流年夫官線四馬地變動）
+  分手離婚: ['流命大限煞', '四馬煞忌'], // 12/8 加大限先決（菁英11：大限沒有，流年再像也不會真離婚）、四馬地不算陀羅（〈分手／離婚〉：陀羅＝糾纏）：70% vs 41% → 60% vs 25%；2027 丁未陀羅在巳，原本人人都亮
   生病開刀: ['引動', '流年線四化'], // 71% vs 31%
   意外受傷: ['引動', '流命大限線帶煞'], // 100% vs 36%（只有 4 件）
   破財負債: ['引動', '流年線四化'], // 75% vs 37%
@@ -9823,7 +9823,7 @@ function yrSig(chart, year, type, shift = 0) {
   const lb = base => base ? rel.flatMap(l => line(base, PAIRS[l][0])) : [];
   const R = rel.join('／'), TXT = { 引動: `運限命宮走到本命${R}線＋流年${good ? '祿／鸞喜' : '忌／雙煞'}進線`, 流年線四化: `流年${good ? '化祿、化科' : '化忌或雙煞'}進流年${R}線`,
     夫祿科: '流年夫妻宮有流年化祿或化科', 流命大限煞: '流年命宮有大限擎羊、陀羅或化忌', 流命大限線: `流年命宮走進大限${R}線`, 流命大限線帶煞: `流年命宮走進大限${R}線又有煞忌`,
-    四馬煞忌: '流年夫官線在四馬地又有煞忌', 本夫祿科: '流年化祿或化科進本命夫官線', 疊本命線: `流年${R}線疊到本命${R}線` }, miss = [];
+    四馬煞忌: '流年夫官線在四馬地又有擎羊、火鈴或化忌', 本夫祿科: '流年化祿或化科進本命夫官線', 疊本命線: `流年${R}線疊到本命${R}線` }, miss = [];
   const dl = dx ? rel.find(l => line(dx, PAIRS[l][0]).includes(ys)) : null;
   for (const k of ks) {
     const n0 = why.length;
@@ -9835,11 +9835,12 @@ function yrSig(chart, year, type, shift = 0) {
     if (k === '流命大限線' && dl) why.push(`流年命宮走進大限${dl}線`);
     if (k === '流命大限線帶煞' && dl) { const m = ctx.marks.filter(x => x.b === ys && x.lay !== '月' && ['羊', '陀', '忌'].includes(x.k));
       if (m.length) why.push(`流年命宮走進大限${dl}線，有${m.map(x => LY[x.lay] + SHA_K[x.k]).join('、')}`); }
-    if (k === '四馬煞忌') { const fb = [at(ys, '夫妻'), at(ys, '官祿')], m = ctx.marks.filter(x => fb.includes(x.b) && x.lay !== '月' && SHA_K[x.k]);
+    if (k === '四馬煞忌') { const fb = [at(ys, '夫妻'), at(ys, '官祿')], m = ctx.marks.filter(x => fb.includes(x.b) && x.lay !== '月' && SHA_K[x.k] && x.k !== '陀');
       if (fb.some(b => MA4.includes(b)) && m.length) why.push(`流年夫官線在四馬地（變動），有${m.map(x => LY[x.lay] + SHA_K[x.k]).join('、')}`); }
     if (k === '疊本命線') { const nb = lb(nm), b = lb(ys).find(b => nb.includes(b)); if (b) why.push(`流年${yn[b]}疊本命${nat[b]}`); }
     if (why.length === n0) miss.push(TXT[k]);
   }
+  if (type === '分手離婚' && !dxPre(chart, year, type, shift)) return { hit: false, why: [], miss: ['這個大限沒有感情變動的跡象'] };
   return { hit: why.length > 0, why, miss };
 }
 // 流年有沒有標（事件列、準確度儀表板、回測共用，12/7 統一）：有 yrSig 的類型用它；其餘好事看「吉」、壞事看「重」
@@ -10373,7 +10374,7 @@ function evCheck(e, c = chart, p = cur) {
 }
 // 準確度儀表板（昆鴻 12/7）：每類事件的流年訊號，事件年命中率 vs 一般年（同一張盤 18–65 歲、到今年）；
 // 合格＝命中 6 成以上且倍數 > 1，不到 5 件不評。大賽＋家人案例（打包時算好，多半拿來調過規則）和 App 記的事件分開列。
-const ACC_CASES = {"分手離婚":{"n":10,"hit":7,"bn":266,"bh":108},"生病開刀":{"n":6,"hit":4,"bn":155,"bh":48},"破財負債":{"n":8,"hit":6,"bn":194,"bh":72},"官司是非":{"n":5,"hit":4,"bn":70,"bh":29},"結婚":{"n":17,"hit":15,"bn":377,"bh":200},"懷孕生子":{"n":3,"hit":2,"bn":79,"bh":39},"意外受傷":{"n":4,"hit":4,"bn":109,"bh":39},"離職":{"n":1,"hit":0,"bn":25,"bh":6}};
+const ACC_CASES = {"分手離婚":{"n":10,"hit":6,"bn":266,"bh":67},"生病開刀":{"n":6,"hit":4,"bn":155,"bh":48},"破財負債":{"n":8,"hit":6,"bn":194,"bh":72},"官司是非":{"n":5,"hit":4,"bn":70,"bh":29},"結婚":{"n":17,"hit":15,"bn":377,"bh":200},"懷孕生子":{"n":3,"hit":2,"bn":79,"bh":39},"意外受傷":{"n":4,"hit":4,"bn":109,"bh":39},"離職":{"n":1,"hit":0,"bn":25,"bh":6}};
 let accMemo = [];
 function accData() { // 今年頁「回測過關的訊號」也用；名單沒變就不重算
   const mk = JSON.stringify(people); if (accMemo[0] === mk) return accMemo[1];
