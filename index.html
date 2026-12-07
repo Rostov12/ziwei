@@ -8595,8 +8595,8 @@ button.primary { background: var(--btn); color: var(--btnink); border-color: var
 .st.main { color: var(--main); font-weight: 700; font-size: 14px; }
 .st.aux { color: var(--aux); }
 .st.sha { color: var(--sha); }
-/* 四煞（本命火鈴羊陀＋大限／流年／流月羊陀）加外框，昆鴻 11/27 */
-.st.sha .n, .st.flow.sha4 .n { outline: 1px solid currentColor; border-radius: 2px; }
+/* 四煞（本命火鈴羊陀＋大限／流年／流月羊陀）填滿白字，跟四化一致，昆鴻 12/7 */
+.st.sha4 .n { background: currentColor; -webkit-text-fill-color: #fff; border-radius: 2px; }
 .st.misc, .st.flow { font-size: 11px; width: 13px; line-height: 12px; }
 .st.misc { color: var(--misc); }
 .st .br { font-size: 9px; color: var(--muted); }
@@ -10141,6 +10141,7 @@ const store = {
 };
 let people = store.get('zw-people', []);
 let cur = null, chart = null, sel = {}, editing = null;
+const SHA4 = ['擎羊', '陀羅', '火星', '鈴星']; // 四煞：填滿白字（昆鴻 12/7）；地空地劫不算
 const hideK = new Set(); // 盤中間點「本命／大限／流年／流月」關掉那層四化（昆鴻 11/29）
 
 $('#pf [name=zhi]').innerHTML = ZHI.map(([t, h]) => `<option value="${h}">${t}</option>`).join('');
@@ -10221,12 +10222,12 @@ function render() {
   const sf = sel.pick ? [0, 4, 6, 8].map(k => B[(B.indexOf(sel.pick) + k) % 12]) : [];
   for (const p of chart.palaces) {
     const [r, c] = POS[p.branch];
-    const stars = p.stars.filter(s => s.type !== 'sui' && s.type !== 'cs').map(s => {
+    const stars = p.stars.filter(s => s.type !== 'sui' && s.type !== 'cs' && !(hideK.has('本') && ['擎羊', '陀羅'].includes(s.name))).map(s => {
       const hs = [];
       if (s.sihua && !hideK.has('本')) hs.push(['本', s.sihua]);
       for (const l of lys) if (l.k !== '日' && !hideK.has(l.k) && l.hua[s.name]) hs.push([l.k, l.hua[s.name]]); // 流日四化不標（昆鴻 11/27）
-      return `<span class="st ${s.type}"><span class="n">${s.name}</span>${s.brightness ? `<span class="br">${s.brightness}</span>` : ''}${hs.map(([k, h]) => `<span class="hua k${k}" title="${k}化${h}">${h}</span>`).join('')}</span>`;
-    }).join('') + flow.filter(([, b]) => b === p.branch).map(([n]) => `<span class="st flow L${n[0]}${/[羊陀]$/.test(n) ? ' sha4' : ''}"><span class="n">${n}</span></span>`).join('');
+      return `<span class="st ${s.type}${SHA4.includes(s.name) ? ' sha4' : ''}"><span class="n">${s.name}</span>${s.brightness ? `<span class="br">${s.brightness}</span>` : ''}${hs.map(([k, h]) => `<span class="hua k${k}" title="${k}化${h}">${h}</span>`).join('')}</span>`;
+    }).join('') + flow.filter(([n, b]) => b === p.branch && !(hideK.has(n[0]) && /[羊陀]$/.test(n))).map(([n]) => `<span class="st flow L${n[0]}${/[羊陀]$/.test(n) ? ' sha4' : ''}"><span class="n">${n}</span></span>`).join('');
     const marks = [p.isShen && '身宮', xiao === p.branch && '小限', monthAt[p.branch]].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     html += `<div class="cell${sel.pick === p.branch ? ' pick' : ''}${sf.includes(p.branch) ? ' sf' : ''}${sel.taiji === p.branch ? ' tj' : ''}" style="grid-row:${r};grid-column:${c}" data-b="${p.branch}">
       <div class="stars">${stars}</div>
@@ -10245,7 +10246,7 @@ function render() {
     ${edgeHtml()}
     ${yg ? `<div>流年 ${sel.year} ${yg.stem}${yg.branch}　生日後實歲 ${age}　虛歲 ${L.xuSui(chart, sel.year)}</div>` : ''}
     ${tjNames ? `<div class="Ltj">太極：${sel.tjLabel}（${sel.taiji}）</div>` : ''}
-    <div class="legend">${['本', '大', '年', '月'].map(k => `<span class="hua k${k}${hideK.has(k) ? ' off' : ''}" data-hk="${k}" title="點一下開關這層四化">${k === '本' ? '本命' : k === '大' ? '大限' : '流' + k}</span>`).join('')}</div>
+    <div class="legend">${['本', '大', '年', '月'].map(k => `<span class="hua k${k}${hideK.has(k) ? ' off' : ''}" data-hk="${k}" title="點一下開關這層四化和擎羊、陀羅">${k === '本' ? '本命' : k === '大' ? '大限' : '流' + k}</span>`).join('')}</div>
     ${selDateTxt() ? `<div class="seld">${selDateTxt()}</div>` : ''}
   </div>`;
   g.innerHTML = html;
