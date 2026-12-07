@@ -10413,9 +10413,9 @@ function renderFocus() {
     return `${pal}（對宮${opp}）${n > 1 ? '　最有感' : ''}：${bad ? `流年這條線有${bad}` : '流年這條線乾淨，有感但不嚴重'}`;
   });
   const BD = SC.yearBackdrop(chart, y, shift), ul = a => `<ul>${a.map(t => `<li>${t}</li>`).join('')}</ul>`, bl = a => a.map(t => `\n・${t}`).join('');
-  focusText = focusTxt(S, dx, dxb, y, shift) + `\n今年主題：${topicTxt(y, 0, shift)}\n今年重點：${bl(keyL)}\n好的方面：${goodTxt.length ? bl(goodTxt) : '沒有特別標出'}\n錢與運氣：${bl(moneyL)}\n工作與讀書：${bl(workL)}\n引動宮位：${bl(ydL)}`;
+  focusText = focusTxt(S, dx, dxb, y, shift) + `\n今年成立的訊號（回測過關）：${(sg => sg.length ? bl(sg.map(x => `${x.t}：${x.why.join('、')}`)) : '沒有')(yearSignals(y, shift)?.list || [])}\n今年主題（用來解釋，不用來預測）：${topicTxt(y, 0, shift)}\n今年重點：${bl(keyL)}\n好的方面：${goodTxt.length ? bl(goodTxt) : '沒有特別標出'}\n錢與運氣：${bl(moneyL)}\n工作與讀書：${bl(workL)}\n引動宮位：${bl(ydL)}`;
   el.innerHTML = `<h3><button class="fcopy" data-fcopy>複製文字</button><button class="fcopy" data-flite>${lite ? "完整版" : "客人版"}</button>${lite ? '這個大限、這一年要注意' : `${y} ${g.stem}${g.branch} 今年主題`}${shift ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3>
-    ${lite ? '' : topicCards(y, 0, shift) + (BD.length ? `<div class="say"><b>今年疊的煞</b>（整年都在）${BD.map(x => `<br>・${x.text}`).join('')}</div>` : '') + '<details class="evdet"><summary>五主題要注意、好的方面、錢、引動宮位</summary>'}
+    ${lite ? '' : sigHtml(y, shift) + '<div class="muted">下面四張卡照看盤順序排，用來解釋，不用來預測（回測跟隨便一年差不多）。</div>' + topicCards(y, 0, shift) + (BD.length ? `<div class="say"><b>今年疊的煞</b>（整年都在）${BD.map(x => `<br>・${x.text}`).join('')}</div>` : '') + '<details class="evdet"><summary>五主題要注意、好的方面、錢、引動宮位</summary>'}
     <div class="key"><div class="kh">今年重點</div>${ul(keyL)}${goodTxt.length ? `<div class="kh">好的方面</div>${ul(goodTxt)}` : ''}<div class="kh">錢與運氣</div>${ul(moneyL)}${lite ? `<div class="kh">工作與讀書</div>${ul(workL)}` : ''}<div class="kh">引動宮位（今年有感的宮位）</div>${ul(ydL)}</div>
     <div class="fcols"><div><div class="fh">大限 ${palStem(dxb)}${dxb}（命主 ${dx.from}–${dx.to} 歲）</div><ul class="flist">${dxList || '<li><small>無明顯跡象</small></li>'}</ul></div>
     <div><div class="fh">流年 ${y} ${g.stem}${g.branch}</div><ul class="flist">${yList || '<li><small>無明顯跡象</small></li>'}</ul></div></div>
@@ -10441,7 +10441,7 @@ function monthF(y, sh) {
   const wed = (cur.events || []).filter(e => e.type === '結婚' && (e.rel || '本人') === '本人').map(e => L.lunarOf(new Date(e.date + 'T00:00')).year);
   const sp = spouseOf(cur), married = !sh && (sp || cur.marital === '已婚') && y >= (wed.length ? Math.max(...wed) + 1 : L.lunarOf(new Date()).year);
   const wife = !sh && cur.gender === 'M' && sp?.gender === 'F' ? chartOf(sp) : null;
-  return { F: SC.monthFocus(chart, y, sh, { married, wife }), wife, sp };
+  return { F: SC.monthFocus(chart, y, sh, { married, wife }), wife, sp, married };
 }
 // 今年重點月份（昆鴻 12/7）：只列回測有過的燈（跡象多、血光、簽約、流年化祿化科）；紅的排前面，其次黃，再來只有流年化祿化科的
 const luKe = f => ['祿', '科'].filter(h => f.good.some(x => x.includes('化' + h))).map(h => '化' + h).join('、'); // 不寫「好事」，寫盤上是化祿還是化科（昆鴻 12/7）
@@ -10459,7 +10459,7 @@ function renderMonth() {
   if (!sel.month) h += '<div class="muted">點一個月份，或在上方選流月。</div>';
   else { const r = SC.monthSigns(chart, sel.year, sel.month, sh), f = F[sel.month - 1];
     h += `<div class="why"><b>${sel.year} ${g.stem}${g.branch}年　${MONTHS[sel.month - 1]}月（${r.ms}干）${[f.level === 2 && '跡象多', f.blood && '血光', f.sign && '簽約'].filter(Boolean).map(x => '　' + x).join('')}</b>
-      ${topicCards(sel.year, sel.month, sh)}
+      <div class="muted">四張卡用來解釋，不用來預測。</div>${topicCards(sel.year, sel.month, sh)}
       <div class="say"><b>這個月實際狀況</b><small class="muted">（記一句，之後拿來回測）</small><br><textarea id="mnote" rows="2" style="width:100%" placeholder="例如：有吵架、多花一筆錢、身體比較累">${(cur?.mNotes?.[sel.year + '-' + sel.month]?.t || '').replace(/</g, '&lt;')}</textarea><button data-mnote="1">存</button></div>
       <div class="say"><b>盤上跡象</b><br>${[...f.marks, ...f.good].map(x => `・${x}`).join('<br>') || '這個月沒有成立的流月跡象。'}</div>
       ${f.types.length ? `<details class="evdet"><summary>這些跡象對應的事件類型（參考）</summary><span class="muted">${f.types.map(x => `・${tn(x.type)}${wife && x.type === '懷孕生子' ? `（看${sp.name}的盤）` : ''}：${x.why.join('、')}`).join('<br>')}</span></details>` : ''}
@@ -10562,7 +10562,9 @@ function evCheck(e, c = chart, p = cur) {
 // 準確度儀表板（昆鴻 12/7）：每類事件的流年訊號，事件年命中率 vs 一般年（同一張盤 18–65 歲、到今年）；
 // 合格＝命中 6 成以上且倍數 > 1，不到 5 件不評。大賽＋家人案例（打包時算好，多半拿來調過規則）和 App 記的事件分開列。
 const ACC_CASES = {"分手離婚":{"n":10,"hit":7,"bn":266,"bh":108},"生病開刀":{"n":6,"hit":4,"bn":155,"bh":48},"破財負債":{"n":8,"hit":6,"bn":194,"bh":72},"官司是非":{"n":5,"hit":4,"bn":70,"bh":29},"結婚":{"n":17,"hit":15,"bn":377,"bh":200},"懷孕生子":{"n":3,"hit":2,"bn":79,"bh":39},"意外受傷":{"n":4,"hit":4,"bn":109,"bh":39},"離職":{"n":1,"hit":0,"bn":25,"bh":6}};
-function accHtml() {
+let accMemo = [];
+function accData() { // 今年頁「回測過關的訊號」也用；名單沒變就不重算
+  const mk = JSON.stringify(people); if (accMemo[0] === mk) return accMemo[1];
   const now = L.lunarOf(new Date()).year, Z = () => ({ n: 0, hit: 0, bn: 0, bh: 0 }), R = {}, LN = {}, seen = new Set();
   for (const p of people) for (const [i, e] of (p.events || []).entries()) {
     // 出國不列；同一系列「(2/5)」第 2 次以後不算（昆鴻 12/5）；舊格式要先轉類型
@@ -10575,11 +10577,15 @@ function accHtml() {
     if (nb) for (let y = by + 18; y <= Math.min(by + 65, now); y++) { r.bn++; r.bh += SC.yrFlag(c, y, e.type, k.shift) ? 1 : 0;
       for (const x of k.lines) { const q = LN[e.type][x.k]; q.bn++; q.bh += SC.palHit(c, y, 1, x.k + '線', k.shift)[f] ? 1 : 0; } }
   }
-  const types = Object.keys(SC.EV_TYPES).filter(t => R[t] || ACC_CASES[t]); if (!types.length) return '<div class="muted">名單裡還沒有人記事件。</div>';
+  const types = Object.keys(SC.EV_TYPES).filter(t => R[t] || ACC_CASES[t]);
   const rate = r => r.n ? r.hit / r.n : 0, base = r => r.bn ? r.bh / r.bn : 0, pc = v => Math.round(v * 100) + '%';
   const xOf = r => base(r) ? (rate(r) / base(r)).toFixed(1) + ' 倍' : '—';
   const rows = types.map(t => { const a = R[t] || { ...Z(), miss: [] }, b = ACC_CASES[t] || Z(), s = Z(); for (const k in s) s[k] = a[k] + b[k];
     return { t, a, b, s, st: s.n < 5 ? 2 : rate(s) >= .6 && rate(s) > base(s) ? 1 : 0 }; }).sort((p, q) => p.st - q.st); // 沒過的排前面
+  accMemo = [mk, { rows, LN, Z, rate, base, pc, xOf }]; return accMemo[1];
+}
+function accHtml() {
+  const { rows, LN, Z, rate, base, pc, xOf } = accData(); if (!rows.length) return '<div class="muted">名單裡還沒有人記事件。</div>';
   const NM = ['沒過', '過', '太少'], bar = (cls, v, t) => `<div class="acb"><span>${t}</span><div class="act"><i class="${cls}" style="width:${pc(v)}"></i></div><b>${pc(v)}</b></div>`;
   const sum = k => rows.reduce((o, r) => ({ n: o.n + r[k].n, hit: o.hit + r[k].hit }), Z()), one = r => r.n ? `${r.hit}/${r.n}（${pc(rate(r))}）` : '沒有', A = sum('a'), C = sum('b');
   const lnRow = ([l, q]) => `<tr><td>${l}${q.rel ? '★' : ''}</td><td>${q.hit}/${q.n}</td><td>${pc(base(q))}</td><td>${xOf(q)}</td></tr>`;
@@ -11133,6 +11139,15 @@ const SKIP = {
 const OPP = { 命宮: '遷移', 遷移: '命宮', 兄弟: '交友', 交友: '兄弟', 夫妻: '官祿', 官祿: '夫妻', 子女: '田宅', 田宅: '子女', 財帛: '福德', 福德: '財帛', 父母: '疾厄', 疾厄: '父母' };
 const SIX_IN = ['命宮', '遷移', '財帛', '福德', '官祿', '疾厄'];
 const MK_NAME = { 祿: '祿', 忌: '化忌', 羊: '擎羊', 陀: '陀羅', 火鈴: '火鈴', 鸞喜: '鸞喜' }, LAY_NAME = { 本: '本命', 大: '大限', 年: '流年', 月: '流月' };
+// 今年成立、而且準確度儀表板評「過」的流年訊號（昆鴻 12/7）：只寫盤上跡象；過不過跟著事件紀錄自動更新
+const SIG_NAME = { 結婚: '感情（喜）', 分手離婚: '感情（要留意）', 懷孕生子: '子女', 生病開刀: '身體', 意外受傷: '受傷', 破財負債: '錢（要留意）', 官司是非: '是非文書', 升遷: '工作（好）', 離職: '工作（變動）', 搬家買房: '房子', 親人過世: '長輩健康' };
+function yearSignals(y, sh) {
+  const ok = accData().rows.filter(r => r.st === 1), { wife, sp, married } = monthF(y, sh);
+  return ok.length ? { names: ok.map(r => SIG_NAME[r.t]), list: ok.flatMap(r => { if (r.t === '結婚' && married) return []; const w = r.t === '懷孕生子' && wife, s = SC.yrSig(w || chart, y, r.t, w ? 0 : sh);
+    return s?.hit ? [{ t: SIG_NAME[r.t] + (w ? `（看${sp.name}的盤）` : ''), why: s.why, r }] : []; }) } : null;
+}
+const sigHtml = (y, sh) => { const s = yearSignals(y, sh), { rate, base, pc } = accData(); if (!s) return '';
+  return `<div class="key"><div class="kh">今年成立的訊號（回測過關）</div>${s.list.length ? `<ul>${s.list.map(x => `<li><b>${x.t}</b>：${x.why.join('、')}<br><small class="muted">事件年 ${pc(rate(x.r.s))} 有這類訊號，一般年也有 ${pc(base(x.r.s))}</small></li>`).join('')}</ul>` : `<div>今年都沒有成立。</div>`}<small class="muted">只列準確度過關的：${s.names.join('、')}。其他方面沒列，不代表沒事。</small></div>`; };
 // 疊宮核心：rows＝[[層, 宮名]…]（上面現象、最下面本命）。宮位頁、今年頁、本月頁共用
 function dieCore(b, rows, month) {
   const age = (sel.year || L.lunarOf(new Date()).year) - L.birthSolar(chart).getFullYear(), skipped = [];
