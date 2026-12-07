@@ -8653,17 +8653,18 @@ dialog::backdrop { background: #0007; }
 #calgrid .on { outline: 2px solid var(--btn); }
 #calday { font-size: 13px; margin-top: 8px; } #calday p { margin: 3px 0; } #calday .muted { color: var(--muted); font-size: 12px; }
 #cat h4 { margin: 10px 0 4px; font-size: 14px; } #cat button[data-cat] { margin: 2px 4px 2px 0; font-size: 12px; min-height: 30px; } #cat small { display: block; color: var(--muted); font-size: 11px; margin: -2px 0 4px; }
-.nx { background: var(--panel); color: var(--ink); border: 1px solid var(--line); } .nx summary { cursor: pointer; } .nx button { margin: 4px 4px 0 0; font-size: 12px; min-height: 30px; }
+#rem summary { cursor: pointer; } #rem > div { margin-top: 4px; } #nx button { margin: 4px 4px 0 0; min-height: 30px; }
+#menu small { color: var(--muted); } .mg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; } .mg button { font-size: 14px; }
 #hp h4 { margin: 10px 0 4px; font-size: 14px; } #hp ul { margin: 2px 0 6px; padding-left: 1.3em; font-size: 13px; } #hp li { margin: 3px 0; } #hp li small { color: var(--muted); } #hp p { margin: 2px 0; font-size: 13px; } #hp .muted { font-size: 12px; color: var(--muted); }
 .ovhead { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 8px; } .ovhead .sp { flex: 1; }
 #ov table { width: 100%; border-collapse: collapse; font-size: 13px; }
 #ov th, #ov td { text-align: left; padding: 5px 4px; border-top: 1px solid var(--line); vertical-align: top; }
 #ov td small, #ov th small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
 #ov .t { display: inline-block; margin: 1px 2px 1px 0; font-size: 11px; padding: 0 4px; border-radius: 3px; background: #f2a65a; color: #3a1a00; }
-#ov .none { color: var(--muted); } #ov .t.chg { background: #c9d9f2; color: #102a4c; }
+#ov .t.g1 { background: #b9dfb0; color: #123d0c; } #ov .none { color: var(--muted); } #ov .t.chg { background: #c9d9f2; color: #102a4c; }
 .evform { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; } .evform input[type=text] { flex: 1 1 140px; min-width: 0; }
 .evok { color: var(--ji); font-weight: 700; } .evno { color: var(--muted); } .evlt { color: var(--ji); opacity: .55; } .evl { white-space: nowrap; } .evgd { color: var(--lu); font-weight: 700; } .kidset { border: 1px solid var(--line, #ccc); border-radius: 6px; padding: 4px 8px; } .kidset .kid { display: inline-flex; flex-direction: row; align-items: center; gap: 4px; margin: 2px 12px 2px 0; white-space: nowrap; } .kidset .kid input { width: auto; margin: 0; } .evdet summary { cursor: pointer; color: var(--muted, #888); font-size: .9em; } .hetu { font-size: .8em; color: var(--muted); margin-left: 1px; } .evhelp { padding-left: 1.2em; margin: 6px 0; } .evhelp li { margin: 3px 0; } .evli { display: flex; gap: 8px; align-items: flex-start; } .evmain { flex: 1; min-width: 0; } .evbtns { display: flex; gap: 4px; flex-shrink: 0; } .evrel { text-decoration: underline; font-weight: 700; }
-.fcopy { float: right; font-size: 12px; }
+.fcopy { float: right; font-size: 12px; } #focus h3 { display: flow-root; }
 .form { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .form label { display: flex; flex-direction: column; font-size: 13px; color: var(--muted); gap: 2px; }
 .form .full { grid-column: 1 / -1; }
@@ -8697,7 +8698,7 @@ dialog::backdrop { background: #0007; }
 .dg { font-size: 13px; line-height: 1.7; background: var(--bg); border-radius: 6px; padding: 6px 8px; margin: 6px 0; } .dg .kh { font-weight: 700; margin-top: 4px; } .dg ol { margin: 0; padding-left: 1.4em; } .dg .ds { color: var(--ink); margin: 4px 0 8px; padding-left: 8px; border-left: 2px solid var(--line); } .dg .dl { display: flex; gap: 6px; } .dg .dl span { flex: none; min-width: 3em; color: var(--muted); }
 .acc { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; } .acc th, .acc td { text-align: left; padding: 3px; border-top: 1px dashed var(--line); } .acc small { color: var(--muted); }
 .kmr { display: flex; gap: 8px; align-items: flex-start; margin: 4px 0; } .kmr button { flex: none; min-width: 52px; min-height: 36px; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); color: var(--ink); } .kmr .v1 { background: #f3e3a6; color: #4a3b00; } .kmr .v3 { background: #c9302c; color: #fff; }
-.tc { border: 1px solid var(--line); } .tci { margin-top: 4px; } .tchit { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 3px; background: #c9d9f2; color: #102a4c; }
+.tc { border: 1px solid var(--line); } .tci { margin-top: 4px; } .tcgo { font-size: 12px; min-height: 30px; margin-top: 4px; } .tchit { display: inline-block; font-size: 12px; padding: 0 6px; border-radius: 3px; background: #c9d9f2; color: #102a4c; }
 .acs { margin: 8px 0 2px; } .ac { border-top: 1px dashed var(--line); padding: 8px 0; } .ach { display: flex; gap: 8px; align-items: center; } .ach span:last-child { margin-left: auto; color: var(--muted); }
 .acst { font-size: 12px; padding: 0 6px; border-radius: 3px; color: #fff; } .ac .s0 { background: #c9302c; } .ac .s1 { background: #2e7d32; } .ac .s2 { background: #77706a; } .ac .sb { background: var(--muted); opacity: .5; }
 .acb { display: flex; gap: 6px; align-items: center; font-size: 12px; margin: 3px 0; } .acb span { width: 3.2em; color: var(--muted); } .acb b { width: 3em; text-align: right; }
@@ -8720,20 +8721,17 @@ dialog::backdrop { background: #0007; }
     <button id="add" class="primary">新增</button>
     <button id="more" aria-label="更多">⋯</button>
   </div>
-  <div class="bk" id="bk" hidden></div>
-  <div class="bk" id="mnr" hidden></div>
-  <details class="bk nx" id="nx" hidden></details>
+  <details class="bk" id="rem" hidden><summary id="remt"></summary><div id="bk" hidden></div><div id="mnr" hidden></div><div id="nx" hidden></div></details>
   <div class="boardwrap"><div class="grid" id="grid"></div><svg class="arrows" id="arrows"></svg></div>
   <div class="bar" id="bar"></div>
   <div class="tools">
     <span>立太極：</span><span id="tjbtns"></span>
   </div>
   <p class="note" id="note"></p>
-  <div class="tabs ptabs" id="tabs"><button data-tab="detail">宮位</button><button data-tab="focus">今年</button><button data-tab="month">本月</button><button data-tab="dec">十年</button><button data-tab="events">事件</button></div>
+  <div class="tabs ptabs" id="tabs"><button data-tab="detail">宮位</button><button data-tab="focus">今年</button><button data-tab="month">本月</button><button data-tab="events">事件</button></div>
   <div class="detail pane" id="detail">點任一宮：看宮干飛化、誰飛進來、以此宮立太極。</div>
   <div class="scan pane" id="focus"></div>
   <div class="scan pane" id="month"></div>
-  <div class="scan pane" id="dec"></div>
   <div class="scan pane" id="events"></div>
 </div>
 
@@ -8767,22 +8765,19 @@ dialog::backdrop { background: #0007; }
 </dialog>
 <dialog id="menu">
   <form method="dialog" style="display:flex;flex-direction:column;gap:8px">
-    <button value="ov">家人總覽（一次看所有人）</button>
-    <button value="edit">編輯目前命主</button>
-    <button value="del">刪除目前命主</button>
-    <button value="cat">命例分類（天干、盤型、格局、標籤）</button>
-    <button value="hp">合盤（兩個人）</button>
-    <button value="cal">萬年曆</button>
-    <button value="png">存成圖片（盤＋要注意）</button>
-    <button value="export" id="expbtn">匯出備份檔</button>
-    <button value="import">匯入備份檔</button>
-    <button value="sync" id="syncbtn">雲端同步</button>
-    <button value="syncset">雲端同步設定</button>
-    <button value="synccode">產生設定碼（給新裝置）</button>
-    <button value="theme">切換深淺色</button>
+    <small>看盤</small><div class="mg">
+    <button value="ov">家人總覽</button><button value="hp">合盤</button>
+    <button value="cat">命例分類</button><button value="cal">萬年曆</button>
+    <button value="rect">時辰校正</button><button value="png">存成圖片</button></div>
+    <small>目前命主</small><div class="mg"><button value="edit">編輯</button><button value="del">刪除</button></div>
+    <small>資料與設定</small><div class="mg">
+    <button value="sync" id="syncbtn">雲端同步</button><button value="syncset">同步設定</button>
+    <button value="export" id="expbtn">匯出備份檔</button><button value="import">匯入備份檔</button>
+    <button value="synccode">設定碼（給新裝置）</button><button value="theme">切換深淺色</button></div>
     <button value="cancel">關閉</button>
   </form>
 </dialog>
+<dialog id="rect"><div class="ovhead"><b>時辰校正</b><span class="sp"></span><button data-rectclose>關閉</button></div><div id="rectbody"></div></dialog>
 <dialog id="ov">
   <div class="ovhead"><b>家人總覽</b>
     <button data-ovy="-1" aria-label="前一年">◀</button><b id="ovy"></b><button data-ovy="1" aria-label="後一年">▶</button>
@@ -9683,12 +9678,6 @@ const PAIRS = { 命遷: ['命宮', '遷移'], 兄友: ['兄弟', '交友'], 夫�
 // 生病受傷＝父疾；破財＝財福；官非＝父疾線（學會）＋兄友（小人）；過世＝立太極後父疾＋福德（App 的線＝財福）
 const EV_TYPES = { 結婚: ['夫官'], 分手離婚: ['夫官', '命遷'], 懷孕生子: ['子田', '父疾'], 搬家買房: ['子田'], 出國遠行: ['命遷', '子田'],
   升遷: ['夫官', '命遷'], 離職: ['夫官', '命遷'], 生病開刀: ['父疾'], 意外受傷: ['父疾'], 破財負債: ['財福'], 官司是非: ['父疾', '兄友'], 親人過世: ['父疾', '財福'], 其他: [] };
-// 舊格式事件（線／主題）批次轉類型時，用說明文字猜；猜不到＝其他。順序有差（「孩子出生」要先中懷孕生子）
-const GUESS = [[/結婚|婚禮|登記|訂婚/, '結婚'], [/分手|離婚|分居/, '分手離婚'], [/懷孕|出生|生產|剖腹|生小孩|胚胎|流產|小產|引流/, '懷孕生子'],
-  [/搬家|買房|新房|新屋|交屋|入宅|下訂|租屋/, '搬家買房'], [/出國|旅遊|旅行|首爾|釜山|日本|遠行/, '出國遠行'], [/離職|辭職|裁員|資遣|失業|換工作|轉職/, '離職'], [/升遷|升職|升官|加薪|錄取|考上|就職|創業|調職|工作/, '升遷'],
-  [/過世|往生|去世|離世|告別式/, '親人過世'], [/開刀|手術|生病|住院|牙|病/, '生病開刀'], [/受傷|車禍|跌倒|骨折|意外/, '意外受傷'],
-  [/破財|負債|欠|虧|被騙|借錢/, '破財負債'], [/官司|訴訟|是非|小人|糾紛/, '官司是非']];
-const guessType = text => (GUESS.find(([r]) => r.test(text || '')) || [, '其他'])[1];
 const LINES = Object.keys(PAIRS);
 // 大限先決（速查表 7.4.1：「大限沒有跡象，流年再像也不會真的發生」）。回 true／false；null＝筆記沒寫這類事的大限條件。
 // 出處：結婚、離婚＝進階03；懷孕＝速查表 7.1；升遷、離職、買房、破財＝7.4.2；過世＝7.4.2 大限福德；出國＝7.1 四馬地。
@@ -9734,7 +9723,7 @@ function dxWide(chart, year, type, shift = 0) {
 }
 // 好事類型看「吉」（祿、鸞喜），其餘看「重」（忌、煞）。筆記：結婚看祿鸞喜化科、買房成交看化祿、升職看祿科（速查表 7.1）
 const EV_GOOD = ['結婚', '懷孕生子', '搬家買房', '升遷', '出國遠行'];
-// 事件視窗年份（速查表 7.1 各事件疊宮組合＋7.5 強度排序＋7.4.7「命盤給視窗，哪年發生命主自己選」）。
+// 各事件的流年看哪條線（應期月份用；12/7 事件視窗拿掉，st／hit／am 的疊宮組合留著當筆記）。
 // 疊＝流年某線和大限／本命某線落在同一組宮位。每類事件的組合：[流年線, 疊大限哪線, 疊本命哪線]；sig＝訊號看流年哪條線。
 // 有出處：出國、懷孕、升遷（7.1）、結婚（夫官被引動）、離婚（7.4.1 流年先看命遷引動）、生病開刀與過世（7.4.2 多層父疾／福德同步）。
 // 筆記沒寫疊宮組合、先比照的（待驗證）：搬家買房、離職、破財、意外、官司（★標在 STACK_SRC）。
@@ -9753,7 +9742,6 @@ const STACKS = {
   親人過世: { st: [['財福', '財福', '財福'], ['父疾', '父疾', '父疾']], sig: ['財福', '父疾'] },
   官司是非: { st: [['父疾', '父疾', '父疾'], ['兄友', '兄友', '兄友']], sig: ['父疾', '兄友'] },
 };
-const STACK_GUESS = ['離職', '搬家買房', '破財負債', '意外受傷', '官司是非'];
 // 應期月份（速查表 7.4、7.4.2）：先有流年跡象，再看流月命宮走進「流年有訊號的那條線」的月份（不是看流月命宮本身坐什麼）。
 // 特例：生產月＝流月父疾線有流年鸞喜或流月陀羅（陀羅只算流月：算進流年陀羅一年會列 6 個月以上；命例06、老婆、陳三件生產月都有中）（血光；本命、大限的星整年不動，不算）；離婚、離職＝流月命宮最差（月忌，或兩顆以上羊陀）；生病、意外＝流月父疾線有煞又有鸞喜。
 function evMonths(chart, year, type, shift = 0) {
@@ -9880,41 +9868,6 @@ function hourScore(chart, evs) {
   }
   return { score, max };
 }
-const WIN_TIER = ['', '三層疊', '兩層疊＋四化', '兩層疊', '暗合＋四化', '只有流年四化'];
-function evWindow(chart, type, from, to, shift = 0) {
-  const S = STACKS[type], good = EV_GOOD.includes(type), out = [];
-  if (!S) return out;
-  for (let y = from; y <= to; y++) {
-    const ctx = shiftCtx(context(chart, y, 1), shift), ys = ctx.ys.branch, dx = ctx.dx?.branch, nm = ctx.chart.mingBranch;
-    const pal = (base, l) => base && at(base, PAIRS[l][0]), line = (base, l) => { const b = pal(base, l); return b ? [b, L.opposite(b)] : []; };
-    const eq = (l, base, l2) => !!l2 && line(base, l2).includes(pal(ys, l));
-    // 訊號落在流年那條線：好事＝流年祿（化祿、祿存）或鸞喜；壞事＝流年忌，或本＋大＋年雙羊／雙陀／雙忌
-    const sigOf = l => { const bs = line(ys, l), m = ctx.marks.filter(x => bs.includes(x.b) && x.lay !== '月');
-      return good ? m.some(x => x.lay === '年' && (x.k === '祿' || x.k === '鸞喜'))
-        : m.some(x => x.lay === '年' && x.k === '忌') || ['羊', '陀', '忌'].some(k => bs.some(b => m.filter(x => x.b === b && x.k === k).length >= 2)); };
-    const fw = S.fw && flowWife(chart, y, shift);
-    const dm = S.dm && flowMingSha(chart, y, shift);
-    const ysg = yrSig(chart, y, type, shift);
-    const sl = ysg ? ysg.why : dm ? (dm.hit ? [`流年命宮有${dm.txt}`] : []) : fw ? (fw.hit ? [`流年夫妻宮有${fw.txt}`] : []) : S.sig.filter(sigOf).map(l => `流年${l}有${good ? '祿／鸞喜' : '忌／雙煞'}`), sig = sl.length > 0;
-    let best = 0, why = '';
-    if (S.hit) { const h = palHit(chart, y, 1, S.hit, shift); if (h.heavy) { best = 2; why = `運限命宮走到${S.hit}`; } else if (h.yr) { best = 3; why = `運限命宮走到${S.hit}或雙煞忌`; } }
-    for (const [f, d, n] of S.st || []) {
-      const dOK = !!dx && eq(f, dx, d), nOK = eq(f, nm, n), hit = [dOK && `大限${d}`, nOK && `本命${n}`].filter(Boolean);
-      const t = dOK && nOK ? 1 : (dOK || nOK) && sig ? 2 : dOK || nOK ? 3 : 0;
-      if (t && (!best || t < best)) { best = t; why = `流年${f}疊${hit.join('、')}`; }
-    }
-    // 暗合：流年那條線六合到大限／本命同組合的線（出國另有「流年命遷暗合流年子田」）
-    if (!best && sig) {
-      const am = (S.st || []).some(([f, d, n]) => line(ys, f).some(b => [...line(dx, d), ...line(nm, n)].includes(LIUHE[b])))
-        || (S.am && line(ys, S.am[0]).some(b => line(ys, S.am[1]).includes(LIUHE[b])));
-      best = am ? 4 : 5; why = am ? '暗合' : '';
-    }
-    if (best) out.push({ year: y, tier: best, why, sig: sl, pre: dxPre(chart, y, type, shift) });
-  }
-  return out.sort((a, b) => (a.pre === false) - (b.pre === false) || a.tier - b.tier || a.year - b.year);
-}
-
-const EV_PALS = [...Object.values(L.namesFrom('子')).map(n => n === '命宮' ? n : n + '宮'), ...Object.keys(PAIRS).map(k => k + '線')];
 const palNames = key => key.endsWith('線') ? PAIRS[key.slice(0, -1)] : [key === '命宮' ? '命宮' : key.slice(0, -1)];
 function palHit(chart, year, month, key, shift = 0) {
   const ctx = shiftCtx(context(chart, year, month), shift), ns = palNames(key);
@@ -10067,36 +10020,6 @@ function monthLines(chart, year, month, shift = 0) {
     return { line: nm, bs, cnt, n: ms.length, yLine, dLine: dn && bs.map(b => dn[b]), live };
   }).filter(o => o.n).sort((p, q) => q.n - p.n);
 }
-// 本月白話提醒（昆鴻 12/5 對照表，看盤說明、回測沒過：backtest_months --lines 重 0.96）：
-// 命遷、父疾當原因，財福、夫官、兄友、子田當要注意的方面；同一種煞三顆＝重、兩顆＝留意；本命火鈴不算。
-const ASPECT = { 財福: '錢', 夫官: '感情、工作', 兄友: '人際', 子田: '家裡、小孩' };
-const CAUSE = { 命遷: '自己的想法、心態或外出', 父疾: '自己的言行表現或身體' };
-// 每條線配每顆星各一句（昆鴻 12/5：不要同一句通用）；命遷、父疾只在兩條都是「原因」時才當方面寫
-const LINE_STAR = {
-  財福: { 羊: '突然的一筆大開支，花錢衝動', 陀: '錢卡住、進帳拖延，花錢猶豫不決', 忌: '錢變少、周轉不靈而焦慮' },
-  夫官: { 羊: '跟伴侶或同事起衝突、吵架', 陀: '想法有落差、悶著冷戰，工作進度拖延', 忌: '誤會、心裡有虧欠感，工作卡關' },
-  兄友: { 羊: '跟朋友、同事起爭執或翻臉', 陀: '人際上拖拉、有話不說，溝通有落差', 忌: '誤會、被扯後腿，或借出去的錢收不回' },
-  子田: { 羊: '家裡突然要修繕、大筆家用，或小孩碰撞受傷', 陀: '家裡或房子的事拖很久、要分次處理', 忌: '為家裡、小孩或房子的事操心' },
-  命遷: { 羊: '自己衝動，外出小心碰撞', 陀: '自己想太多、猶豫不決', 忌: '心情低落、鑽牛角尖' },
-  父疾: { 羊: '身體容易受傷或發炎，或跟長輩起衝突', 陀: '身體小毛病拖著，文書手續延誤', 忌: '身體不適，言行容易被誤會' },
-};
-const PN = { 命宮: '命遷', 遷移: '命遷', 兄弟: '兄友', 交友: '兄友', 夫妻: '夫官', 官祿: '夫官', 子女: '子田', 田宅: '子田', 財帛: '財福', 福德: '財福', 父母: '父疾', 疾厄: '父疾' };
-function monthRead(chart, year, month, shift = 0) {
-  const NUM = ['', '一', '兩', '三', '四', '五'];
-  return monthLines(chart, year, month, shift).flatMap(o => {
-    const all = ['羊', '陀', '忌'].filter(k => o.cnt[k].length >= 2); if (!all.length) return [];
-    const yl = PN[o.yLine[0]], ls = [...new Set([o.line, yl])], asp = ls.filter(l => ASPECT[l]), cau = ls.filter(l => CAUSE[l]);
-    const why = asp.length && cau.length ? `，起因多半是${cau.map(l => CAUSE[l]).join('、')}` : '';
-    // 12/5 昆鴻同意：本命、大限、流年疊的煞整年不動＝「背景」；同一種煞要有流月那顆才算這個月的（兩顆＝留意、三顆以上＝重）。12/7：兩種分開寫，不混成一句
-    // 宮干化忌進這條線不升「重」（試過會變成 12 個月有 10 個月重），只在宮干那行標加重
-    const isMk = k => o.cnt[k].some(x => x.lay === '月');
-    return [all.filter(isMk), all.filter(k => !isMk(k))].flatMap((ks, bg) => { if (!ks.length) return [];
-      const lv = bg ? '背景' : ks.some(k => o.cnt[k].length >= 3) ? '重' : '留意';
-      const say = (asp.length ? asp : [o.line]).map(l => `${ASPECT[l] || l}方面，${ks.map(k => LINE_STAR[l][k]).join('；')}`).join('。');
-      const tag = ks.map(k => `${NUM[o.cnt[k].length] || o.cnt[k].length}${k}（${o.cnt[k].map(x => x.lay).join('、')}）`).join('、');
-      return [{ lv, text: `${say}${why}。`, src: `流月${o.line}線＝流年${yl}線${o.dLine ? `＝大限${PN[o.dLine[0]]}線` : ''}：${tag}` }]; });
-  }).sort((p, q) => ['重', '留意', '背景'].indexOf(p.lv) - ['重', '留意', '背景'].indexOf(q.lv));
-}
 // 今年／本月主題看的四個點（昆鴻 12/7 的看盤順序）：命宮 → 天干化祿 → 天干化忌 → 命宮宮干化忌。同一宮合併；month 沒給＝流年
 function keyPoints(chart, year, month, shift = 0) {
   const ctx = shiftCtx(context(chart, year, month || 1), shift), lay = month ? '流月' : '流年', base = month ? ctx.mb : ctx.ys.branch, st = month ? ctx.ms : ctx.ys.stem, ps = chart.palaces[bi(base)].stem, out = [];
@@ -10115,19 +10038,7 @@ function yearBackdrop(chart, year, shift = 0) {
     return ms.length >= 2 ? { b: at2[0], k, n: ms.length, text: `流年${nm}線（${at2.join('、')}宮）${NUM[ms.length] || ms.length}${k}（${ms.map(x => x.lay).join('、')}）` } : null; }); }).filter(Boolean).sort((p, q) => q.n - p.n);
 }
 
-// 流月命宮宮干飛化（昆鴻 12/5 計畫第 4 步，看盤說明未回測）：流月命宮所在本命宮的宮干，化祿、化忌進哪條流月線；
-// 化忌進的線本來就有兩顆以上同一種煞（monthRead 有列）＝加重。例：2026 農曆十月戌宮戊干，天機化忌進流月福德（財福線三羊）、貪狼化祿進流月疾厄。
-const GAN_SAY = {
-  忌: { 財福: '錢會覺得變少，容易焦慮', 夫官: '跟伴侶或工作上有卡住、虧欠的感覺', 兄友: '跟朋友、同事之間有虧欠或誤會', 子田: '家裡、小孩或房子的事讓人掛心', 命遷: '自己心裡卡卡、想太多', 父疾: '身體或言行上容易卡住、出狀況' },
-  祿: { 財福: '錢的進出比較多，也比較有享受', 夫官: '感情或工作上事情多、比較順', 兄友: '人際往來多，朋友有助力', 子田: '家裡、小孩的事比較多', 命遷: '自己比較忙、外出多', 父疾: '身體會比較忙碌、勞動多' } };
-function monthGan(chart, year, month, shift = 0) {
-  const ctx = shiftCtx(context(chart, year, month), shift), mb = ctx.mb, stem = chart.palaces[bi(mb)].stem, h = SIHUA_TABLE[stem], mn = L.namesFrom(mb);
-  const hot = monthLines(chart, year, month, shift).filter(o => ['羊', '陀', '忌'].some(k => o.cnt[k].length >= 2)).map(o => o.line);
-  return ['祿', '忌'].map(x => { const to = L.starBranch(chart, h[x]); if (!to) return null; const ln = PN[mn[to]];
-    return { h: x, star: h[x], to, pal: mn[to], line: ln, heavy: x === '忌' && hot.includes(ln), text: `${mb}宮${stem}干，${h[x]}化${x}進流月${mn[to].replace(/宮$/, '')}：${GAN_SAY[x][ln]}${x === '忌' && hot.includes(ln) ? '，而且這條線本來就有煞疊著，加重' : ''}。` }; }).filter(Boolean);
-}
-
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, guessType, LINES, dxPre, EV_GOOD, STACK_GUESS, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, WIN_TIER, evWindow, EV_PALS, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthRead, keyPoints, yearBackdrop, monthGan };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, moneyWay, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, dieSentence, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, keyPoints, yearBackdrop };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10285,69 +10196,27 @@ function renderTj(lys) {
     .map(([t, n]) => `<button data-tj="${find(n)}" data-tjs="${(B.indexOf(find(n)) - B.indexOf(bb) + 12) % 12}" data-tjl="${base.label}${n}（${t}）" data-tjp="${base.k ? base.k + SHORT[n] : SHORT[n]}">${t}</button>`).join(' ')
     + (sel.taiji ? ' <button data-tj="">取消</button>' : '');
 }
-// 第二期應期掃描：回測過的主題才開（昆鴻 11/27：感情婚姻、血光意外）；B 版＝本命煞忌不算。
-// 「這個大限、這一年要注意什麼」（昆鴻 11/27：先做這個，應期晚點）。B 版：本命煞忌只當背景，不算跡象。
-// 可信度＝大賽＋家人回測（流年層級）：感情有判斷力；血光普通；財運、小人標得太多；健康幾乎抓不到。
-const FOCUS = {
-  感情婚姻: { line: '夫官線', what: '感情變動、分手、爭吵，或離職、換職務的壓力', trust: '整年看普通，月份掃描較準' },
-  血光意外: { line: '父疾線', what: '受傷、血光、開刀、生產', trust: '回測普通' },
-  財運: { line: '財福／子田線', what: '破財、投資失利', trust: '已收緊，約四成年份仍會標' },
-  小人是非: { line: '兄友線', what: '小人、口舌、朋友糾紛', trust: '已收緊，約四成年份仍會標' },
-  身體健康: { line: '父疾線', what: '生病、就醫', trust: '回測偏弱（約四分之一年份會標）' },
-};
-// 白話（昆鴻 11/27）：為什麼標、哪幾個月、可以怎麼做。用祈願口吻，不嚇人、不保證。
-const HUMAN = { 感情婚姻: '感情與工作', 血光意外: '身體安全', 財運: '錢財', 小人是非: '人際', 身體健康: '身體' };
-const PLAIN = { 羊: '擎羊（衝動、硬碰硬）', 陀: '陀羅（拖延、悶著）', 火鈴: '火星鈴星（急躁、突發）', 忌: '化忌（卡關、放不下）', 鸞喜: '紅鸞天喜（喜事，也可能見血）' };
-const ADV = {
-  感情婚姻: '有話早點說開；分手、結婚、簽字這類大決定先緩一緩，多聽一個人的意見。',
-  血光意外: '開車騎車放慢、少做高風險活動；要開刀或生產就提早安排，選熟悉的醫院。',
-  財運: '大筆投資、借錢、作保先停看聽，留一筆備用金。',
-  小人是非: '合約講清楚、白紙黑字；不在背後談人，也別替人作保背書。',
-  身體健康: '按時健檢，小毛病早點看醫生，別硬撐。',
-};
-// 依碰到的星換建議（昆鴻 11/28）；沒對到的星用上面那句通用建議
-const ADV_K = {
-  感情婚姻: { 羊: '吵架時先停三秒，別用重話硬碰硬', 陀: '別冷戰、別悶著拖，有不滿當天講開', 火鈴: '情緒上來先離開現場，別衝動做決定', 忌: '別鑽牛角尖翻舊帳，放下想掌控的心', 鸞喜: '有新緣分或喜事是好事，有伴的人守好界線' },
-  血光意外: { 羊: '用刀、運動、工地這類尖銳場合多小心', 陀: '舊傷、痠痛別拖，該復健就復健', 火鈴: '防燙傷，開車騎車別趕時間', 忌: '身體不對勁別硬撐，早點檢查', 鸞喜: '開刀、生產、拔牙這類見血的事提早安排好' },
-  財運: { 羊: '別一時衝動加碼或跟人搶', 陀: '錢可能慢進、被卡住，預留周轉時間', 火鈴: '別追熱門短線、快進快出', 忌: '借錢、作保最容易收不回，先說不', 鸞喜: '喜事花費多，先抓預算' },
-  小人是非: { 羊: '有衝突別當面硬槓，留紀錄、走正式管道', 陀: '拖著沒處理的人情帳、糾紛早點收尾', 火鈴: '群組、社群發言前先冷靜，別說氣話', 忌: '不替人背書、不介入別人的是非', 鸞喜: '應酬多，注意交淺言深' },
-  身體健康: { 羊: '別逞強硬撐，運動量力而為', 陀: '作息規律、規律保養，小毛病別拖', 火鈴: '少熬夜，讓自己多休息', 忌: '該回診就回診，別一直放在心上', 鸞喜: '固定健檢照時間做' },
-};
-// 沒登記已婚就不說「離婚」（昆鴻 11/28：模擬諮詢 4 位出現、3 位未婚）
-const noteOf = n => !n || /四馬地|對拱/.test(n) ? '' : (cur?.marital || (cur && spouseOf(cur) ? '已婚' : '')) !== '已婚' && !sel.taiji ? n.replace('離婚等級（官非跡象）', '感情重大變動，可能牽涉合約或糾紛') : n;
-function sayTxt(t, sg, lay, months) {
-  const F = FOCUS[t], kk = [...new Set(sg.c.list.map(x => x.k).filter(k => PLAIN[k]))], ks = kk.map(k => PLAIN[k]).join('、');
-  const tips = kk.map(k => ADV_K[t][k]).filter(Boolean);
-  return `${{ 大限: '這十年', 流月: '這個月' }[lay] || '這一年'}管${HUMAN[t]}的位置碰到${ks}，容易有${F.what}${noteOf(sg.note) ? `（${noteOf(sg.note)}）` : ''}。${months?.length ? `\n比較要留意農曆${months.map(m => MONTHS[m - 1]).join('、')}月。` : ''}\n建議：${tips.length > 1 ? tips.map(x => `\n・${x}`).join('') : tips.length ? tips[0] + '。' : ADV[t]}`;
-}
-// 流年那一層：感情、血光才有月份掃描（回測過），列中、重的月
-const hotMonths = (t, y, shift) => SCAN[t] ? Array.from({ length: 12 }, (_, i) => i + 1).filter(m => SC.scanMonth(SC.shiftCtx(SC.context(chart, y, m), shift), t, SCAN_OPTS).level >= 2) : [];
-const MK = { 羊: '羊', 陀: '陀', 火鈴: '火鈴', 忌: '忌', 鸞喜: '鸞喜' };
-// 標「注意」的共用判斷：健康、血光要引動（生產例外）
-const needGate = t => t === '身體健康' || t === '血光意外';
-const dxSg = (t, x) => x.daxian && (!needGate(t) || x.dgate || x.daxian.birth) ? x.daxian : null;
-const yrSg = (t, x) => { const sg = x.year || x.dy; return sg && (!needGate(t) || x.gate || sg.birth) ? sg : null; };
-const marksTxt = sg => sg ? [...new Set(sg.c.list.filter(x => MK[x.k]).map(x => (x.lay === '本' ? '本' : x.lay) + MK[x.k]))].join('、') : '';
+// 12/7 判斷統一（昆鴻）：年看 SC.yrSig、月看 SC.monthFocus，準不準看事件頁的儀表板。舊的五主題（layerSigns）和「好的方面」（yearGood.good）不再顯示。
+// 客人版：每類訊號一句白話＋一句建議，祈願口吻、不嚇人、不保證
+const SIG_LITE = {
+  結婚: '感情有好的機會：有對象可以談未來，單身就多出去認識人。', 分手離婚: '感情容易有變動：有話早點說開，大決定先緩一緩，多聽一個人的意見。',
+  懷孕生子: '家裡、小孩方面會有動靜：有生育計畫可以早點準備。', 搬家買房: '房子、住處方面有機會：看房、搬家可以多比較。',
+  升遷: '工作有往上的機會：主動爭取、把成果講清楚。', 離職: '工作容易有變動：先想好下一步，別衝動遞辭呈。',
+  生病開刀: '身體要多照顧：按時健檢，小毛病早點看醫生，別硬撐。', 意外受傷: '出入多留意：開車騎車放慢，少做高風險活動。',
+  破財負債: '錢要看緊一點：大筆投資、借錢、作保先停看聽，留一筆備用金。', 官司是非: '文書、是非要小心：合約講清楚、白紙黑字，別替人作保背書。', 親人過世: '多關心家裡長輩的健康。' };
 // 一鍵複製（昆鴻 11/27）：把面板整理成一段文字放到剪貼簿，只在本機，不會送出
 let focusText = '';
-function focusTxt(S, dx, dxb, y, shift) {
-  const g = L.yearGZ(y), line = (f, lay) => Object.keys(FOCUS).map(t => [t, f(t, S[t])]).filter(([, sg]) => sg)
-    .map(([t, sg]) => `\n・${t}：${sayTxt(t, sg, lay, lay === '流年' ? hotMonths(t, y, shift) : null)}`).join('') || '無明顯跡象';
-  return [`【${cur.name}】${y} ${g.stem}${g.branch}${shift ? `　以${sel.tjLabel}立太極` : ''}`,
-    `大限 ${palStem(dxb)}${dxb}（命主 ${dx.from}–${dx.to} 歲）要注意：${line(dxSg, '大限')}`,
-    `流年 ${y} ${g.stem}${g.branch} 要注意：${line(yrSg, '流年')}`,
-    `※ 排盤程式依筆記規則機械判讀；可信度：${Object.entries(FOCUS).map(([t, F]) => `${t}${F.trust}`).join('、')}。寫給人看前請人工看盤、先問現況。`].join('\n');
-}
-// 分頁（昆鴻 12/2）：命盤下面分宮位／今年／十年／應期／事件，記住上次看的分頁
-let tab = store.get('zw-tab', 'focus'); if (tab === 'scan') tab = 'month'; // 應期 12/7 併進本月
+// 分頁（昆鴻 12/2）：命盤下面分宮位／今年／本月／事件，記住上次看的分頁
+let tab = store.get('zw-tab', 'focus'); if (tab === 'scan') tab = 'month'; if (tab === 'dec') tab = 'focus'; // 應期併進本月、十年併進今年（12/7）
 function setTab(t) {
   tab = t; store.set('zw-tab', t);
   for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === t);
   for (const el of document.querySelectorAll('.pane')) el.hidden = el.id !== t;
 }
 setTab(tab);
+for (const id of ['#focus', '#month']) $(id).addEventListener('click', e => { const q = e.target.closest('[data-gong]'); if (q) { sel.pick = q.dataset.gong; setTab('detail'); render(); $('#tabs').scrollIntoView({ block: 'start' }); } });
 $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) setTab(b.dataset.tab); });
-$('#dec').addEventListener('click', e => { const dy = e.target.closest('[data-dy]'); if (dy) { Object.assign(sel, { year: +dy.dataset.dy, month: null, day: null, date: null }); render(); } });
+$('#focus').addEventListener('click', e => { const dy = e.target.closest('[data-dy]'); if (dy) { Object.assign(sel, { year: +dy.dataset.dy, month: null, day: null, date: null }); render(); } });
 $('#focus').addEventListener('click', async e => {
   if (e.target.closest('[data-flite]')) { lite = !lite; store.set('zw-lite', lite); renderFocus(); return; }
   const b = e.target.closest('[data-fcopy]'); if (!b) return;
@@ -10355,141 +10224,81 @@ $('#focus').addEventListener('click', async e => {
   catch { prompt('複製下面文字', focusText); }
   setTimeout(() => { b.textContent = '複製文字'; }, 1500);
 });
-// 大限十年一覽（昆鴻 11/28）：每年要注意＋好的方面短標，點年份跳過去
-// 客人版不顯示：回測太弱（懷孕生子 11/28：家人 4 筆真實生產只抓到 2 筆）
-const HIDE_LITE = ['懷孕生子'];
+// 大限十年一覽（昆鴻 11/28；12/7 併進今年頁）：每年成立的過關訊號，點年份跳過去
+let decOpen = false;
+$('#focus').addEventListener('toggle', e => { if (e.target.id === 'decd') decOpen = e.target.open; }, true);
+const sigChip = s => `<span class="t ${s.good ? 'g1' : 'bad'}">${s.t.replace(/（.*/, '')}</span>`;
 function decadeHtml(dx, shift) {
-  const rows = L.yearsOfDaxian(chart, dx).map(yy => {
-    const S2 = SC.layerSigns(chart, yy, { ...SCAN_OPTS, shift }), G2 = SC.yearGood(chart, yy, { shift }).good;
-    const bad = Object.keys(FOCUS).filter(t => yrSg(t, S2[t])).map(t => `<span class="t bad">${SHORT_T[t]}</span>`).join('');
-    const good = (lite ? G2.filter(g => g[3] === 1 && !HIDE_LITE.includes(g[2])) : G2).map(g => `<span class="t ${g[3] === 1 ? 'g1' : 'g2'}">${g[2] === '懷孕生子' ? '家有喜' : g[2]}</span>`).join('');
-    if (lite && !bad && !good) return '';
-    const gz = L.yearGZ(yy);
-    return `<tr${yy === sel.year ? ' class="on"' : ''}><th><button data-dy="${yy}">${yy}<small>${gz.stem}${gz.branch}</small></button></th><td>${bad || '<span class="none">—</span>'}</td><td>${good || '<span class="none">—</span>'}</td></tr>`;
-  }).join('');
-  return `<div class="fh" style="margin-top:8px">這個大限十年一覽</div><table class="dec10"><tr><th></th><th>要注意</th><th>好的方面</th></tr>${rows}</table>`;
+  const rows = L.yearsOfDaxian(chart, dx).map(yy => { const ls = yearSignals(yy, shift).list, gz = L.yearGZ(yy), td = f => `<td>${ls.filter(f).map(sigChip).join('') || '<span class="none">—</span>'}</td>`;
+    return `<tr${yy === sel.year ? ' class="on"' : ''}><th><button data-dy="${yy}">${yy}<small>${gz.stem}${gz.branch}</small></button></th>${td(s => !s.good)}${td(s => s.good)}</tr>`; }).join('');
+  return `<details class="evdet" id="decd"${decOpen ? ' open' : ''}><summary>這十年一覽（${dx.from}–${dx.to} 歲）</summary><table class="dec10"><tr><th></th><th>要留意</th><th>好的機會</th></tr>${rows}</table></details>`;
 }
 let lite = store.get('zw-lite', false); // 客人版：只留白話（昆鴻 11/28）
 function renderFocus() {
-  $('#focus').classList.toggle('lite', lite);
-  const el = $('#focus');
+  const el = $('#focus'); el.classList.toggle('lite', lite);
   const dx = sel.dx !== 'tong' && sel.dx != null ? L.daxianList(chart)[sel.dx] : null;
   const y = sel.year || (dx ? L.yearsOfDaxian(chart, dx)[0] : null);
-  if (!y || !dx) { el.innerHTML = '<h3>這個大限、這一年要注意</h3><div class="muted">選一個大限和流年就會整理。</div>'; $('#dec').innerHTML = '<div class="muted">選一個大限就會列出十年。</div>'; return; }
-  // 立太極時整個面板換成那個人（各層命宮一起挪），昆鴻 11/27
-  const shift = tjShift();
-  const S = SC.layerSigns(chart, y, { ...SCAN_OPTS, shift }), dxb = B[(B.indexOf(dx.branch) + shift) % 12];
-  const row = (t, sg, gate, extra) => {
-    const F = FOCUS[t], on = !!sg && (gate || sg.birth), lay = extra === '大限' ? '大限' : '流年';
-    const hm = lay === '流年' ? hotMonths(t, y, shift) : [];
-    if (!on && !hm.length && !(sg && !gate)) return '';
-    return `<li class="${on ? 'hit' : ''}"><b>${t}</b>${on ? `　<span class="tag">注意</span><div class="say">${sayTxt(t, sg, lay, lay === '流年' ? hm : null)}</div><small>${extra}${F.line}：${marksTxt(sg)}</small>`
-      : hm.length ? `　<small>整年沒標，但農曆${hm.map(m => MONTHS[m - 1]).join('、')}月有中以上（見本月分頁）</small>`
-      : sg && !gate ? `　<small>線上有煞忌，但運限命宮沒走進本命${F.line}（沒引動）</small>` : ''}</li>`;
-  };
-  const dxList = Object.keys(FOCUS).map(t => {
-    const x = S[t], g = !needGate(t) || x.dgate; // 大限命宮走進本命父疾線才算引動
-    return row(t, x.daxian, g, '大限');
-  }).join('');
-  const yList = Object.keys(FOCUS).map(t => {
-    const x = S[t], sg = x.year || x.dy, which = x.year ? '流年' : '流年煞忌打進大限';
-    return row(t, sg, !needGate(t) || x.gate, which);
-  }).join('');
-  const g = L.yearGZ(y), YG = SC.yearGood(chart, y, { shift });
+  if (!y || !dx) { el.innerHTML = '<h3>今年</h3><div class="muted">選一個大限和流年就會整理。</div>'; return; }
+  const shift = tjShift(), g = L.yearGZ(y), sg = yearSignals(y, shift).list, BD = SC.yearBackdrop(chart, y, shift); // 立太極時整個面板換成那個人（昆鴻 11/27）
   const age = y - L.birthSolar(chart).getFullYear() + 1, dk = a => L.daxianAt(chart, a)?.k;
   const chg = dk(age) !== dk(age - 1) ? '今年進新大限，是十年一次的轉折。' : dk(age + 1) !== dk(age) ? '明年換大限，今年適合收尾、準備下一階段。' : '';
-  // 化忌進財帛照財福線筆記：一顆忌＝敢拚可能賺更多，兩顆以上煞忌才算破財
-  const jiSay = YG.ji === '財帛' ? '對錢特別在意、敢拚，可能賺更多，但花錢投資別失控' : `${YG.jiTopic}最容易卡住、放不下`;
-  const keyL = [`化忌進本命${YG.ji}：${jiSay}。`, `化祿進本命${YG.lu}：${YG.luSay}，可以拿來補。`, chg].filter(Boolean);
-  const luck = SC.luckTxt(YG.luck);
-  const finBad = !!yrSg('財運', S.財運), finGood = YG.good.some(([k]) => k === '財運');
-  const LN = SC.loanTxt(chart, y, shift), workL = natLists(shift, dx);
-  const moneyL = [luck && `運氣：${luck}`, finBad && finGood && '今年錢的事好壞同時存在，要切到月份才分得開（進場看財福有祿、出場看子田有祿）；財運月份掃描回測還沒過，請人工看流月。', `借錢：${LN[0]}`, LN[1]].filter(Boolean);
-  // 客人版只留較可靠的（等級 1）前三條；沒有就給最前面一條（昆鴻 11/28：避免每年都報喜）
-  const gs = YG.good.filter(g => !HIDE_LITE.includes(g[2])), gl = lite ? (gs.filter(g => g[3] === 1).slice(0, 3).length ? gs.filter(g => g[3] === 1).slice(0, 3) : gs.slice(0, 1)) : YG.good;
-  const goodTxt = [...gl.map(([k, v, , t]) => `${k}：${v}${t === 2 && !lite ? '（較常見）' : ''}`)];
-  // 引動宮位：只列需要注意的宮位，不列條件（昆鴻 11/28）
-  const SJN = { 羊: '擎羊', 陀: '陀羅', 火鈴: '火鈴', 忌: '化忌' };
-  const ydL = SC.yinDong(chart, y, { shift }).map(({ pal, opp, n, sj }) => {
+  const ul = a => `<ul>${a.map(t => `<li>${t}</li>`).join('')}</ul>`, bl = a => a.map(t => `\n・${t}`).join('');
+  const who = `【${cur.name}】${y} ${g.stem}${g.branch}${shift ? `　以${sel.tjLabel}立太極` : ''}`, natL = natLists(shift, dx);
+  const head = `<h3><button class="fcopy" data-fcopy>複製文字</button><button class="fcopy" data-flite>${lite ? '完整版' : '客人版'}</button>${y} ${g.stem}${g.branch}${lite ? ' 提醒' : ''}${shift ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3>`;
+  if (lite) {
+    const tips = [...sg.map(s => SIG_LITE[s.type]), chg && chg.replaceAll('大限', '十年大運')].filter(Boolean), nat = natL.filter(t => age < 26 || !t.startsWith('讀書')).map(t => t.replace(/（[^）]*）/g, '').replace('這個大限', '這十年').replace('先照大限做', '先照這十年的想法做'));
+    const one = tips.length ? tips : ['這一年沒有特別要提醒的，照平常步調走就好。'];
+    el.innerHTML = `${head}<div class="key"><div class="kh">這一年</div>${ul(one)}<div class="kh">個性與工作</div>${ul(nat)}</div>${decadeHtml(dx, shift)}`;
+    focusText = `${who}\n這一年：${bl(one)}\n個性與工作：${bl(nat)}`;
+    return;
+  }
+  const SJN = { 羊: '擎羊', 陀: '陀羅', 火鈴: '火鈴', 忌: '化忌' }, LN = SC.loanTxt(chart, y, shift), luck = SC.luckTxt(SC.yearGood(chart, y, { shift }).luck);
+  const oth = [luck && `運氣：${luck}`, `借錢：${LN[0]}`, LN[1], ...SC.yinDong(chart, y, { shift }).map(({ pal, opp, n, sj }) => { // 引動宮位（昆鴻 11/28）
     const bad = Object.entries(sj).filter(([, v]) => v).map(([k, v]) => SJN[k] + (v > 1 ? `×${v}` : '')).join('、');
-    return `${pal}（對宮${opp}）${n > 1 ? '　最有感' : ''}：${bad ? `流年這條線有${bad}` : '流年這條線乾淨，有感但不嚴重'}`;
-  });
-  const BD = SC.yearBackdrop(chart, y, shift), ul = a => `<ul>${a.map(t => `<li>${t}</li>`).join('')}</ul>`, bl = a => a.map(t => `\n・${t}`).join('');
-  focusText = focusTxt(S, dx, dxb, y, shift) + `\n今年成立的訊號（回測過關）：${(sg => sg.length ? bl(sg.map(x => `${x.t}：${x.why.join('、')}`)) : '沒有')(yearSignals(y, shift)?.list || [])}\n今年主題（用來解釋，不用來預測）：${topicTxt(y, 0, shift)}\n今年重點：${bl(keyL)}\n好的方面：${goodTxt.length ? bl(goodTxt) : '沒有特別標出'}\n錢與運氣：${bl(moneyL)}\n工作與讀書：${bl(workL)}\n引動宮位：${bl(ydL)}`;
-  el.innerHTML = `<h3><button class="fcopy" data-fcopy>複製文字</button><button class="fcopy" data-flite>${lite ? "完整版" : "客人版"}</button>${lite ? '這個大限、這一年要注意' : `${y} ${g.stem}${g.branch} 今年主題`}${shift ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3>
-    ${lite ? '' : sigHtml(y, shift) + '<div class="muted">下面四張卡照看盤順序排，用來解釋，不用來預測（回測跟隨便一年差不多）。</div>' + topicCards(y, 0, shift) + (BD.length ? `<div class="say"><b>今年疊的煞</b>（整年都在）${BD.map(x => `<br>・${x.text}`).join('')}</div>` : '') + '<details class="evdet"><summary>五主題要注意、好的方面、錢、引動宮位</summary>'}
-    <div class="key"><div class="kh">今年重點</div>${ul(keyL)}${goodTxt.length ? `<div class="kh">好的方面</div>${ul(goodTxt)}` : ''}<div class="kh">錢與運氣</div>${ul(moneyL)}${lite ? `<div class="kh">工作與讀書</div>${ul(workL)}` : ''}<div class="kh">引動宮位（今年有感的宮位）</div>${ul(ydL)}</div>
-    <div class="fcols"><div><div class="fh">大限 ${palStem(dxb)}${dxb}（命主 ${dx.from}–${dx.to} 歲）</div><ul class="flist">${dxList || '<li><small>無明顯跡象</small></li>'}</ul></div>
-    <div><div class="fh">流年 ${y} ${g.stem}${g.branch}</div><ul class="flist">${yList || '<li><small>無明顯跡象</small></li>'}</ul></div></div>
-    <details class="how"><summary>怎麼判的</summary><div class="muted lines">看法：那條線上有兩顆以上煞忌（各主題細則同本月分頁的感情、血光掃描）。
-身體健康、血光意外要運限命宮走進本命父疾線才算。
-可信度：${Object.entries(FOCUS).map(([t, F]) => `${t}${F.trust}`).join('、')}。
-本命煞忌只當背景（身體健康例外：本命的也算進雙羊、雙陀）。
-好的方面標「較常見」的，抽樣約三成以上年份都會出現。</div></details>${lite ? '' : '</details>'}`;
-  $('#dec').innerHTML = decadeHtml(dx, shift);
+    return `引動${pal}（對宮${opp}）${n > 1 ? '　最有感' : ''}：${bad ? `流年這條線有${bad}` : '流年這條線乾淨，有感但不嚴重'}`; })].filter(Boolean);
+  el.innerHTML = `${head}${sigHtml(y, shift)}${chg ? `<div class="say"><b>${chg}</b></div>` : ''}${decadeHtml(dx, shift)}
+    <div class="muted">下面四張卡照看盤順序排，用來解釋，不用來預測（回測跟隨便一年差不多）。</div>${topicCards(y, 0, shift)}
+    ${BD.length ? `<div class="say"><b>今年疊的煞</b>（整年都在）${BD.map(x => `<br>・${x.text}`).join('')}</div>` : ''}
+    <details class="evdet"><summary>運氣、借錢、引動宮位（沒回測）</summary>${ul(oth)}</details>`;
+  focusText = `${who}　大限 ${dx.from}–${dx.to} 歲\n今年成立的訊號（回測過關）：${sg.length ? bl(sg.map(x => `${x.t}：${x.why.join('、')}`)) : '沒有'}${chg ? `\n${chg}` : ''}\n四張卡（用來解釋，不用來預測）：${topicTxt(y, 0, shift)}${BD.length ? `\n今年疊的煞：${bl(BD.map(x => x.text))}` : ''}\n本命：${bl(natL)}\n※ 排盤程式依筆記規則機械判讀，寫給人看前請人工看盤、先問現況。`;
 }
-const SCAN_OPTS = { natal: false };
-const SCAN = {
-  感情婚姻: { line: '夫官線', rule: '夫官線兩顆以上煞忌（兩顆陀羅不算）；四馬地一煞即算；雙祿交持不標。', test: '回測 40 題中 28 題有標到，隨便一年約四分之一會被標到。' },
-  血光意外: { line: '父疾線', rule: '要有運限命宮走進本命父疾線；父疾線至少一煞，且疊到子田線＝在外受傷，有鸞喜＝血光；坐破軍、巨門、天相、天機留意車禍。父疾線鸞喜＋陀羅＝生產／開刀出血（不必疊子田、不必引動）。', test: '回測 7 題中 6 題有標到，平均一年約兩個月會被標到中以上。' },
-};
-const HIT = c => [c.羊 && `羊×${c.羊}`, c.陀 && `陀×${c.陀}`, c.火鈴 && `火鈴×${c.火鈴}`, c.忌 && `忌×${c.忌}`, c.鸞喜 && '鸞喜'].filter(Boolean).join(' ');
 const tjShift = () => sel.taiji ? sel.tjShift || 0 : 0;
-const scanAt = (t, y, m) => SC.scanMonth(SC.shiftCtx(SC.context(chart, y, m), tjShift()), t, SCAN_OPTS);
-const tn = t => t === '親人過世' ? '長輩健康' : t;
-// 某年 12 個月的燈（本月頁、今年頁重點月份共用）
-function monthF(y, sh) {
-  // 已婚：記過結婚的，從結婚隔年起算；沒記的只從今年起算（不回頭改過去的年份）。立太極看別人時不套用
-  const wed = (cur.events || []).filter(e => e.type === '結婚' && (e.rel || '本人') === '本人').map(e => L.lunarOf(new Date(e.date + 'T00:00')).year);
-  const sp = spouseOf(cur), married = !sh && (sp || cur.marital === '已婚') && y >= (wed.length ? Math.max(...wed) + 1 : L.lunarOf(new Date()).year);
-  const wife = !sh && cur.gender === 'M' && sp?.gender === 'F' ? chartOf(sp) : null;
-  return { F: SC.monthFocus(chart, y, sh, { married, wife }), wife, sp, married };
+// 這個人那年已婚沒、太太的盤（年、月訊號共用）。已婚：記過結婚的，從結婚隔年起算；沒記的只從今年起算（不回頭改過去的年份）。立太極看別人時不套用
+function lifeCtx(p, y, sh) {
+  const wed = (p.events || []).filter(e => e.type === '結婚' && (e.rel || '本人') === '本人').map(e => L.lunarOf(new Date(e.date + 'T00:00')).year);
+  const sp = spouseOf(p), married = !sh && !!(sp || p.marital === '已婚') && y >= (wed.length ? Math.max(...wed) + 1 : L.lunarOf(new Date()).year);
+  return { sp, married, wife: !sh && p.gender === 'M' && sp?.gender === 'F' ? chartOf(sp) : null };
 }
+// 某年 12 個月的燈（本月頁、家人總覽、下個月提醒、合盤共用）
+const monthF = (y, sh, p = cur, c = chart) => SC.monthFocus(c, y, sh, lifeCtx(p, y, sh));
+const monTags = f => [f.level === 2 && '跡象多', f.blood && '血光', f.sign && '簽約'].filter(Boolean);
 // 今年重點月份（昆鴻 12/7）：只列回測有過的燈（跡象多、血光、簽約、流年化祿化科）；紅的排前面，其次黃，再來只有流年化祿化科的
 const luKe = f => ['祿', '科'].filter(h => f.good.some(x => x.includes('化' + h))).map(h => '化' + h).join('、'); // 不寫「好事」，寫盤上是化祿還是化科（昆鴻 12/7）
-const keyMonths = (y, sh) => monthF(y, sh).F.filter(f => f.level || f.good.length).sort((a, b) => b.level - a.level || a.m - b.m)
-  .map(f => ({ ...f, txt: [f.level === 2 && '跡象多', f.blood && '血光', f.sign && '簽約文書', f.good.length && `流年${luKe(f)}`].filter(Boolean).join('、'), list: lite ? [] : [...(f.level ? f.marks : []), ...f.good] }));
-// 本月（昆鴻 12/5）：只列流月盤上的跡象（SC.monthSigns），不對應事件類型；跟著上方選的流年／流月走
+const keyMonths = (y, sh) => monthF(y, sh).filter(f => f.level || f.good.length).sort((a, b) => b.level - a.level || a.m - b.m)
+  .map(f => ({ ...f, txt: [...monTags(f), f.good.length && `流年${luKe(f)}`].filter(Boolean).join('、'), list: [...(f.level ? f.marks : []), ...f.good] }));
+// 本月（昆鴻 12/5；12/7 瘦身）：盤上跡象＋四張卡＋實際狀況；跟著上方選的流年／流月走
 function renderMonth() {
   const el = $('#month'); if (!sel.year) { el.innerHTML = '<div class="muted">先在上方選一個流年。</div>'; return; }
   const sh = tjShift(), g = L.yearGZ(sel.year);
-  const { F, wife, sp } = monthF(sel.year, sh);
+  const F = monthF(sel.year, sh);
   let h = `<h3>本月動到什麼${sh ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3><div class="ms">${MONTHS.map((m, i) => { const r = F[i];
-    const hv = SC.monthRead(chart, sel.year, i + 1, sh).some(x => x.lv === '重');
-    return `<button class="v${[hv ? 1 : 0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${[r.level === 2 && '跡象多', r.blood && '血光', r.sign && '簽約', hv && '注意', scanAt('感情婚姻', sel.year, i + 1).level >= 2 && '感情'].filter(Boolean).join('·') || (r.good.length ? '' : '—')}${r.good.length ? `<i class="good">${luKe(r)}</i>` : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t ? '✎' : ''}</small></button>`; }).join('')}</div>`;
+    return `<button class="v${[0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${monTags(r).join('·') || (r.good.length ? '' : '—')}${r.good.length ? `<i class="good">${luKe(r)}</i>` : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t ? '✎' : ''}</small></button>`; }).join('')}</div>`;
   const KM = keyMonths(sel.year, sh); if (KM.length) h += `<details class="evdet"><summary>這一年的重點月份（${KM.length} 個）</summary>${KM.map(k => `<div class="kmr"><button data-mo="${k.m}" class="v${[0, 1, 3][k.level]}">${MONTHS[k.m - 1]}月</button><span><b>${k.txt}</b>${k.list.map(x => `<br>・${x}`).join('')}</span></div>`).join('')}</details>`;
   if (!sel.month) h += '<div class="muted">點一個月份，或在上方選流月。</div>';
-  else { const r = SC.monthSigns(chart, sel.year, sel.month, sh), f = F[sel.month - 1];
-    h += `<div class="why"><b>${sel.year} ${g.stem}${g.branch}年　${MONTHS[sel.month - 1]}月（${r.ms}干）${[f.level === 2 && '跡象多', f.blood && '血光', f.sign && '簽約'].filter(Boolean).map(x => '　' + x).join('')}</b>
+  else { const f = F[sel.month - 1];
+    h += `<div class="why"><b>${sel.year} ${g.stem}${g.branch}年　${MONTHS[sel.month - 1]}月（${L.monthStem(g.stem, sel.month)}干）${monTags(f).map(x => '　' + x).join('')}</b>
+      <div class="say"><b>盤上跡象</b><br>${[...f.marks, ...f.good].map(x => `・${x}`).join('<br>') || '這個月沒有成立的流月跡象。'}</div>
       <div class="muted">四張卡用來解釋，不用來預測。</div>${topicCards(sel.year, sel.month, sh)}
       <div class="say"><b>這個月實際狀況</b><small class="muted">（記一句，之後拿來回測）</small><br><textarea id="mnote" rows="2" style="width:100%" placeholder="例如：有吵架、多花一筆錢、身體比較累">${(cur?.mNotes?.[sel.year + '-' + sel.month]?.t || '').replace(/</g, '&lt;')}</textarea><button data-mnote="1">存</button></div>
-      <div class="say"><b>盤上跡象</b><br>${[...f.marks, ...f.good].map(x => `・${x}`).join('<br>') || '這個月沒有成立的流月跡象。'}</div>
-      ${f.types.length ? `<details class="evdet"><summary>這些跡象對應的事件類型（參考）</summary><span class="muted">${f.types.map(x => `・${tn(x.type)}${wife && x.type === '懷孕生子' ? `（看${sp.name}的盤）` : ''}：${x.why.join('、')}`).join('<br>')}</span></details>` : ''}
-      ${(() => { const R = SC.monthRead(chart, sel.year, sel.month, sh); return `<details class="evdet"><summary>白話提醒（看盤說明，還沒回測）</summary><div class="say">${R.length ? R.map(x => `<span class="${x.lv === '背景' ? 'muted' : ''}">・<b>${x.lv}</b>｜${x.text}</span><br><small class="muted">　${x.src}</small>`).join('<br>') : '這個月沒有兩顆以上同一種煞疊在同一條線。'}${SC.monthGan(chart, sel.year, sel.month, sh).map(g => `<br>・<b>宮干化${g.h}${g.heavy ? '（加重）' : ''}</b>｜${g.text}`).join('')}</div></details>`; })()}
-      ${scanHtml(sel.year, sel.month)}
-      <details class="evdet"><summary>盤上其他跡象（回測沒過，參考用）</summary><span class="muted">${r.signs.join('<br>') || '無'}</span></details>
-      <details class="evdet"><summary>流月四化</summary><span class="muted">${r.hua.map(x => `${x.star}化${x.h}→${x.txt}`).join('<br>')}</span></details>
-      <details class="evdet"><summary>月祿羊陀魁鉞</summary><span class="muted">${r.stars.map(x => `${x.k}→${x.txt}`).join('<br>')}</span></details></div>`; }
+      </div>`; }
   h += `<details class="how"><summary>怎麼看</summary><div class="muted lines">盤上跡象＝這個月成立的流月條件（跟事件頁「流月 ✓」同一套），大多是「流月命宮走進流年有狀況的那條線」。
-跡象多（紅格）＝這些跡象同時對到 4 類以上事件（已婚不列的結婚、改看太太盤的懷孕，計數仍照本人的盤算，所以摺疊裡可能不到 4 類）；黃格＝有血光（流月父疾線有流年或流月羊陀，加流年鸞喜），或簽約文書（流月天相或文昌化忌進流月命遷線，筆記：官非＝文昌、天相化忌），或清單裡有「重」（格子寫「注意」）。
-清單的重／留意／背景：同一種煞有流月那顆，三顆以上＝重、兩顆＝留意；沒有流月那顆＝背景（整年都在）。本宮、對宮合算。
-回測（12/5，24 件有月份的事件）：事件自己類型的跡象 1.79 倍；4 類以上 2.16 倍；血光 1.98 倍；綠字（流年化祿或化科進流月命遷線）喜事月 2.03 倍、壞事月 1.22 倍；簽約文書 6.31 倍（10 件簽約月中 2 件，一般月 3%）。
-命煞、雙羊、雙陀、雙忌、單純流月踩進流年有煞忌的線都低於 1 倍，不再亮燈，只放在「盤上其他跡象」。
-感情、血光掃描（原「應期」分頁）：輕＝只有流月；中＝流年有且流月命宮走進流年那條線；重＝再加大限。感情中以上，格子寫「感情」（不換底色）；血光掃描較寬，只列在月份裡，跟格子上的「血光」規則不同。
-${Object.entries(SCAN).map(([t, T]) => `${t}：${T.rule}${T.test}`).join('\n')}</div></details>`;
+紅格（跡象多）＝這些跡象同時對到 4 類以上事件；黃格＝血光（流月父疾線有流年或流月羊陀，加流年鸞喜），或簽約（流月天相或文昌化忌進流月命遷線）。綠字＝流年化祿或化科進流月命遷線。✎＝記過實際狀況。
+回測（12/5，24 件有月份的事件）：紅格 2.16 倍、血光 1.98 倍、綠字喜事月 2.03 倍、簽約 6.31 倍（只中 2 件）。樣本小，當提醒看。</div></details>`;
   el.innerHTML = h;
 }
 $('#month').addEventListener('click', e => { if (e.target.closest('[data-mnote]')) { if (!cur) return; const k = sel.year + '-' + sel.month, t = $('#mnote').value.trim();
   cur.mNotes = { ...(cur.mNotes || {}), [k]: { t, u: Date.now() } }; cur.u = Date.now(); store.set('zw-people', people); renderMonth(); renderMnr(); return; }
   const b = e.target.closest('[data-mo]'); if (!b) return; const m = +b.dataset.mo; sel.month = sel.month === m ? null : m; sel.day = null; sel.date = null; render(); });
-// 感情、血光掃描（原「應期」分頁，昆鴻 12/7 併進本月）：選到的月份有標才列
-function scanHtml(y, m) {
-  return Object.entries(SCAN).map(([t, T]) => { const r = scanAt(t, y, m); if (!r.level) return '';
-    const parts = [r.year && `流年${T.line}：${HIT(r.year.c)}`, r.month && `流月${T.line}：${HIT(r.month.c)}`, r.daxian && `大限${T.line}：${HIT(r.daxian.c)}`,
-      r.year && (r.into ? `流月疊進流年${T.line}` : `流月沒疊進流年${T.line}`)].filter(Boolean);
-    const sg = { c: { list: [...(r.month?.c.list || []), ...(r.year?.c.list || []), ...(r.daxian?.c.list || [])] }, note: r.note };
-    return `<details class="evdet"><summary>${t}掃描：${r.label}</summary><div class="say">${sayTxt(t, sg, '流月')}</div><small class="muted">${parts.join('；')}</small></details>`; }).join('');
-}
 // 月底提醒記「這個月實際狀況」（昆鴻 12/7）：農曆 27 日起提醒當月，初七前提醒上個月；只提醒分類「自己」的命主
 function noteDue() {
   const t = L.flowDate(new Date()); let { year: y, month: m } = t;
@@ -10497,23 +10306,29 @@ function noteDue() {
   const p = people.find(q => q.tag === '自己'), k = `${y}-${m}`;
   return p && !p.mNotes?.[k]?.t && store.get('zw-mnskip', '') !== k ? { p, y, m, k } : null;
 }
+// 頂部三種提醒併成一條（昆鴻 12/7），點開才看內容
+function renderRem() {
+  const on = ['#bk', '#mnr', '#nx'].map($).filter(x => !x.hidden); $('#rem').hidden = !on.length; $('#remt').textContent = '提醒：' + on.map(x => x.dataset.rem).join('、');
+}
 function renderMnr() {
-  const d = noteDue(); $('#mnr').hidden = !d;
+  const d = noteDue(); $('#mnr').hidden = !d; if (d) $('#mnr').dataset.rem = `${MONTHS[d.m - 1]}月還沒記`;
   if (d) $('#mnr').innerHTML = `農曆${MONTHS[d.m - 1]}月還沒記「實際狀況」。<button data-mngo>去記</button><button data-mnskip>這次不用</button>`;
+  renderRem();
 }
 $('#mnr').addEventListener('click', e => {
   const d = noteDue(); if (!d) return renderMnr();
   if (e.target.closest('[data-mnskip]')) { store.set('zw-mnskip', d.k); renderMnr(); }
   if (e.target.closest('[data-mngo]')) { load(d.p.id); const a = new Date(), dx = L.daxianAt(chart, L.shiSui(chart, a)); Object.assign(sel, { dx: dx ? dx.k : 'tong', year: d.y, month: d.m, day: null, date: null }); render(); setTab('month'); $('#mnote').scrollIntoView({ block: 'center' }); $('#mnote').focus(); }
 });
-// 備份提醒（昆鴻 11/27）：資料只在這支手機的瀏覽器，改過又超過 7 天沒匯出就提醒
+// 備份提醒（昆鴻 11/27）：沒開雲端同步時，資料只在這支手機，改過又超過 7 天沒匯出就提醒
 function renderBk() {
   const dirty = store.get('zw-dirty', 0), bk = store.get('zw-backup', 0), days = t => Math.floor((Date.now() - t) / 864e5);
   const last = bk ? (days(bk) ? `${days(bk)} 天前` : '今天') : '從沒備份';
   $('#expbtn').textContent = `匯出備份檔（上次：${last}）`;
-  const warn = people.length && dirty > bk && (!bk || days(bk) >= 7);
+  const warn = people.length && !store.get('zw-sync', null)?.tok && dirty > bk && (!bk || days(bk) >= 7);
   $('#bk').hidden = !warn;
   if (warn) $('#bk').innerHTML = `資料只存在這支手機，上次備份：${last}。<button data-bk>現在匯出</button>`;
+  $('#bk').dataset.rem = '該備份了'; renderRem();
 }
 $('#bk').addEventListener('click', e => { if (e.target.closest('[data-bk]')) { $('#menu').returnValue = 'export'; $('#menu').dispatchEvent(new Event('close')); } });
 
@@ -10548,18 +10363,14 @@ async function saveOvPng() {
 // 事件紀錄（昆鴻 11/27）：記「哪天發生什麼」，當場看盤上有沒有標；跟著匯出備份走，給薇拉加進回測。
 function evCheck(e, c = chart, p = cur) {
   const [Y, M, D] = e.date.split('-').map(Number), lu = L.lunarOf(new Date(Y, M - 1, D));
+  if (!(e.type in SC.EV_TYPES)) e = { ...e, type: '其他' }; // 匯入的舊備份可能還有線／主題格式
   const tg = relTarget(p, c, e.rel || '本人', e.type), shift = tg.shift, key = (tg.via || '') + ':' + shift, via = tg.via; c = tg.c;
-  if (e.type) { const lines = SC.LINES.map(k => ({ k, rel: SC.EV_TYPES[e.type]?.includes(k), ...SC.palHit(c, lu.year, lu.month, k + '線', shift) }));
+  { const lines = SC.LINES.map(k => ({ k, rel: SC.EV_TYPES[e.type]?.includes(k), ...SC.palHit(c, lu.year, lu.month, k + '線', shift) }));
     const good = SC.EV_GOOD.includes(e.type), pre = SC.dxPre(c, lu.year, e.type, shift);
     const ysg = SC.yrSig(c, lu.year, e.type, shift); // 每類事件的流年訊號（scan.js YS）；沒定義的類型照舊看相關線
     const mo = SC.evMonths(c, lu.year, e.type, shift).find(o => o.m === lu.month); // 那個月有沒有列為應期（昆鴻 12/4：小手術常只在流月看得到）
     const ct = e.type === '搬家買房' ? SC.yrSig(c, lu.year, '官司是非', shift) : null; // 昆鴻 12/4：下訂、交屋有簽約，也看官非（文書合約）
-    return { lu, shift, c, key, via, type: true, good2: good, lines, pre, ysg, mo, ct, yr: SC.yrFlag(c, lu.year, e.type, shift) }; }
-  if (e.pal) { const h = SC.palHit(c, lu.year, lu.month, e.pal, shift); return { lu, shift, c, key, via, pal: true, ...h }; }
-  if (SC.GOOD_EV[e.theme]) { const h = SC.goodHit(c, lu.year, e.theme, shift); return { lu, shift, c, key, via, good: true, yr: !!h.yr, prev: !!h.prev, tier: h.yr?.[3] }; }
-  const x = SC.layerSigns(c, lu.year, { ...SCAN_OPTS, shift })[e.theme];
-  const r = SC.scanMonth(SC.shiftCtx(SC.context(c, lu.year, lu.month), shift), e.theme, SCAN_OPTS);
-  return { lu, shift, c, key, via, yr: !!yrSg(e.theme, x), dx: !!dxSg(e.theme, x), lv: r.label };
+    return { lu, shift, c, key, via, good2: good, lines, pre, ysg, mo, ct, yr: SC.yrFlag(c, lu.year, e.type, shift) }; }
 }
 // 準確度儀表板（昆鴻 12/7）：每類事件的流年訊號，事件年命中率 vs 一般年（同一張盤 18–65 歲、到今年）；
 // 合格＝命中 6 成以上且倍數 > 1，不到 5 件不評。大賽＋家人案例（打包時算好，多半拿來調過規則）和 App 記的事件分開列。
@@ -10569,7 +10380,7 @@ function accData() { // 今年頁「回測過關的訊號」也用；名單沒�
   const mk = JSON.stringify(people); if (accMemo[0] === mk) return accMemo[1];
   const now = L.lunarOf(new Date()).year, Z = () => ({ n: 0, hit: 0, bn: 0, bh: 0 }), R = {}, LN = {}, seen = new Set();
   for (const p of people) for (const [i, e] of (p.events || []).entries()) {
-    // 出國不列；同一系列「(2/5)」第 2 次以後不算（昆鴻 12/5）；舊格式要先轉類型
+    // 出國不列；同一系列「(2/5)」第 2 次以後不算（昆鴻 12/5）
     if (!SC.EV_TYPES[e.type]?.length || e.type === '出國遠行' || /[（(]\s*([2-9]|\d{2,})\s*\/\s*\d+\s*[）)]/.test(e.text || '')) continue;
     const k = evCheck(e, chartOf(p), p), c = k.c, id = JSON.stringify(c.input) + k.shift + e.type; // 配偶的事可能換成配偶自己的盤
     if (seen.has(id + e.date)) continue; seen.add(id + e.date); // 夫妻各記一次同一件事，換到同一張盤只算一次
@@ -10598,45 +10409,15 @@ function accHtml() {
       <small>App 記的 ${one(a)}　大賽＋家人 ${one(b)}</small>
       ${a.miss.length ? `<details class="evdet"><summary>漏掉 ${a.miss.length} 件（App 記的）</summary>${a.miss.map(([p, e, i]) => `<div class="evli"><div class="evmain">${p.name}　${e.date.replaceAll('-', '/')}　${(e.text || '').replace(/</g, '&lt;')}</div><button data-accgo="${p.id}|${i}">盤</button></div>`).join('')}</details>` : ''}
       ${LN[t] ? `<details class="evdet"><summary>六條線（App 記的，★＝相關線）</summary><table class="acc"><tr><th>線</th><th>標到</th><th>一般年</th><th>倍數</th></tr>${Object.entries(LN[t]).map(lnRow).join('')}</table></details>` : ''}</div>`).join('')}
-    ${oldEvs().length ? `<div class="muted">另有 ${oldEvs().length} 筆舊格式事件沒算，到下面按「舊事件轉成類型」。</div>` : ''}`;
+`;
 }
 let evEdit = null; // 正在修改第幾筆（null＝新增）
-// 舊格式（線／主題）事件批次轉類型（昆鴻 12/3）：先猜、列出來讓人逐筆改，按確認才轉
-const oldEvs = () => people.flatMap(p => (p.events || []).map((e, i) => ({ p, e, i })).filter(x => !(x.e.type in SC.EV_TYPES))); // 沒類型，或類型已改名（例：換工作升遷→升遷／離職）
-function migHtml() {
-  const opts = v => Object.keys(SC.EV_TYPES).map(t => `<option${t === v ? ' selected' : ''}>${t}</option>`).join('');
-  return `<ul class="flist">${oldEvs().map(({ p, e, i }) => `<li class="evli"><div class="evmain"><b>${p.name}</b>　${e.date.replaceAll('-', '/')}　<small>${e.pal || e.theme || e.type}</small><br>${(e.text || '（沒寫說明）').replace(/</g, '&lt;')}</div>
-    <div class="evbtns"><select data-mig="${p.id}|${i}" aria-label="事件類型">${opts(SC.guessType(e.text))}</select></div></li>`).join('')}</ul>
-    <div class="muted">依說明文字先猜好了，猜錯的直接改；按確認才會轉。</div><button id="evmigok" class="primary">確認全部轉換</button> <button id="evmigno">取消</button>`;
-}
-// 事件視窗年份（速查表 7.1 疊宮組合、7.5 強度、7.4.7 視窗）：列出十年裡這類事有跡象的年份，強的排前面；大限✗排最後
-function winHtml(type, rel, from) {
-  const tg = relTarget(cur, chart, rel, type), { shift } = tg, c = tg.c, w = SC.evWindow(c, type, from, from + 9, shift);
-  const li = w.map(x => { const g = L.yearGZ(x.year), sig = x.sig.join('、');
-    return `<li class="evli"><div class="evmain"><b>${x.year}</b> ${g.stem}${g.branch}　<b>${SC.WIN_TIER[x.tier]}</b>${x.pre == null ? '' : x.pre ? '　<span class="evgd">大限✓</span>' : '　<span class="evno">大限✗</span>'}
-      <br><small>${[x.why, sig].filter(Boolean).join('；')}</small>${x.pre === false ? `<details class="evdet"><summary>大限沒成立的條件</summary><small class="muted">${SC.DX_RULE[type]}</small></details>` : ''}${(() => { const ms = SC.evMonths(c, x.year, type, shift);
-        return ms.length ? `<br><small>可能月份（農曆）：${ms.map(o => `${o.m}月（${o.why.join('、')}）`).join('、')}</small>` : ''; })()}</div></li>`; });
-  return (tg.via ? `<div class="muted">用${tg.via}自己的命盤看。</div>` : '') + (w.length ? `<ul class="flist">${li.join('')}</ul>` : `<div class="muted">${from}–${from + 9} 這十年都沒有跡象。</div>`)
-    + `<ul class="muted evhelp">
-      <li>${from}–${from + 9} 沒列出的年份＝沒有疊宮、也沒有流年訊號。</li>
-      <li>「疊」＝流年某條線，跟大限或本命某條線落在同一組宮位（筆記 7.1 每類事件各有組合，例：出國＝流年命遷疊大限子田、本命夫官）。</li>
-      <li>排序（筆記 7.5）：三層疊（大限、本命都疊到）＞兩層疊＋四化＞兩層疊＞暗合＋四化＞只有流年四化。</li>
-      <li>大限✗的年份排最後：大限沒跡象，流年再像也不會發生。</li>
-      <li>可能月份（筆記 7.4）：流月命宮走進「流年有訊號的那條線」的月份（疊流年○○）；不是看流月命宮本身坐什麼。</li>
-      <li>懷孕另列：受孕＝流月命宮疊流年子田；生產＝流月父疾線有流年鸞喜或流月陀羅（血光）。</li>
-      <li>離婚、離職另列「命宮最差」（流月命宮有月忌或兩顆羊陀）；生病、意外另列「血光」（流月父疾線有流年／流月羊陀＋流年鸞喜）。</li>
-      <li>月份只是微調：流年沒跡象，流月再像也只是雜訊。</li>
-      <li>命盤給的是「視窗」，哪年真的發生，命主會挑條件最好的那年（筆記 7.4.7）。</li>
-      ${SC.STACK_GUESS.includes(type) ? `<li>「${type}」筆記沒寫疊宮組合，先比照相近事件，準度待驗證。</li>` : ''}
-      <li>12/3 回測 57 件：分手離婚、結婚排得比亂猜前面一點；生病、生子、破財還排不出來，參考就好。月份只對過 6 件（5 件有列到；沒中的是不屬血光的手術），還不能算準。</li></ul>`;
-}
 function renderEvents() {
   evEdit = null; // 重畫表單＝離開修改模式（換人、同步也一樣），避免改到別人的事件
   const el = $('#events'), evs = cur.events || [];
-  const yes = v => v ? '<span class="evok">有標</span>' : '<span class="evno">沒標</span>';
   const rows = evs.map((e, i) => { const k = evCheck(e), g = L.yearGZ(k.lu.year);
     return `<li class="evli"><div class="evmain"><b>${e.date.replaceAll('-', '/')}</b>　${g.stem}${g.branch}年${MONTHS[k.lu.month - 1]}月　${e.pal || e.type || e.theme}${e.rel && e.rel !== '本人' ? `（${relName(e.rel)}${k.via ? `，用${k.via}的盤` : ''}）` : k.via ? `（用${k.via}的盤）` : ''}${e.text ? '：' + e.text.replace(/</g, '&lt;') : ''}
-      <br><small>${k.type ? (() => { // 昆鴻 12/4：三層併一行「大限：✓　流年：✗　流月：✓」，理由放下一行
+      <br><small>${(() => { // 昆鴻 12/4：三層併一行「大限：✓　流年：✗　流月：✓」，理由放下一行
           const ck = v => v == null ? '<span class="evno">－</span>' : v ? '<span class="evgd">✓</span>' : '<span class="evno">✗</span>', yh = k.ysg ? k.ysg.hit : k.yr;
           const why = [yh && k.ysg?.why.length && `流年：${k.ysg.why.join('；')}`, k.mo && `流月：${k.mo.why.join('、')}`].filter(Boolean);
           if (k.ct) why.push(`簽約（官非）：${k.ct.hit ? '✓ ' + k.ct.why.join('；') : '✗'}`);
@@ -10644,7 +10425,7 @@ function renderEvents() {
         + (() => { const no = [k.pre === false && `大限：${SC.DX_RULE[e.type]}`, k.ysg?.miss.length && `流年：${k.ysg.miss.join('；')}`].filter(Boolean); // 昆鴻 12/4：反方理由也列
           return no.length ? `<details class="evdet"><summary>沒成立的條件</summary><span class="muted">${no.join('<br>')}</span></details>` : ''; })()
         + (() => { const gf = SC.ganFly(k.c, k.lu.year, e.type, k.shift); return gf ? `<details class="evdet"><summary>宮干飛化（對照用，不計分）</summary><span class="muted">${gf}</span></details>` : ''; })()
-        + `<details class="evdet"><summary>各線細節</summary>${k.lines.map(x => `<span class="evl${x.rel ? ' evrel' : ''}">${x.k} ${k.good2 ? (x.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : x.heavy ? '<span class="evok">重</span>' : x.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}${x.dx ? '·大' : ''}${x.mon ? '·月' : ''}</span>`).join('　')}</details>` : k.pal ? `大限 ${yes(k.dx)}　流年 ${k.heavy ? '<span class="evok">重</span>' : k.yr ? '<span class="evlt">輕</span>' : yes(false)}　那個月 ${yes(k.mon)}` : k.good ? `流年 ${yes(k.yr)}${k.tier === 2 ? '（較常見）' : ''}　前一年 ${yes(k.prev)}` : `大限 ${yes(k.dx)}　流年 ${yes(k.yr)}　那個月 ${k.lv ? `<span class="evok">${k.lv}</span>` : '<span class="evno">無</span>'}`}</small></div><div class="evbtns"><button data-evgo="${i}" aria-label="排盤跳到這天">盤</button><button data-evedit="${i}" aria-label="修改這筆">改</button><button data-evdel="${i}" aria-label="刪除這筆">刪</button></div></li>`; });
+        + `<details class="evdet"><summary>各線細節</summary>${k.lines.map(x => `<span class="evl${x.rel ? ' evrel' : ''}">${x.k} ${k.good2 ? (x.lucky ? '<span class="evgd">吉</span>' : '<span class="evno">－</span>') : x.heavy ? '<span class="evok">重</span>' : x.yr ? '<span class="evlt">輕</span>' : '<span class="evno">－</span>'}${x.dx ? '·大' : ''}${x.mon ? '·月' : ''}</span>`).join('　')}</details>`}</small></div><div class="evbtns"><button data-evgo="${i}" aria-label="排盤跳到這天">盤</button><button data-evedit="${i}" aria-label="修改這筆">改</button><button data-evdel="${i}" aria-label="刪除這筆">刪</button></div></li>`; });
   const n = evs.length, ny = evs.filter(e => evCheck(e).yr).length;
   el.innerHTML = `<h3>事件紀錄</h3>
     <div class="evform"><input type="date" id="evd" aria-label="國曆日期"><select id="evt" aria-label="哪類事件">${Object.keys(SC.EV_TYPES).map(t => `<option>${t}</option>`).join('')}</select>
@@ -10662,34 +10443,12 @@ function renderEvents() {
       <li>大限✓／✗＝筆記裡這類事的大限條件（大限沒跡象，流年再像也不會發生）；✓又有吉／重最可信。生病、破財、離職、升遷、買房的大限四化或煞忌，落在大限或本命的相關宮位都算。</li>
       <li>流年有標／沒標＝這類事的流年訊號，任一條成立就算（目標：事件年抓到 6–7 成）：<br>結婚＝流年夫妻宮有流年化祿／化科，或流年命宮走進大限夫官線，或流年化祿／化科進本命夫官線；離婚＝流年命宮有大限羊陀忌，或流年夫官線在四馬地又有煞忌；生病、破財＝運限命宮走到本命相關線且流年忌／雙煞進線，或流年化忌／雙煞進流年相關線；意外、官司＝流年命宮走進大限相關線又有煞忌（意外另加運限引動、官司另加流年化忌進線）；懷孕＝流年子田／父疾疊到本命子田／父疾（最弱）；升遷、買房＝相關線有「吉」，離職、親人過世＝相關線有「重」。</li>
       <li>·大＝大限命宮在這條線；·月＝那個月流月命宮走進來。</li>
-      <li>舊的線分類事件：大限＝大限命宮疊到這條線；流年＝流年或小限命宮疊到、流年這條線疊到本命同名線（例：流年疾厄落在本命疾厄），或雙羊、雙陀、雙忌落在這裡；那個月＝流月命宮走進流年同名宮位。</li>
-      <li>事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</li></ul></details>
-    <h3>事件視窗年份</h3>
-    <div class="evform"><select id="wint" aria-label="哪類事件">${Object.keys(SC.EV_TYPES).filter(t => t !== '其他').map(t => `<option>${t}</option>`).join('')}</select>
-      <select id="winr" aria-label="是誰的事">${relOpts()}</select>
-      <input type="number" id="winy" value="${L.lunarOf(new Date()).year}" aria-label="從哪一年" style="width:6em"><span>起 10 年</span><button id="winbtn" class="primary">排排看</button></div>
-    <div id="win"></div>
-    <h3>時辰校正</h3>
-    <button id="rectbtn">用${cur.name}記過的事比對 12 個時辰</button><div id="rect"></div>
-    ${oldEvs().length ? `<button id="evmig">舊事件轉成類型（全部名單 ${oldEvs().length} 筆）</button><div id="evmigbox"></div>` : ''}`;
+      <li>事件跟著「匯出備份檔」一起匯出，給薇拉就能加進回測。</li></ul></details>`;
 }
 $('#events').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'famedit') { openForm(cur); setTimeout(() => F.querySelector('[name=spouse]').scrollIntoView({ block: 'center' }), 50); return; }
   if (t.id === 'accbtn') { $('#acc').innerHTML = accHtml(); return; }
-  if (t.id === 'rectbtn') { $('#rect').innerHTML = rectHtml(); return; }
-  if (t.id === 'winbtn') { $('#win').innerHTML = winHtml($('#wint').value, $('#winr').value, +$('#winy').value); return; }
-  if (t.id === 'evmig') { $('#evmigbox').innerHTML = migHtml(); return; }
-  if (t.id === 'evmigno') { $('#evmigbox').innerHTML = ''; return; }
-  if (t.id === 'evmigok') { // 舊 key 進 evDel，同步才不會把舊格式合併回來
-    for (const sl of document.querySelectorAll('[data-mig]')) {
-      const [pid, i] = sl.dataset.mig.split('|'), p = people.find(x => x.id === pid), e = p?.events?.[+i];
-      if (!e || e.type in SC.EV_TYPES) continue;
-      const ne = { date: e.date, type: sl.value, rel: e.rel || '本人', text: e.text || '' };
-      p.evDel = [...(p.evDel || []), evKey(e)]; p.events[+i] = ne; p.u = Date.now();
-    }
-    store.set('zw-people', people); renderEvents(); alert('轉換完成'); return;
-  }
   if (t.dataset.accgo) { // 儀表板漏掉的事件 → 那個人那天的盤
     const [pid, i] = t.dataset.accgo.split('|'), [Y, M, D] = people.find(x => x.id === pid).events[+i].date.split('-').map(Number);
     load(pid); goDate(new Date(Y, M - 1, D)); setTab('month'); render(); $('#grid').scrollIntoView({ block: 'start' }); return;
@@ -10722,11 +10481,10 @@ $('#events').addEventListener('click', e => {
   store.set('zw-people', people); renderEvents();
 });
 
-// 家人總覽（昆鴻 11/27）：選年份與「看誰」，列出每位命主大限／流年要注意的主題；點名字跳到那張盤並套上立太極。
+// 家人總覽（昆鴻 11/27）：選年份與「看誰」，列出每位命主那年成立的過關訊號、近三個月的燈；點名字跳到那張盤並套上立太極。
 // 地支固定數字（昆鴻 12/3，參考河圖：一六水、二七火、三八木、四九金、五十土）
 const HETU = { 子: 6, 丑: 0, 寅: 3, 卯: 8, 辰: 5, 巳: 2, 午: 7, 未: 0, 申: 4, 酉: 9, 戌: 5, 亥: 1 };
 const REL = [['本人', '命宮'], ['配偶', '夫妻'], ['父親', '父母'], ['母親', '兄弟'], ['子女', '子女']];
-const SHORT_T = { 感情婚姻: '感情', 血光意外: '血光', 財運: '財運', 小人是非: '小人', 身體健康: '健康' };
 let ovYear = L.lunarOf(new Date()).year, ovRel = '本人', ovTag = '全部';
 const NEXT3 = (() => { const t = L.lunarOf(new Date()); return [0, 1, 2].map(k => [t.year + Math.floor((t.month - 1 + k) / 12), (t.month - 1 + k) % 12 + 1]); })();
 // 「看誰」→ 本命那一宮與位移（配偶＝夫妻、父親＝父母、母親＝兄弟、子女＝子女）
@@ -10787,15 +10545,13 @@ function ovPerson(p) {
   const c = chartOf(p);
   const { pn, pal, shift } = relOf(c, ovRel);
   const d = L.daxianAt(c, ovYear - L.birthSolar(c).getFullYear() + 1);
-  const S = d && SC.layerSigns(c, ovYear, { ...SCAN_OPTS, shift });
-  const hit = f => S ? Object.keys(FOCUS).filter(t => f(t, S[t])) : null;
-  // 近三個月：今天的農曆月起三個月，只看月份層級回測過的感情、血光，只列中、重
-  const near = NEXT3.flatMap(([y, m]) => Object.keys(SCAN).map(t => [y, m, t, SC.scanMonth(SC.shiftCtx(SC.context(c, y, m), shift), t, SCAN_OPTS)]))
-    .filter(([, , , r]) => r.level >= 2).map(([y, m, t, r]) => `${MONTHS[m - 1]}月${SHORT_T[t]}${r.label}`);
+  const sg = d && yearSignals(ovYear, shift, p, c).list;
+  // 近三個月：今天的農曆月起三個月，燈跟本月頁同一套
+  const near = NEXT3.flatMap(([y, m]) => { const f = monthF(y, shift, p, c)[m - 1]; return f.level ? [`${MONTHS[m - 1]}月${monTags(f).join('·')}`] : []; });
   // 換大限提醒（昆鴻 11/28）：今年或明年進新大限（看的是命主本人的大限，立太極也一樣）
   const k = y => L.daxianAt(c, y - L.birthSolar(c).getFullYear() + 1)?.k, nd = y => L.daxianAt(c, y - L.birthSolar(c).getFullYear() + 1);
   const chg = d && k(ovYear) !== k(ovYear - 1) ? `今年進新大限（${d.from}–${d.to} 歲）` : nd(ovYear + 1) && k(ovYear + 1) !== k(ovYear) ? `明年換大限（${nd(ovYear + 1).from}–${nd(ovYear + 1).to} 歲）` : '';
-  return { c, pn, pal, shift, d, dx: hit(dxSg), yr: hit(yrSg), near, chg };
+  return { c, pn, pal, shift, d, sg, near, chg };
 }
 function renderOv() {
   $('#ovy').textContent = `${ovYear} ${L.yearGZ(ovYear).stem}${L.yearGZ(ovYear).branch}`;
@@ -10803,13 +10559,13 @@ function renderOv() {
   const tags = ['全部', ...new Set(people.map(p => p.tag))];
   if (!tags.includes(ovTag)) ovTag = '全部';
   $('#ovtag').innerHTML = tags.map(t => `<option${t === ovTag ? ' selected' : ''}>${t}</option>`).join('');
-  const T = a => a == null ? '<span class="none">還沒起大限</span>' : a.length ? a.map(t => `<span class="t">${SHORT_T[t]}</span>`).join('') : '<span class="none">—</span>';
+  const T = a => a == null ? '<span class="none">還沒起大限</span>' : a.length ? a.map(sigChip).join('') : '<span class="none">—</span>';
   const rows = people.filter(p => ovTag === '全部' || p.tag === ovTag).map(p => {
-    let r; try { r = ovPerson(p); } catch { return `<tr><td>${p.name}</td><td colspan="3" class="none">生辰有誤，排不出盤</td></tr>`; }
-    return `<tr><td><button data-ov="${p.id}">${p.name}</button><small>${p.tag}${ovRel === '本人' ? '' : `・以${r.pn}立太極`}</small>${r.chg ? `<span class="t chg">${r.chg}</span>` : ''}</td><td>${T(r.dx)}</td><td>${T(r.yr)}</td><td>${r.near.length ? r.near.map(x => `<span class="t">${x}</span>`).join('') : '<span class="none">—</span>'}</td></tr>`;
+    let r; try { r = ovPerson(p); } catch { return `<tr><td>${p.name}</td><td colspan="2" class="none">生辰有誤，排不出盤</td></tr>`; }
+    return `<tr><td><button data-ov="${p.id}">${p.name}</button><small>${p.tag}${ovRel === '本人' ? '' : `・以${r.pn}立太極`}</small>${r.chg ? `<span class="t chg">${r.chg}</span>` : ''}</td><td>${T(r.sg)}</td><td>${r.near.length ? r.near.map(x => `<span class="t">${x}</span>`).join('') : '<span class="none">—</span>'}</td></tr>`;
   }).join('');
-  $('#ovbody').innerHTML = people.length ? `<table><tr><th>命主</th><th>大限要注意</th><th>流年要注意</th><th>近三個月<small>${NEXT3.map(([, m]) => MONTHS[m - 1]).join('、')}月</small></th></tr>${rows}</table>
-    <div class="muted" style="font-size:12px;color:var(--muted);margin-top:6px">規則同「今年」分頁；可信度也一樣（感情、血光較可看；財運、小人偏多；健康偏弱）。近三個月＝從今天的農曆月起，只看月份掃描回測過的感情、血光，只列中、重，不跟著上面的年份換。看父母、配偶是用命主的盤立太極推，不是對方自己的盤。</div>`
+  $('#ovbody').innerHTML = people.length ? `<table><tr><th>命主</th><th>這一年的訊號</th><th>近三個月<small>${NEXT3.map(([, m]) => MONTHS[m - 1]).join('、')}月</small></th></tr>${rows}</table>
+    <div class="muted" style="font-size:12px;color:var(--muted);margin-top:6px">這一年的訊號跟「今年」分頁同一套，只列準確度過關的（橘＝要留意、綠＝好的機會）。近三個月＝從今天的農曆月起，跟「本月」分頁的紅、黃格同一套，不跟著上面的年份換。看父母、配偶是用命主的盤立太極推，不是對方自己的盤。</div>`
     : '<div class="none">尚無命主</div>';
 }
 $('#ov').addEventListener('change', e => { if (e.target.id === 'ovrel') ovRel = e.target.value; if (e.target.id === 'ovtag') ovTag = e.target.value; renderOv(); });
@@ -10859,17 +10615,17 @@ function edgeHtml() {
 }
 function chartOf(p) { return computeChart({ year: p.y, month: p.m, day: p.d, hour: p.h, minute: p.min, gender: p.gender, calendar: p.cal, isLeapMonth: !!p.leap, twin: p.twin }); }
 
-// 下個月提醒（昆鴻 11/27）：打開就看到下個農曆月有標中、重的人（只看本人、只看回測過的感情、血光）
+// 下個月提醒（昆鴻 11/27）：打開就看到下個農曆月亮燈的人（跟本月頁的紅、黃格同一套，只看本人）
 function renderNext() {
   const [y, m] = NEXT3[1], hits = [];
   for (const p of people) {
     try {
-      const c = chartOf(p), ts = Object.keys(SCAN).map(t => [t, SC.scanMonth(SC.context(c, y, m), t, SCAN_OPTS)]).filter(([, r]) => r.level >= 2);
-      if (ts.length) hits.push([p, ts.map(([t, r]) => SHORT_T[t] + r.label).join('、')]);
+      const f = monthF(y, 0, p, chartOf(p))[m - 1]; if (f.level) hits.push([p, monTags(f).join('、')]);
     } catch {}
   }
-  const el = $('#nx'); el.hidden = !people.length;
-  el.innerHTML = `<summary>下個月（${MONTHS[m - 1]}月）要注意：${hits.length ? hits.length + ' 位' : '沒有人（只看感情、血光的中、重）'}</summary>${hits.map(([p, s]) => `<button data-nx="${p.id}">${p.name}・${s}</button>`).join('')}`;
+  const el = $('#nx'); el.hidden = !hits.length; el.dataset.rem = `${MONTHS[m - 1]}月 ${hits.length} 位要注意`;
+  el.innerHTML = `下個月（${MONTHS[m - 1]}月）要注意：<br>${hits.map(([p, s]) => `<button data-nx="${p.id}">${p.name}・${s}</button>`).join('')}`;
+  renderRem();
 }
 $('#nx').addEventListener('click', e => {
   const b = e.target.closest('[data-nx]'); if (!b) return;
@@ -11020,9 +10776,8 @@ function renderHp() {
   if (!a || !b || a === b) { $('#hpbody').innerHTML = '<p class="muted">請選兩位不同的命主</p>'; $('#hpboards').innerHTML = ''; return; }
   let ca, cb; try { ca = chartOf(a); cb = chartOf(b); } catch { $('#hpbody').innerHTML = '<p class="muted">生辰有誤，排不出盤</p>'; return; }
   const yr = (p, c) => `<li>${p.name}：流年命宮在本命<b>${palAt(c, g.branch)}</b><br><small>心思放在這</small></li>`;
-  const both = Array.from({ length: 12 }, (_, i) => i + 1).map(m => {
-    const f = c => Object.keys(SCAN).filter(t => SC.scanMonth(SC.context(c, hpYear, m), t, SCAN_OPTS).level >= 2);
-    const x = f(ca), y = f(cb); return x.length && y.length ? `${MONTHS[m - 1]}月（${a.name}${x.map(t => SHORT_T[t]).join('、')}／${b.name}${y.map(t => SHORT_T[t]).join('、')}）` : null;
+  const fa = monthF(hpYear, 0, a, ca), fb = monthF(hpYear, 0, b, cb), both = Array.from({ length: 12 }, (_, i) => i + 1).map(m => {
+    const x = fa[m - 1], y = fb[m - 1]; return x.level && y.level ? `${MONTHS[m - 1]}月（${a.name}${monTags(x).join('、')}／${b.name}${monTags(y).join('、')}）` : null;
   }).filter(Boolean);
   // 同時好的月份（第六節：月干化祿；昆鴻 12/2 定：夫妻、福德、田宅、子女、財帛）
   const GOOD_PAL = ['夫妻', '福德', '田宅', '子女', '財帛'];
@@ -11039,7 +10794,7 @@ function renderHp() {
     <h4>兩人同時好的月份</h4>${ul(goodM)}
     <h4>傳統合盤：命宮主星＝對方夫妻宮主星（參考）</h4>${hpStarHtml(a, b, ca, cb)}
     <p class="muted">老師說這是效果最差的合盤方式（只比個性、沒看運勢），列出來當參考；大限的只在那十年算，換大限要重看。範圍：${hpYear - 20}–${hpYear + 30} 年。</p>
-    <p class="muted">位置對照、生年四化互飛都用兩人的<b>本命盤</b>（不是大限）。要注意的月份只看回測過的感情、血光，兩人同月都有中、重才列；好的月份看兩人的月干化祿同時落在夫妻、福德、田宅、子女、財帛。這頁是提示，正式解讀前仍要先問兩人現況。</p>`;
+    <p class="muted">位置對照、生年四化互飛都用兩人的<b>本命盤</b>（不是大限）。要注意的月份照本月頁的紅、黃格，兩人同月都亮才列；好的月份看兩人的月干化祿同時落在夫妻、福德、田宅、子女、財帛。這頁是提示，正式解讀前仍要先問兩人現況。</p>`;
 }
 $('#hp').addEventListener('change', e => { if (e.target.id === 'hpa') hpA = e.target.value; if (e.target.id === 'hpb') hpB = e.target.value; hpPick = null; renderHp(); });
 $('#hp').addEventListener('click', e => { const c = e.target.closest('[data-hpb]'); if (!c) return;
@@ -11143,13 +10898,13 @@ const SIX_IN = ['命宮', '遷移', '財帛', '福德', '官祿', '疾厄'];
 const MK_NAME = { 祿: '祿', 忌: '化忌', 羊: '擎羊', 陀: '陀羅', 火鈴: '火鈴', 鸞喜: '鸞喜' }, LAY_NAME = { 本: '本命', 大: '大限', 年: '流年', 月: '流月' };
 // 今年成立、而且準確度儀表板評「過」的流年訊號（昆鴻 12/7）：只寫盤上跡象；過不過跟著事件紀錄自動更新
 const SIG_NAME = { 結婚: '感情（喜）', 分手離婚: '感情（要留意）', 懷孕生子: '子女', 生病開刀: '身體', 意外受傷: '受傷', 破財負債: '錢（要留意）', 官司是非: '是非文書', 升遷: '工作（好）', 離職: '工作（變動）', 搬家買房: '房子', 親人過世: '長輩健康' };
-function yearSignals(y, sh) {
-  const ok = accData().rows.filter(r => r.st === 1), { wife, sp, married } = monthF(y, sh);
-  return ok.length ? { names: ok.map(r => SIG_NAME[r.t]), list: ok.flatMap(r => { if (r.t === '結婚' && married) return []; const w = r.t === '懷孕生子' && wife, s = SC.yrSig(w || chart, y, r.t, w ? 0 : sh);
-    return s?.hit ? [{ t: SIG_NAME[r.t] + (w ? `（看${sp.name}的盤）` : ''), why: s.why, r }] : []; }) } : null;
+function yearSignals(y, sh, p = cur, c = chart) {
+  const ok = accData().rows.filter(r => r.st === 1), { wife, sp, married } = lifeCtx(p, y, sh);
+  return { names: ok.map(r => SIG_NAME[r.t]), list: ok.flatMap(r => { if (r.t === '結婚' && married) return []; const w = r.t === '懷孕生子' && wife, s = SC.yrSig(w || c, y, r.t, w ? 0 : sh);
+    return s?.hit ? [{ type: r.t, t: SIG_NAME[r.t] + (w ? `（看${sp.name}的盤）` : ''), why: s.why, r, good: SC.EV_GOOD.includes(r.t) }] : []; }) };
 }
-const sigHtml = (y, sh) => { const s = yearSignals(y, sh), { rate, base, pc } = accData(); if (!s) return '';
-  return `<div class="key"><div class="kh">今年成立的訊號（回測過關）</div>${s.list.length ? `<ul>${s.list.map(x => `<li><b>${x.t}</b>：${x.why.join('、')}<br><small class="muted">事件年 ${pc(rate(x.r.s))} 有這類訊號，一般年也有 ${pc(base(x.r.s))}</small></li>`).join('')}</ul>` : `<div>今年都沒有成立。</div>`}<small class="muted">只列準確度過關的：${s.names.join('、')}。其他方面沒列，不代表沒事。</small></div>`; };
+const sigHtml = (y, sh) => { const s = yearSignals(y, sh), { rate, base, pc } = accData();
+  return `<div class="key"><div class="kh">今年成立的訊號（回測過關）</div>${s.list.length ? `<ul>${s.list.map(x => `<li><b>${x.t}</b>：${x.why.join('、')}<br><small class="muted">事件年 ${pc(rate(x.r.s))} 有這類訊號，一般年也有 ${pc(base(x.r.s))}</small></li>`).join('')}</ul>` : `<div>今年都沒有成立。</div>`}<small class="muted">只列準確度過關的：${s.names.join('、') || '目前沒有'}。其他方面沒列，不代表沒事。</small></div>`; };
 // 疊宮核心：rows＝[[層, 宮名]…]（上面現象、最下面本命）。宮位頁、今年頁、本月頁共用
 function dieCore(b, rows, month) {
   const age = (sel.year || L.lunarOf(new Date()).year) - L.birthSolar(chart).getFullYear(), skipped = [];
@@ -11164,16 +10919,16 @@ function dieCore(b, rows, month) {
   return { keep, skipped, top, ms, mains };
 }
 const dieRows = (rows, keep) => rows.map(([lb, nm], i) => `<div><b>${lb}${nm}</b><small>${SIX_IN.includes(nm) ? '六內' : '六外'}</small>${i === 0 ? '（現象）' : i === rows.length - 1 ? '（原因）' : ''}：${keep[i].map(m => m[0]).join('／')}</div>`).join('');
-// 今年／本月主題卡（昆鴻 12/7）：疊到哪些宮 → 這格的星 → 交集。完整義項與其他交集收摺疊
+// 今年／本月主題卡（昆鴻 12/7）：疊到哪些宮 → 這格的星 → 交集。完整義項與其他交集在宮位頁
 function topicCards(y, m, shift) {
   const yr = m ? SC.keyPoints(chart, y, 0, shift) : [];
   return SC.keyPoints(chart, y, m, shift).map(({ b, t, rows }, i) => {
-    const { keep, top, ms, mains } = dieCore(b, rows, m), seen = new Set(), fly = t.find(x => x.includes('命宮干'))?.match(/）(.+)化忌/)[1], hit = yr.find(x => x.b === b);
-    const ix = ([g, by]) => `<b>${g}</b>（${Object.keys(by).length} 層）：${Object.entries(by).map(([k, ts]) => `${rows[k][0]}${rows[k][1]}「${ts.join('、')}」`).join(' × ')}`, sent = top.map(([g]) => dsHtml(b, g, seen, m, fly));
+    const { top, ms, mains } = dieCore(b, rows, m), fly = t.find(x => x.includes('命宮干'))?.match(/）(.+)化忌/)[1], hit = yr.find(x => x.b === b);
+    const ix = ([g, by]) => `<b>${g}</b>（${Object.keys(by).length} 層）：${Object.entries(by).map(([k, ts]) => `${rows[k][0]}${rows[k][1]}「${ts.join('、')}」`).join(' × ')}`;
     return `<div class="dg tc"><div class="kh">${i + 1}. ${t.join('＋')}</div>${hit ? `<div class="tchit">接到今年主題：${hit.t.join('、')}</div>` : ''}
       <div><b>${b}宮</b>：${rows.map(r => r.join('')).join('＝')}</div><div>這一格：${mains}${ms.length || fly ? `；${[...ms, ...(fly ? ['命宮干飛入化忌'] : [])].join('、')}` : ''}</div>${t.some(x => x.endsWith('化忌')) ? `<div>沖${rows.map(([l, n]) => l + OPP[n]).join('＝')}</div>` : ''}
-      ${top.length ? `<div class="tci">交集　${ix(top[0])}</div>${sent[0]}` : '<div class="tci">幾層之間沒有共同主題，各層分開看。</div>'}
-      <details class="evdet"><summary>完整疊宮${top.length > 1 ? `＋其他 ${top.length - 1} 個交集` : ''}</summary>${dieRows(rows, keep)}${top.slice(1).map((x, k) => `<div class="tci">${ix(x)}</div>${sent[k + 1]}`).join('')}</details></div>`; }).join('');
+      ${top.length ? `<div class="tci">交集　${ix(top[0])}</div>${dsHtml(b, top[0][0], new Set(), m, fly)}` : '<div class="tci">幾層之間沒有共同主題，各層分開看。</div>'}
+      <button class="tcgo" data-gong="${b}">看${b}宮完整疊宮</button></div>`; }).join('');
 }
 const topicTxt = (y, m, shift) => SC.keyPoints(chart, y, m, shift).map(({ b, t, rows }) => { const { top, ms, mains } = dieCore(b, rows, m); return `\n・${t.join('＋')}｜${b}宮：${rows.map(r => r.join('')).join('＝')}｜${[mains, ...ms].join('、')}${top.length ? `｜交集：${top.map(x => x[0]).join('、')}` : ''}`; }).join('');
 function dieGong(b, lys) {
@@ -11313,11 +11068,13 @@ $('#save').addEventListener('click', e => {
   store.set('zw-people', people); $('#dlg').close(); load(p.id);
 });
 $('#add').addEventListener('click', () => openForm(null));
+$('#rect').addEventListener('click', e => { if (e.target.closest('[data-rectclose]')) $('#rect').close(); });
 $('#more').addEventListener('click', () => $('#menu').showModal());
 $('#menu').addEventListener('close', () => {
   const v = $('#menu').returnValue;
   if (v === 'hp') openHp();
   if (v === 'cal') openCal();
+  if (v === 'rect' && cur) { $('#rectbody').innerHTML = rectHtml(); $('#rect').showModal(); }
   if (v === 'cat') { renderCat(); $('#cat').showModal(); }
   if (v === 'ov') { renderOv(); $('#ov').showModal(); }
   if (v === 'edit' && cur) openForm(cur);
