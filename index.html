@@ -8606,7 +8606,7 @@ button.primary { background: var(--btn); color: var(--btnink); border-color: var
 .hua { display: block; width: 14px; height: 14px; margin-top: 1px; font-size: 10px; line-height: 14px; text-align: center; color: #fff; border-radius: 2px; font-weight: 700; letter-spacing: 0; }
 .k本 { background: var(--L本); } .k大 { background: var(--L大); } .k年 { background: var(--L年); } .k月 { background: var(--L月); } .k日 { background: var(--L日); }
 .foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 2px; font-size: 11px; line-height: 1.25; margin-top: 2px; }
-.lnames { min-width: 0; overflow: hidden; } .lnames div { white-space: nowrap; }
+.lnames { min-width: 0; overflow: hidden; } .lnames div { white-space: nowrap; } .lnames .chip { padding: 0 1px; margin: 0; line-height: 1.3; vertical-align: top; }
 .gz { flex: none; }
 .L大 { color: var(--L大); } .L年 { color: var(--L年); } .L月 { color: var(--L月); } .L日 { color: var(--L日); } .Ltj { color: var(--tj); font-weight: 700; }
 .gz { text-align: right; white-space: nowrap; }
@@ -10139,11 +10139,11 @@ function render() {
       for (const l of lys) if (l.k !== '日' && !hideK.has(l.k) && l.hua[s.name]) hs.push([l.k, l.hua[s.name]]); // 流日四化不標（昆鴻 11/27）
       return `<span class="st ${s.type}"><span class="n">${s.name}</span>${s.brightness ? `<span class="br">${s.brightness}</span>` : ''}${hs.map(([k, h]) => `<span class="hua k${k}" title="${k}化${h}">${h}</span>`).join('')}</span>`;
     }).join('') + flow.filter(([n, b]) => b === p.branch && !(hideK.has(n[0]) && /[羊陀]$/.test(n))).map(([n]) => `<span class="st flow L${n[0]}${/[羊陀]$/.test(n) ? ' sha4' : ''}"><span class="n">${n}</span></span>`).join('');
-    const marks = [p.isShen && '身宮', xiao === p.branch && '小限', monthAt[p.branch]].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
+    const marks = [p.isShen && '身宮', xiao === p.branch && '小限'].filter(Boolean).map(t => `<span class="chip">${t}</span>`).join('');
     html += `<div class="cell${sel.pick === p.branch ? ' pick' : ''}${sf.includes(p.branch) ? ' sf' : ''}${sel.taiji === p.branch ? ' tj' : ''}" style="grid-row:${r};grid-column:${c}" data-b="${p.branch}">
       <div class="stars">${stars}</div>
       <div><div>${marks}</div><div class="foot">
-        <div class="lnames"><div class="rng">${rng[p.branch]}</div><div class="sui">${p.stars.filter(s => s.type === 'sui').map(s => s.name).join('')}</div><div class="sui cs">${p.stars.filter(s => s.type === 'cs').map(s => s.name).join('')}</div>${tjNames ? `<div class="Ltj">${sel.tjPrefix}之${SHORT[tjNames[p.branch]]}</div>` : ''}</div>
+        <div class="lnames">${monthAt[p.branch] ? `<div><span class="chip">${monthAt[p.branch]}</span></div>` : ''}<div class="rng">${rng[p.branch]}</div><div class="sui">${p.stars.filter(s => s.type === 'sui').map(s => s.name).join('')}</div><div class="sui cs">${p.stars.filter(s => s.type === 'cs').map(s => s.name).join('')}</div>${tjNames ? `<div class="Ltj">${sel.tjPrefix}之${SHORT[tjNames[p.branch]]}</div>` : ''}</div>
         <div class="gz">${[...lys].reverse().map(l => `<div class="L${l.k}">${l.k}${SHORT[l.names[p.branch]]}</div>`).join('')}<div>${p.stem}${p.branch}<span class="hetu">${HETU[p.branch]}</span> <b>${p.name}</b></div></div>
       </div></div></div>`;
   }
