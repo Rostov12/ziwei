@@ -10898,8 +10898,9 @@ const SIX_IN = ['命宮', '遷移', '財帛', '福德', '官祿', '疾厄'];
 const MK_NAME = { 祿: '祿', 忌: '化忌', 羊: '擎羊', 陀: '陀羅', 火鈴: '火鈴', 鸞喜: '鸞喜' }, LAY_NAME = { 本: '本命', 大: '大限', 年: '流年', 月: '流月' };
 // 今年成立、而且準確度儀表板評「過」的流年訊號（昆鴻 12/7）：只寫盤上跡象；過不過跟著事件紀錄自動更新
 const SIG_NAME = { 結婚: '感情（喜）', 分手離婚: '感情（要留意）', 懷孕生子: '子女', 生病開刀: '身體', 意外受傷: '受傷', 破財負債: '錢（要留意）', 官司是非: '是非文書', 升遷: '工作（好）', 離職: '工作（變動）', 搬家買房: '房子', 親人過世: '長輩健康' };
+const SIG_OFF = ['懷孕生子', '官司是非']; // 昆鴻 12/8：規則沒有筆記依據，照筆記重寫、回測給他看過才放回
 function yearSignals(y, sh, p = cur, c = chart) {
-  const ok = accData().rows.filter(r => r.st === 1), { wife, sp, married } = lifeCtx(p, y, sh);
+  const ok = accData().rows.filter(r => r.st === 1 && !SIG_OFF.includes(r.t)), { wife, sp, married } = lifeCtx(p, y, sh);
   return { names: ok.map(r => SIG_NAME[r.t]), list: ok.flatMap(r => { if (r.t === '結婚' && married) return []; const w = r.t === '懷孕生子' && wife, s = SC.yrSig(w || c, y, r.t, w ? 0 : sh);
     return s?.hit ? [{ type: r.t, t: SIG_NAME[r.t] + (w ? `（看${sp.name}的盤）` : ''), why: s.why, r, good: SC.EV_GOOD.includes(r.t) }] : []; }) };
 }
