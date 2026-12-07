@@ -9995,8 +9995,11 @@ function monthSigns(chart, year, month, shift = 0) {
 // 本月頁「動到哪些方面」（12/5 回測 24 件有月份的事件，node backtest_months.mjs）：
 // 事件類型自己的流月跡象 事件月 25%、一般月 14%＝1.79；同月 4 類以上 25% vs 12%＝2.16（→重）；血光 17% vs 8%＝1.98（→留意）。
 // 沒過的拿掉：流月踩進流年有煞忌的線 0.37、命煞 0.78、雙陀 0.48、雙羊 0.70、雙忌 0.89，只留在詳情。樣本小，之後事件多了再重跑。
-function monthFocus(chart, year, shift = 0) {
-  const TY = Object.keys(EV_TYPES).filter(t => !['其他', '出國遠行'].includes(t)), all = TY.map(t => [t, evMonths(chart, year, t, shift)]);
+// 只改列出來的項目，「多方面」計數（n）仍用原本算法：一起改的話回測 2.09→1.89 倍、少抓 1 件。
+// 昆鴻 12/7：married＝那年已婚，不列結婚；wife＝男命連到的太太的盤，懷孕改看她的
+function monthFocus(chart, year, shift = 0, { married = false, wife = null } = {}) {
+  const TY = Object.keys(EV_TYPES).filter(t => !['其他', '出國遠行'].includes(t)), raw = TY.map(t => [t, evMonths(chart, year, t, shift)]);
+  const all = raw.filter(([t]) => !(married && t === '結婚')).map(([t, o]) => [t, wife && t === '懷孕生子' ? evMonths(wife, year, t) : o]);
   const ctx0 = shiftCtx(context(chart, year, 1), shift);
   return Array.from({ length: 12 }, (_, i) => {
     const types = all.map(([t, o]) => [t, o.find(x => x.m === i + 1)]).filter(x => x[1]).map(([type, o]) => ({ type, why: o.why }));
@@ -10008,7 +10011,7 @@ function monthFocus(chart, year, shift = 0) {
     // 好事（12/5 回測 16 件喜事月：結婚、升遷、生子、買房）：流年化祿或化科進流月命遷線，喜事月 63%、一般月 31%＝2.03 倍；
     // 壞事月只有 1.22 倍，算偏好事。原本事件類型的好事流月跡象只有 1.06 倍；只看流年化祿 2.25 倍但壞事月也 2.25 倍，分不出好壞。
     const yh = SIHUA_TABLE[ctx0.ys.stem], good = ['祿', '科'].filter(h => line(s.mb, '命宮').includes(L.starBranch(chart, yh[h]))).map(h => `流年${yh[h]}化${h}進${L.starBranch(chart, yh[h]) === s.mb ? '流月命宮' : '流月遷移'}`);
-    return { m: i + 1, types, level: types.length >= 4 ? 2 : blood || sign ? 1 : 0, blood, sign, good };
+    return { m: i + 1, types, level: raw.filter(([, o]) => o.some(x => x.m === i + 1)).length + (sign ? 1 : 0) >= 4 ? 2 : blood || sign ? 1 : 0, blood, sign, good };
   });
 }
 // 本月分線疊星（昆鴻 12/5 計畫第 2 步）：流月六條線各列羊陀忌疊幾顆（本大年月合算），
@@ -10052,11 +10055,12 @@ function monthRead(chart, year, month, shift = 0) {
     return [{ lv, text: `${say}${why}。`, src: `流月${o.line}線＝流年${yl}線${o.dLine ? `＝大限${PN[o.dLine[0]]}線` : ''}：${tag}` }];
   }).sort((p, q) => ['重', '留意', '背景'].indexOf(p.lv) - ['重', '留意', '背景'].indexOf(q.lv));
 }
-// 今年背景：同一宮本命、大限、流年疊兩顆以上同一種煞（不含流月），整年不動
+// 今年背景：同一條線（本宮＋對宮合算，昆鴻 12/7）本命、大限、流年疊兩顆以上同一種煞（不含流月），整年不動
 function yearBackdrop(chart, year, shift = 0) {
-  const ctx = shiftCtx(context(chart, year, 1), shift), yn = L.namesFrom(ctx.ys.branch), NUM = ['', '一', '兩', '三', '四', '五'];
-  return B.flatMap(b => ['羊', '陀', '忌'].map(k => { const ms = ctx.marks.filter(x => x.b === b && x.k === k && x.lay !== '月');
-    return ms.length >= 2 ? { b, k, n: ms.length, text: `${b}宮（流年${yn[b].replace(/宮$/, '')}）${NUM[ms.length]}${k}（${ms.map(x => x.lay).join('、')}）` } : null; })).filter(Boolean).sort((p, q) => q.n - p.n);
+  const ctx = shiftCtx(context(chart, year, 1), shift), NUM = ['', '一', '兩', '三', '四', '五'];
+  return Object.entries(PAIRS).flatMap(([nm, [a]]) => { const bs = line(ctx.ys.branch, a); return ['羊', '陀', '忌'].map(k => {
+    const ms = ctx.marks.filter(x => bs.includes(x.b) && x.k === k && x.lay !== '月'), at2 = bs.filter(b => ms.some(x => x.b === b));
+    return ms.length >= 2 ? { b: at2[0], k, n: ms.length, text: `流年${nm}線（${at2.join('、')}宮）${NUM[ms.length] || ms.length}${k}（${ms.map(x => x.lay).join('、')}）` } : null; }); }).filter(Boolean).sort((p, q) => q.n - p.n);
 }
 
 // 流月命宮宮干飛化（昆鴻 12/5 計畫第 4 步，看盤說明未回測）：流月命宮所在本命宮的宮干，化祿、化忌進哪條流月線；
@@ -10388,7 +10392,11 @@ const scanAt = (y, m) => SC.scanMonth(SC.shiftCtx(SC.context(chart, y, m), tjShi
 function renderMonth() {
   const el = $('#month'); if (!sel.year) { el.innerHTML = '<div class="muted">先在上方選一個流年。</div>'; return; }
   const sh = tjShift(), g = L.yearGZ(sel.year);
-  const F = SC.monthFocus(chart, sel.year, sh), short = t => t.replace(/(.{2}).*/, '$1');
+  // 已婚：記過結婚的，從結婚隔年起算；沒記的只從今年起算（不回頭改過去的年份）。立太極看別人時不套用
+  const wed = (cur.events || []).filter(e => e.type === '結婚' && (e.rel || '本人') === '本人').map(e => L.lunarOf(new Date(e.date + 'T00:00')).year);
+  const sp = spouseOf(cur), married = !sh && (sp || cur.marital === '已婚') && sel.year >= (wed.length ? Math.max(...wed) + 1 : L.lunarOf(new Date()).year);
+  const wife = !sh && cur.gender === 'M' && sp?.gender === 'F' ? chartOf(sp) : null;
+  const F = SC.monthFocus(chart, sel.year, sh, { married, wife }), short = t => t.replace(/(.{2}).*/, '$1');
   let h = `<h3>本月要注意${sh ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3><div class="ms">${MONTHS.map((m, i) => { const r = F[i];
     const hv = SC.monthRead(chart, sel.year, i + 1, sh).some(x => x.lv === '重');
     return `<button class="v${[hv ? 1 : 0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${[r.level === 2 && '多方面', r.blood && '血光', r.sign && '簽約', hv && '注意'].filter(Boolean).join('·') || (r.good.length ? '' : '—')}${r.good.length ? '<i class="good">好事</i>' : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t ? '✎' : ''}</small></button>`; }).join('')}</div>`;
@@ -10399,12 +10407,12 @@ function renderMonth() {
       <div class="lines">流月命宮＝${r.head.replace(/^流月命宮（(.*)）$/, '$1').replaceAll('／', '＝')}</div>
       ${(() => { const R = SC.monthRead(chart, sel.year, sel.month, sh); return `<div class="say"><b>這個月要注意</b><small class="muted">（看盤說明，還沒回測）</small><br>${R.length ? R.map(x => `<span class="${x.lv === '背景' ? 'muted' : ''}">・<b>${x.lv}</b>｜${x.text}</span><br><small class="muted">　${x.src}</small>`).join('<br>') : '這個月沒有兩顆以上同一種煞疊在同一條線。'}${SC.monthGan(chart, sel.year, sel.month, sh).map(g => `<br>・<b>宮干化${g.h}${g.heavy ? '（加重）' : ''}</b>｜${g.text}`).join('')}</div>`; })()}
       <div class="say"><b>這個月實際狀況</b><small class="muted">（記一句，之後拿來回測）</small><br><textarea id="mnote" rows="2" style="width:100%" placeholder="例如：有吵架、多花一筆錢、身體比較累">${(cur?.mNotes?.[sel.year + '-' + sel.month]?.t || '').replace(/</g, '&lt;')}</textarea><button data-mnote="1">存</button></div>
-      <div class="say">${f.types.length ? '動到：' + f.types.map(x => short(x.type)).join('、') + '<br>' + f.types.map(x => `・${x.type}：${x.why.join('、')}`).join('<br>') : '這個月沒有踩到任何事件類型的流月跡象。'}${f.good.length ? `<br>好事：${f.good.join('、')}` : ''}</div>
+      <div class="say">${f.types.length ? '動到：' + f.types.map(x => short(x.type)).join('、') + '<br>' + f.types.map(x => `・${x.type}${wife && x.type === '懷孕生子' ? `（看${sp.name}的盤）` : ''}：${x.why.join('、')}`).join('<br>') : '這個月沒有踩到任何事件類型的流月跡象。'}${f.good.length ? `<br>好事：${f.good.join('、')}` : ''}</div>
       <details class="evdet"><summary>盤上其他跡象（回測沒過，參考用）</summary><span class="muted">${r.signs.join('<br>') || '無'}</span></details>
       <details class="evdet"><summary>流月四化</summary><span class="muted">${r.hua.map(x => `${x.star}化${x.h}→${x.txt}`).join('<br>')}</span></details>
       <details class="evdet"><summary>月祿羊陀魁鉞</summary><span class="muted">${r.stars.map(x => `${x.k}→${x.txt}`).join('<br>')}</span></details></div>`; }
   h += `<details class="how"><summary>怎麼看</summary><div class="muted lines">動到＝這個月成立的事件類型流月跡象（跟事件頁「流月 ✓」同一套），大多是「流月命宮走進流年有狀況的那條線」。
-重＝同一個月 4 類以上同時成立；留意＝有血光（流月父疾線有流年或流月羊陀，加流年鸞喜），或簽約文書（流月天相或文昌化忌進流月命遷線，筆記：官非＝文昌、天相化忌）。
+重＝同一個月 4 類以上同時成立（已婚不列的結婚、改看太太盤的懷孕，計數仍照本人的盤算，所以列出來可能不到 4 類）；留意＝有血光（流月父疾線有流年或流月羊陀，加流年鸞喜），或簽約文書（流月天相或文昌化忌進流月命遷線，筆記：官非＝文昌、天相化忌）。
 回測（12/5，24 件有月份的事件）：事件自己類型的跡象 1.79 倍；4 類以上 2.16 倍；血光 1.98 倍；好事（綠字：流年化祿或化科進流月命遷線）喜事月 2.03 倍、壞事月 1.22 倍；簽約文書 6.31 倍（10 件簽約月中 2 件，一般月 3%）。
 命煞、雙羊、雙陀、雙忌、單純流月踩進流年有煞忌的線都低於 1 倍，不再亮燈，只放在「盤上其他跡象」。</div></details>`;
   el.innerHTML = h;
