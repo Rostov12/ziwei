@@ -8694,6 +8694,7 @@ dialog::backdrop { background: #0007; }
 .lines { white-space: pre-line; }
 .dg { font-size: 13px; line-height: 1.7; background: var(--bg); border-radius: 6px; padding: 6px 8px; margin: 6px 0; } .dg .kh { font-weight: 700; margin-top: 4px; } .dg ol { margin: 0; padding-left: 1.4em; } .dg .ds { color: var(--ink); margin: 4px 0 8px; padding-left: 8px; border-left: 2px solid var(--line); } .dg .dl { display: flex; gap: 6px; } .dg .dl span { flex: none; min-width: 3em; color: var(--muted); }
 .acc { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 6px; } .acc th, .acc td { text-align: left; padding: 3px; border-top: 1px dashed var(--line); } .acc small { color: var(--muted); }
+.kmr { display: flex; gap: 8px; align-items: center; margin: 4px 0; } .kmr button { flex: none; min-width: 52px; min-height: 36px; font-size: 13px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel2); color: var(--ink); } .kmr .v1 { background: #f3e3a6; color: #4a3b00; } .kmr .v3 { background: #c9302c; color: #fff; }
 .acs { margin: 8px 0 2px; } .ac { border-top: 1px dashed var(--line); padding: 8px 0; } .ach { display: flex; gap: 8px; align-items: center; } .ach span:last-child { margin-left: auto; color: var(--muted); }
 .acst { font-size: 12px; padding: 0 6px; border-radius: 3px; color: #fff; } .ac .s0 { background: #c9302c; } .ac .s1 { background: #2e7d32; } .ac .s2 { background: #77706a; } .ac .sb { background: var(--muted); opacity: .5; }
 .acb { display: flex; gap: 6px; align-items: center; font-size: 12px; margin: 3px 0; } .acb span { width: 3.2em; color: var(--muted); } .acb b { width: 3em; text-align: right; }
@@ -8717,6 +8718,7 @@ dialog::backdrop { background: #0007; }
     <button id="more" aria-label="更多">⋯</button>
   </div>
   <div class="bk" id="bk" hidden></div>
+  <div class="bk" id="mnr" hidden></div>
   <details class="bk nx" id="nx" hidden></details>
   <div class="boardwrap"><div class="grid" id="grid"></div><svg class="arrows" id="arrows"></svg></div>
   <div class="bar" id="bar"></div>
@@ -8724,12 +8726,11 @@ dialog::backdrop { background: #0007; }
     <span>立太極：</span><span id="tjbtns"></span>
   </div>
   <p class="note" id="note"></p>
-  <div class="tabs ptabs" id="tabs"><button data-tab="detail">宮位</button><button data-tab="focus">今年</button><button data-tab="month">本月</button><button data-tab="dec">十年</button><button data-tab="scan">應期</button><button data-tab="events">事件</button></div>
+  <div class="tabs ptabs" id="tabs"><button data-tab="detail">宮位</button><button data-tab="focus">今年</button><button data-tab="month">本月</button><button data-tab="dec">十年</button><button data-tab="events">事件</button></div>
   <div class="detail pane" id="detail">點任一宮：看宮干飛化、誰飛進來、以此宮立太極。</div>
   <div class="scan pane" id="focus"></div>
   <div class="scan pane" id="month"></div>
   <div class="scan pane" id="dec"></div>
-  <div class="scan pane" id="scan"></div>
   <div class="scan pane" id="events"></div>
 </div>
 
@@ -10167,7 +10168,7 @@ function selDateTxt() {
 }
 function render() {
   const g = $('#grid');
-  if (!chart) { g.innerHTML = ''; $('#scan').innerHTML = ''; $('#month').innerHTML = ''; $('#focus').innerHTML = ''; $('#events').innerHTML = ''; $('#bar').innerHTML = ''; $('#arrows').innerHTML = ''; $('#tjbtns').innerHTML = ''; return; }
+  if (!chart) { g.innerHTML = ''; $('#month').innerHTML = ''; $('#focus').innerHTML = ''; $('#events').innerHTML = ''; $('#bar').innerHTML = ''; $('#arrows').innerHTML = ''; $('#tjbtns').innerHTML = ''; return; }
   const lys = activeLayers();
   const dxl = L.daxianList(chart), rng = Object.fromEntries(dxl.map(d => [d.branch, `${d.from}–${d.to}`]));
   const yg = sel.year ? L.yearGZ(sel.year) : null;
@@ -10209,7 +10210,7 @@ function render() {
     ${selDateTxt() ? `<div class="seld">${selDateTxt()}</div>` : ''}
   </div>`;
   g.innerHTML = html;
-  renderBar(dxl); renderTj(lys); renderDetail(lys); renderFocus(); renderMonth(); renderScan(); renderEvents(); renderBk();
+  renderBar(dxl); renderTj(lys); renderDetail(lys); renderFocus(); renderMonth(); renderEvents(); renderBk(); renderMnr();
   requestAnimationFrame(drawArrows);
 }
 
@@ -10297,7 +10298,7 @@ function focusTxt(S, dx, dxb, y, shift) {
     `※ 排盤程式依筆記規則機械判讀；可信度：${Object.entries(FOCUS).map(([t, F]) => `${t}${F.trust}`).join('、')}。寫給人看前請人工看盤、先問現況。`].join('\n');
 }
 // 分頁（昆鴻 12/2）：命盤下面分宮位／今年／十年／應期／事件，記住上次看的分頁
-let tab = store.get('zw-tab', 'focus');
+let tab = store.get('zw-tab', 'focus'); if (tab === 'scan') tab = 'month'; // 應期 12/7 併進本月
 function setTab(t) {
   tab = t; store.set('zw-tab', t);
   for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.tab === t);
@@ -10308,6 +10309,7 @@ $('#tabs').addEventListener('click', e => { const b = e.target.closest('[data-ta
 $('#dec').addEventListener('click', e => { const dy = e.target.closest('[data-dy]'); if (dy) { Object.assign(sel, { year: +dy.dataset.dy, month: null, day: null, date: null }); render(); } });
 $('#focus').addEventListener('click', async e => {
   if (e.target.closest('[data-flite]')) { lite = !lite; store.set('zw-lite', lite); renderFocus(); return; }
+  const km = e.target.closest('[data-km]'); if (km) { const [ky, m] = km.dataset.km.split(':').map(Number); Object.assign(sel, { year: ky, month: m, day: null, date: null }); render(); setTab('month'); $('#tabs').scrollIntoView(); return; }
   const b = e.target.closest('[data-fcopy]'); if (!b) return;
   try { await navigator.clipboard.writeText(focusText); b.textContent = '已複製'; }
   catch { prompt('複製下面文字', focusText); }
@@ -10342,7 +10344,7 @@ function renderFocus() {
     const hm = lay === '流年' ? hotMonths(t, y, shift) : [];
     if (!on && !hm.length && !(sg && !gate)) return '';
     return `<li class="${on ? 'hit' : ''}"><b>${t}</b>${on ? `　<span class="tag">注意</span><div class="say">${sayTxt(t, sg, lay, lay === '流年' ? hm : null)}</div><small>${extra}${F.line}：${marksTxt(sg)}</small>`
-      : hm.length ? `　<small>整年沒標，但農曆${hm.map(m => MONTHS[m - 1]).join('、')}月有中以上（見應期分頁）</small>`
+      : hm.length ? `　<small>整年沒標，但農曆${hm.map(m => MONTHS[m - 1]).join('、')}月有中以上（見本月分頁）</small>`
       : sg && !gate ? `　<small>線上有煞忌，但運限命宮沒走進本命${F.line}（沒引動）</small>` : ''}</li>`;
   };
   const dxList = Object.keys(FOCUS).map(t => {
@@ -10376,12 +10378,13 @@ function renderFocus() {
     return `${pal}（對宮${opp}）${n > 1 ? '　最有感' : ''}：${bad ? `流年這條線有${bad}` : '流年這條線乾淨，有感但不嚴重'}`;
   });
   const ul = a => `<ul>${a.map(t => `<li>${t}</li>`).join('')}</ul>`, bl = a => a.map(t => `\n・${t}`).join('');
-  focusText = focusTxt(S, dx, dxb, y, shift) + `\n今年重點：${bl(keyL)}\n好的方面：${goodTxt.length ? bl(goodTxt) : '沒有特別標出'}\n錢與運氣：${bl(moneyL)}\n工作與讀書：${bl(workL)}\n引動宮位：${bl(ydL)}`;
+  const KM = keyMonths(y, shift);
+  focusText = focusTxt(S, dx, dxb, y, shift) + `\n今年重點：${bl(keyL)}\n重點月份：${KM.length ? bl(KM.map(k => `農曆${MONTHS[k.m - 1]}月｜${k.txt}`)) : '沒有特別標出'}\n好的方面：${goodTxt.length ? bl(goodTxt) : '沒有特別標出'}\n錢與運氣：${bl(moneyL)}\n工作與讀書：${bl(workL)}\n引動宮位：${bl(ydL)}`;
   el.innerHTML = `<h3><button class="fcopy" data-fcopy>複製文字</button><button class="fcopy" data-flite>${lite ? "完整版" : "客人版"}</button>這個大限、這一年要注意${shift ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3>
-    <div class="key"><div class="kh">今年重點</div>${ul(keyL)}${goodTxt.length ? `<div class="kh">好的方面</div>${ul(goodTxt)}` : ''}<div class="kh">錢與運氣</div>${ul(moneyL)}<div class="kh">工作與讀書</div>${ul(workL)}<div class="kh">引動宮位（今年有感的宮位）</div>${ul(ydL)}</div>
+    <div class="key"><div class="kh">重點月份（農曆）</div>${KM.length ? KM.map(k => `<div class="kmr"><button data-km="${y}:${k.m}" class="v${[0, 1, 3][k.level]}">${MONTHS[k.m - 1]}月</button><span>${k.txt}</span></div>`).join('') : '<div>沒有特別標出的月份</div>'}<small class="muted">只用二十幾件事驗過，當提醒就好；點月份看細節。</small><div class="kh">今年重點</div>${ul(keyL)}${goodTxt.length ? `<div class="kh">好的方面</div>${ul(goodTxt)}` : ''}<div class="kh">錢與運氣</div>${ul(moneyL)}<div class="kh">工作與讀書</div>${ul(workL)}<div class="kh">引動宮位（今年有感的宮位）</div>${ul(ydL)}</div>
     <div class="fcols"><div><div class="fh">大限 ${palStem(dxb)}${dxb}（命主 ${dx.from}–${dx.to} 歲）</div><ul class="flist">${dxList || '<li><small>無明顯跡象</small></li>'}</ul></div>
     <div><div class="fh">流年 ${y} ${g.stem}${g.branch}</div><ul class="flist">${yList || '<li><small>無明顯跡象</small></li>'}</ul></div></div>
-    <details class="how"><summary>怎麼判的</summary><div class="muted lines">看法：那條線上有兩顆以上煞忌（各主題細則同應期分頁掃描）。
+    <details class="how"><summary>怎麼判的</summary><div class="muted lines">看法：那條線上有兩顆以上煞忌（各主題細則同本月分頁的感情、血光掃描）。
 身體健康、血光意外要運限命宮走進本命父疾線才算。
 可信度：${Object.entries(FOCUS).map(([t, F]) => `${t}${F.trust}`).join('、')}。
 本命煞忌只當背景（身體健康例外：本命的也算進雙羊、雙陀）。
@@ -10393,23 +10396,29 @@ const SCAN = {
   感情婚姻: { line: '夫官線', rule: '夫官線兩顆以上煞忌（兩顆陀羅不算）；四馬地一煞即算；雙祿交持不標。', test: '回測 40 題中 28 題有標到，隨便一年約四分之一會被標到。' },
   血光意外: { line: '父疾線', rule: '要有運限命宮走進本命父疾線；父疾線至少一煞，且疊到子田線＝在外受傷，有鸞喜＝血光；坐破軍、巨門、天相、天機留意車禍。父疾線鸞喜＋陀羅＝生產／開刀出血（不必疊子田、不必引動）。', test: '回測 7 題中 6 題有標到，平均一年約兩個月會被標到中以上。' },
 };
-let scanTheme = store.get('zw-scan-theme', '感情婚姻');
-if (!SCAN[scanTheme]) scanTheme = '感情婚姻';
 const HIT = c => [c.羊 && `羊×${c.羊}`, c.陀 && `陀×${c.陀}`, c.火鈴 && `火鈴×${c.火鈴}`, c.忌 && `忌×${c.忌}`, c.鸞喜 && '鸞喜'].filter(Boolean).join(' ');
 const tjShift = () => sel.taiji ? sel.tjShift || 0 : 0;
-const scanAt = (y, m) => SC.scanMonth(SC.shiftCtx(SC.context(chart, y, m), tjShift()), scanTheme, SCAN_OPTS);
+const scanAt = (t, y, m) => SC.scanMonth(SC.shiftCtx(SC.context(chart, y, m), tjShift()), t, SCAN_OPTS);
+const tn = t => t === '親人過世' ? '長輩健康' : t, short = t => t === '親人過世' ? tn(t) : t.slice(0, 2);
+// 某年 12 個月的燈（本月頁、今年頁重點月份共用）
+function monthF(y, sh) {
+  // 已婚：記過結婚的，從結婚隔年起算；沒記的只從今年起算（不回頭改過去的年份）。立太極看別人時不套用
+  const wed = (cur.events || []).filter(e => e.type === '結婚' && (e.rel || '本人') === '本人').map(e => L.lunarOf(new Date(e.date + 'T00:00')).year);
+  const sp = spouseOf(cur), married = !sh && (sp || cur.marital === '已婚') && y >= (wed.length ? Math.max(...wed) + 1 : L.lunarOf(new Date()).year);
+  const wife = !sh && cur.gender === 'M' && sp?.gender === 'F' ? chartOf(sp) : null;
+  return { F: SC.monthFocus(chart, y, sh, { married, wife }), wife, sp };
+}
+// 今年重點月份（昆鴻 12/7）：只列回測有過的燈（多方面、血光、簽約、好事）；紅的排前面，其次黃，再來只有好事的
+const keyMonths = (y, sh) => monthF(y, sh).F.filter(f => f.level || f.good.length).sort((a, b) => b.level - a.level || a.m - b.m)
+  .map(f => ({ ...f, txt: [f.level === 2 && `多方面${f.types.length && !lite ? `：${f.types.filter(x => x.type !== '簽約文書').map(x => tn(x.type)).join('、')}` : ''}`, f.blood && '血光', f.sign && '簽約文書', f.good.length && `好事${lite ? '' : `：${f.good.join('、')}`}`].filter(Boolean).join('｜') }));
 // 本月（昆鴻 12/5）：只列流月盤上的跡象（SC.monthSigns），不對應事件類型；跟著上方選的流年／流月走
 function renderMonth() {
   const el = $('#month'); if (!sel.year) { el.innerHTML = '<div class="muted">先在上方選一個流年。</div>'; return; }
   const sh = tjShift(), g = L.yearGZ(sel.year);
-  // 已婚：記過結婚的，從結婚隔年起算；沒記的只從今年起算（不回頭改過去的年份）。立太極看別人時不套用
-  const wed = (cur.events || []).filter(e => e.type === '結婚' && (e.rel || '本人') === '本人').map(e => L.lunarOf(new Date(e.date + 'T00:00')).year);
-  const sp = spouseOf(cur), married = !sh && (sp || cur.marital === '已婚') && sel.year >= (wed.length ? Math.max(...wed) + 1 : L.lunarOf(new Date()).year);
-  const wife = !sh && cur.gender === 'M' && sp?.gender === 'F' ? chartOf(sp) : null;
-  const F = SC.monthFocus(chart, sel.year, sh, { married, wife }), tn = t => t === '親人過世' ? '長輩健康' : t, short = t => t === '親人過世' ? tn(t) : t.slice(0, 2);
+  const { F, wife, sp } = monthF(sel.year, sh);
   let h = `<h3>本月要注意${sh ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3><div class="ms">${MONTHS.map((m, i) => { const r = F[i];
     const hv = SC.monthRead(chart, sel.year, i + 1, sh).some(x => x.lv === '重');
-    return `<button class="v${[hv ? 1 : 0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${[r.level === 2 && '多方面', r.blood && '血光', r.sign && '簽約', hv && '注意'].filter(Boolean).join('·') || (r.good.length ? '' : '—')}${r.good.length ? '<i class="good">好事</i>' : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t ? '✎' : ''}</small></button>`; }).join('')}</div>`;
+    return `<button class="v${[hv ? 1 : 0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${[r.level === 2 && '多方面', r.blood && '血光', r.sign && '簽約', hv && '注意', scanAt('感情婚姻', sel.year, i + 1).level >= 2 && '感情'].filter(Boolean).join('·') || (r.good.length ? '' : '—')}${r.good.length ? '<i class="good">好事</i>' : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t ? '✎' : ''}</small></button>`; }).join('')}</div>`;
   const BD = SC.yearBackdrop(chart, sel.year, sh); if (BD.length) h += `<div class="muted lines">今年背景（本命、大限、流年疊的煞，整年都在；流月走到哪條線就寫在那個月的「背景」）：${BD.map(x => x.text).join('；')}</div>`;
   if (!sel.month) h += '<div class="muted">點一個月份，或在上方選流月。</div>';
   else { const r = SC.monthSigns(chart, sel.year, sel.month, sh), f = F[sel.month - 1];
@@ -10418,6 +10427,7 @@ function renderMonth() {
       ${(() => { const R = SC.monthRead(chart, sel.year, sel.month, sh); return `<div class="say"><b>這個月要注意</b><small class="muted">（看盤說明，還沒回測）</small><br>${R.length ? R.map(x => `<span class="${x.lv === '背景' ? 'muted' : ''}">・<b>${x.lv}</b>｜${x.text}</span><br><small class="muted">　${x.src}</small>`).join('<br>') : '這個月沒有兩顆以上同一種煞疊在同一條線。'}${SC.monthGan(chart, sel.year, sel.month, sh).map(g => `<br>・<b>宮干化${g.h}${g.heavy ? '（加重）' : ''}</b>｜${g.text}`).join('')}</div>`; })()}
       <div class="say"><b>這個月實際狀況</b><small class="muted">（記一句，之後拿來回測）</small><br><textarea id="mnote" rows="2" style="width:100%" placeholder="例如：有吵架、多花一筆錢、身體比較累">${(cur?.mNotes?.[sel.year + '-' + sel.month]?.t || '').replace(/</g, '&lt;')}</textarea><button data-mnote="1">存</button></div>
       <div class="say">${f.types.length ? '動到：' + f.types.map(x => short(x.type)).join('、') + '<br>' + f.types.map(x => `・${tn(x.type)}${wife && x.type === '懷孕生子' ? `（看${sp.name}的盤）` : ''}：${x.why.join('、')}`).join('<br>') : '這個月沒有踩到任何事件類型的流月跡象。'}${f.good.length ? `<br>好事：${f.good.join('、')}` : ''}</div>
+      ${scanHtml(sel.year, sel.month)}
       <details class="evdet"><summary>盤上其他跡象（回測沒過，參考用）</summary><span class="muted">${r.signs.join('<br>') || '無'}</span></details>
       <details class="evdet"><summary>流月四化</summary><span class="muted">${r.hua.map(x => `${x.star}化${x.h}→${x.txt}`).join('<br>')}</span></details>
       <details class="evdet"><summary>月祿羊陀魁鉞</summary><span class="muted">${r.stars.map(x => `${x.k}→${x.txt}`).join('<br>')}</span></details></div>`; }
@@ -10425,38 +10435,37 @@ function renderMonth() {
 多方面（紅格）＝同一個月 4 類以上同時成立（已婚不列的結婚、改看太太盤的懷孕，計數仍照本人的盤算，所以列出來可能不到 4 類）；黃格＝有血光（流月父疾線有流年或流月羊陀，加流年鸞喜），或簽約文書（流月天相或文昌化忌進流月命遷線，筆記：官非＝文昌、天相化忌），或清單裡有「重」（格子寫「注意」）。
 清單的重／留意／背景：同一種煞有流月那顆，三顆以上＝重、兩顆＝留意；沒有流月那顆＝背景（整年都在）。本宮、對宮合算。
 回測（12/5，24 件有月份的事件）：事件自己類型的跡象 1.79 倍；4 類以上 2.16 倍；血光 1.98 倍；好事（綠字：流年化祿或化科進流月命遷線）喜事月 2.03 倍、壞事月 1.22 倍；簽約文書 6.31 倍（10 件簽約月中 2 件，一般月 3%）。
-命煞、雙羊、雙陀、雙忌、單純流月踩進流年有煞忌的線都低於 1 倍，不再亮燈，只放在「盤上其他跡象」。</div></details>`;
+命煞、雙羊、雙陀、雙忌、單純流月踩進流年有煞忌的線都低於 1 倍，不再亮燈，只放在「盤上其他跡象」。
+感情、血光掃描（原「應期」分頁）：輕＝只有流月；中＝流年有且流月命宮走進流年那條線；重＝再加大限。感情中以上，格子寫「感情」（不換底色）；血光掃描較寬，只列在月份裡，跟格子上的「血光」規則不同。
+${Object.entries(SCAN).map(([t, T]) => `${t}：${T.rule}${T.test}`).join('\n')}</div></details>`;
   el.innerHTML = h;
 }
 $('#month').addEventListener('click', e => { if (e.target.closest('[data-mnote]')) { if (!cur) return; const k = sel.year + '-' + sel.month, t = $('#mnote').value.trim();
-  cur.mNotes = { ...(cur.mNotes || {}), [k]: { t, u: Date.now() } }; cur.u = Date.now(); store.set('zw-people', people); renderMonth(); return; }
+  cur.mNotes = { ...(cur.mNotes || {}), [k]: { t, u: Date.now() } }; cur.u = Date.now(); store.set('zw-people', people); renderMonth(); renderMnr(); return; }
   const b = e.target.closest('[data-mo]'); if (!b) return; const m = +b.dataset.mo; sel.month = sel.month === m ? null : m; sel.day = null; sel.date = null; render(); });
-function renderScan() {
-  const el = $('#scan'), T = SCAN[scanTheme];
-  const tabs = `<div class="tabs">${Object.keys(SCAN).map(t => `<button class="${t === scanTheme ? 'on' : ''}" data-st="${t}">${t}</button>`).join('')}</div>`;
-  let h = `<h3>應期掃描${tjShift() ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3>${tabs}`;
-  if (!sel.year) h += '<div class="muted">選一個流年就會掃描那年 12 個流月。</div>';
-  else h += `<div class="ms">${MONTHS.map((m, i) => { const r = scanAt(sel.year, i + 1);
-    return `<button class="v${r.level}${sel.month === i + 1 ? ' on' : ''}" data-scan="${sel.year}:${i + 1}">${m}月<small>${r.label || '—'}</small></button>`; }).join('')}</div>`;
-  const r = sel.year && sel.month && scanAt(sel.year, sel.month);
-  if (r?.level) {
+// 感情、血光掃描（原「應期」分頁，昆鴻 12/7 併進本月）：選到的月份有標才列
+function scanHtml(y, m) {
+  return Object.entries(SCAN).map(([t, T]) => { const r = scanAt(t, y, m); if (!r.level) return '';
     const parts = [r.year && `流年${T.line}：${HIT(r.year.c)}`, r.month && `流月${T.line}：${HIT(r.month.c)}`, r.daxian && `大限${T.line}：${HIT(r.daxian.c)}`,
       r.year && (r.into ? `流月疊進流年${T.line}` : `流月沒疊進流年${T.line}`)].filter(Boolean);
     const sg = { c: { list: [...(r.month?.c.list || []), ...(r.year?.c.list || []), ...(r.daxian?.c.list || [])] }, note: r.note };
-    h += `<div class="why"><b>${sel.year}　${MONTHS[sel.month - 1]}月　${r.label}</b><div class="say">${sayTxt(scanTheme, sg, '流月')}</div><small>${parts.join('；')}</small></div>`;
-  }
-  h += `<details class="how"><summary>怎麼判的</summary><div class="muted lines">規則：${T.rule}\n輕＝只有流月；中＝流年有且流月命宮走進流年那條線；重＝再加大限。\n${T.test}\n小人是非、財運、身體健康回測未過，暫不顯示。</div></details>`;
-  el.innerHTML = h;
+    return `<details class="evdet"${r.level >= 2 ? ' open' : ''}><summary>${t}掃描：${r.label}</summary><div class="say">${sayTxt(t, sg, '流月')}</div><small class="muted">${parts.join('；')}</small></details>`; }).join('');
 }
-$('#scan').addEventListener('click', e => {
-  const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.st) { scanTheme = t.dataset.st; store.set('zw-scan-theme', scanTheme); }
-  if (t.dataset.scan) {
-    const [y, m] = t.dataset.scan.split(':').map(Number);
-    if (sel.year === y && sel.month === m) sel.month = null; else { sel.year = y; sel.month = m; }
-    sel.day = null; sel.date = null;
-  }
-  render();
+// 月底提醒記「這個月實際狀況」（昆鴻 12/7）：農曆 27 日起提醒當月，初七前提醒上個月；只提醒分類「自己」的命主
+function noteDue() {
+  const t = L.flowDate(new Date()); let { year: y, month: m } = t;
+  if (t.day <= 7) { if (--m < 1) { m = 12; y--; } } else if (t.day < 27) return null;
+  const p = people.find(q => q.tag === '自己'), k = `${y}-${m}`;
+  return p && !p.mNotes?.[k]?.t && store.get('zw-mnskip', '') !== k ? { p, y, m, k } : null;
+}
+function renderMnr() {
+  const d = noteDue(); $('#mnr').hidden = !d;
+  if (d) $('#mnr').innerHTML = `農曆${MONTHS[d.m - 1]}月還沒記「實際狀況」。<button data-mngo>去記</button><button data-mnskip>這次不用</button>`;
+}
+$('#mnr').addEventListener('click', e => {
+  const d = noteDue(); if (!d) return renderMnr();
+  if (e.target.closest('[data-mnskip]')) { store.set('zw-mnskip', d.k); renderMnr(); }
+  if (e.target.closest('[data-mngo]')) { load(d.p.id); const a = new Date(), dx = L.daxianAt(chart, L.shiSui(chart, a)); Object.assign(sel, { dx: dx ? dx.k : 'tong', year: d.y, month: d.m, day: null, date: null }); render(); setTab('month'); $('#mnote').scrollIntoView({ block: 'center' }); $('#mnote').focus(); }
 });
 // 備份提醒（昆鴻 11/27）：資料只在這支手機的瀏覽器，改過又超過 7 天沒匯出就提醒
 function renderBk() {
@@ -10820,7 +10829,7 @@ function renderNext() {
 $('#nx').addEventListener('click', e => {
   const b = e.target.closest('[data-nx]'); if (!b) return;
   const [y, m] = NEXT3[1]; load(b.dataset.nx);
-  Object.assign(sel, { year: y, month: m, day: null, date: null }); render(); setTab('scan'); $('#tabs').scrollIntoView({ behavior: 'smooth' });
+  Object.assign(sel, { year: y, month: m, day: null, date: null }); render(); setTab('month'); $('#tabs').scrollIntoView({ behavior: 'smooth' });
 });
 
 // 命例分類（昆鴻 11/27）：自動標籤（生年天干、盤型、命宮主星、五行局、格局候選）＋自訂標籤
