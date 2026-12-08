@@ -8641,7 +8641,7 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* 表單 */
 dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); width: min(520px, 94vw); padding: 14px; }
 dialog::backdrop { background: #0007; }
-#ov, #cat, #cal, #sr { width: min(720px, 96vw); } #sr details details { margin-left: 14px; } #month .mt { margin: 6px 0 8px; line-height: 1.8; } #month .mth { font-size: 18px; font-weight: 700; } #month .mtw { margin: 4px 0; } #month .mtw.hot { font-weight: 700; color: var(--ji); } #sr .sec > summary { font-size: 15px; } #sr .gap { color: var(--muted); font-size: 12px; } #sr summary { min-height: 40px; padding: 8px 0; cursor: pointer; } #sr details { border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.7; } #sr summary small { color: var(--muted); } #sr p { margin: 2px 0; font-size: 13px; } #hp { width: min(1280px, 96vw); }
+#ov, #cat, #cal, #sr { width: min(720px, 96vw); } #sr details details { margin-left: 14px; } .tcx + .tcx { margin-top: 8px; } #month .mt { margin: 6px 0 8px; line-height: 1.8; } #month .mth { font-size: 18px; font-weight: 700; } #month .mtw { margin: 4px 0; } #month .mtw.hot { font-weight: 700; color: var(--ji); } #sr .sec > summary { font-size: 15px; } #sr .gap { color: var(--muted); font-size: 12px; } #sr summary { min-height: 40px; padding: 8px 0; cursor: pointer; } #sr details { border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.7; } #sr summary small { color: var(--muted); } #sr p { margin: 2px 0; font-size: 13px; } #hp { width: min(1280px, 96vw); }
 .hpb2 { display: grid; gap: 10px; } @media (min-width: 900px) { .hpb2 { grid-template-columns: 1fr 1fr; } }
 .mini .grid { grid-auto-rows: minmax(96px, auto); } .mini .center { font-size: 11px; } .mini .center .nm { font-size: 15px; }
 #calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 12px; }
@@ -11077,7 +11077,7 @@ function dieCore(b, rows, month) {
   return { keep, skipped, top, ms, mains };
 }
 const dieRows = (rows, keep) => rows.map(([lb, nm], i) => `<div><b>${lb}${nm}</b><small>${SIX_IN.includes(nm) ? '六內' : '六外'}</small>${i === 0 ? '（現象）' : i === rows.length - 1 ? '（原因）' : ''}：${keep[i].map(m => m[0]).join('／')}</div>`).join('');
-const dieX = (rows, [g, by, st, n]) => `<b>${g}</b>（${n} 層）：${[...Object.entries(by).map(([k, ts]) => `${rows[k][0]}${rows[k][1]}「${ts.join('、')}」`), ...(st.length ? [`星曜「${st.join('、')}」`] : [])].join(' × ')}`;
+const dieX = (rows, [g, by, st, n]) => `<b>${g}</b>（${n} 層）：${[...Object.entries(by).map(([k, ts]) => `${rows[k][0]}${rows[k][1]}：「${ts.join('、')}」`), ...(st.length ? [`星曜：「${st.join('、')}」`] : [])].map(x => `<br>${x}`).join('')}`; // 一層一行（昆鴻 12/8）
 const dieExt = rows => { // 延伸的意思：點開才看
   const li = rows.map(([lb, nm]) => [lb + nm, PAL_EXT[nm].filter(([t, k]) => !(lb === '本命' && t.startsWith('運限：')) && !(k === 'dad' && SKIP.dad(cur))).map(x => x[0].replace('運限：', ''))]).filter(x => x[1].length);
   return li.length ? `<details class="evdet"><summary>延伸的意思（問到那件事才看）</summary>${li.map(([n, ts]) => `<div><b>${n}</b>：${ts.join('／')}</div>`).join('')}</details>` : '';
@@ -11146,7 +11146,7 @@ function topicCards(y, m, shift) {
     const { top, ms, mains } = dieCore(b, rows, m), fly = t.find(x => x.includes('命宮干'))?.match(/）(.+)化忌/)[1], hit = yr.find(x => x.b === b);
     return `<div class="dg tc"><div class="kh">${i + 1}. ${t.join('＋')}</div>${hit ? `<div class="tchit">接到今年主題：${hit.t.join('、')}</div>` : ''}
       <div><b>${b}宮</b>：${rows.map(r => r.join('')).join('＝')}</div><div>這一格：${mains}${ms.length || fly ? `；${[...ms, ...(fly ? ['命宮干飛入化忌'] : [])].join('、')}` : ''}</div>${t.some(x => x.endsWith('化忌')) ? `<div>沖${rows.map(([l, n]) => l + OPP[n]).join('＝')}</div>` : ''}
-      ${top.length ? `<div class="tci">交集　${dieX(rows, top[0])}</div>${dsHtml(b, top[0][0], new Set(), m, fly)}${top.length > 1 ? `<details class="evdet"><summary>其他交集：${top.slice(1).map(x => x[0]).join('、')}</summary>${top.slice(1).map(x => `<div>${dieX(rows, x)}</div>`).join('')}</details>` : ''}` : '<div class="tci">幾層之間沒有共同主題，各層分開看。</div>'}
+      ${top.length ? `<div class="tci">交集　${dieX(rows, top[0])}</div>${dsHtml(b, top[0][0], new Set(), m, fly)}${top.length > 1 ? `<details class="evdet"><summary>其他交集：${top.slice(1).map(x => x[0]).join('、')}</summary>${top.slice(1).map(x => `<div class="tcx">${dieX(rows, x)}</div>`).join('')}</details>` : ''}` : '<div class="tci">幾層之間沒有共同主題，各層分開看。</div>'}
       <button class="tcgo" data-gong="${b}">看${b}宮完整疊宮</button></div>`; }).join('');
 }
 const topicTxt = (y, m, shift) => SC.keyPoints(chart, y, m, shift).map(({ b, t, rows }) => { const { top, ms, mains } = dieCore(b, rows, m); return `\n・${t.join('＋')}｜${b}宮：${rows.map(r => r.join('')).join('＝')}｜${[mains, ...ms].join('、')}${top.length ? `｜交集：${top.map(x => x[0]).join('、')}` : ''}`; }).join('');
