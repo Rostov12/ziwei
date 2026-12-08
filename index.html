@@ -9714,6 +9714,7 @@ function starTopics(chart, b, year, month) {
     if (sha.some(x => x.lay !== '本')) for (const n of ['天相', '文昌']) if (names.includes(n)) put('文書', `${pre}${n}碰煞忌`);
   }
   for (const [g, t] of side) if (out[g]) put(g, t);
+  for (const g of ['人際', '感情']) if (out[g]?.length < 3) delete out[g]; // 昆鴻 12/8：幾乎每格都有桃花、人設星，至少 3 顆才算一層（3 是試算抓的，筆記沒有這個數字）
   return out;
 }
 
@@ -11107,7 +11108,7 @@ function srHtml() {
     + sec('祿存、四化、煞星', '牌卡', Object.entries(SC.KIND_SAY).map(([k, t]) => { const n = SC.KIND_NAME[k], a = SC.AUX_ASP[k === '空劫' ? k : n]; return a ? de(n, t, asp(a)) : de(n, '', ln('意思', t)); }).join(''))
     + sec('桃花星', '', `<p>桃花就是人緣好，異性緣、人際緣都算。</p>${ln('主星', '太陰、天同、破軍、巨門、貪狼、天相（五行都屬水）')}${ln('雙星', '廉貞破軍、廉貞貪狼、廉貞天相。廉貞單獨一顆不算，它是公關星；這三組在命宮或夫妻宮，再碰到別的桃花星，容易太旺惹煩惱')}${ln('輔星', '文曲')}${ln('小星', '紅鸞、天喜、沐浴、天姚、咸池、龍池、鳳閣')}${ln('化科', '像桃花，是因為名聲被看見，參考就好，不算進桃花星')}${de('紅鸞天喜', '桃花、喜事', ln('意思', STAR_NOTE.紅鸞) + asp(SC.AUX_ASP.紅鸞天喜))}<p class="muted">大悅老師〈認識命盤中的桃花星〉、〈夫官線〉</p>`)
     + sec('小星', '', `<p class="muted">不能脫離主星、輔星單獨論斷；除了桃花星，都不算進交集。</p>${Object.entries(STAR_NOTE).filter(([n]) => !['紅鸞', '天喜'].includes(n)).map(([n, t]) => ln(n, t)).join('')}`)
-    + sec('主題看哪些星', '算進疊宮交集', `${Object.entries(by).map(([g, ns]) => ln(g, ns.join('、'))).join('')}<p class="muted">自己、小孩、外出、身體：筆記沒有指定的星，只看宮位。</p>`);
+    + sec('主題看哪些星', '算進疊宮交集', `${Object.entries(by).map(([g, ns]) => ln(g, ns.join('、'))).join('')}<p class="muted">人際、感情：本宮加對宮至少 3 顆星才算一層。自己、小孩、外出、身體：筆記沒有指定的星，只看宮位。</p>`);
 }
 // 宮位參考（昆鴻 12/8）：給他核對宮位的意思，直接讀 PAL_MEAN／PAL_EXT，跟判斷同一份
 const PAL_SRC = { 命宮: '六內六外宮、初階01、子田線（獨處）、進階班作業', 兄弟: '六內六外宮、兄僕線、父母宮、菁英03、09', 夫妻: '六內六外宮、夫官線', 子女: '六內六外宮、子田線、高階10、菁英04、進階12、50 屆評測', 財帛: '六內六外宮、財福線、進階10、菁英02',
