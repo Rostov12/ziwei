@@ -8641,7 +8641,7 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* 表單 */
 dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); width: min(520px, 94vw); padding: 14px; }
 dialog::backdrop { background: #0007; }
-#ov, #cat, #cal, #sr { width: min(720px, 96vw); } #sr h4 { margin: 14px 0 4px; font-size: 14px; } #sr summary { min-height: 40px; padding: 8px 0; cursor: pointer; } #sr details { border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.7; } #sr summary small { color: var(--muted); } #sr p { margin: 2px 0; font-size: 13px; } #hp { width: min(1280px, 96vw); }
+#ov, #cat, #cal, #sr { width: min(720px, 96vw); } #sr details details { margin-left: 14px; } #sr .sec > summary { font-size: 15px; } #sr .gap { color: var(--muted); font-size: 12px; } #sr summary { min-height: 40px; padding: 8px 0; cursor: pointer; } #sr details { border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.7; } #sr summary small { color: var(--muted); } #sr p { margin: 2px 0; font-size: 13px; } #hp { width: min(1280px, 96vw); }
 .hpb2 { display: grid; gap: 10px; } @media (min-width: 900px) { .hpb2 { grid-template-columns: 1fr 1fr; } }
 .mini .grid { grid-auto-rows: minmax(96px, auto); } .mini .center { font-size: 11px; } .mini .center .nm { font-size: 15px; }
 #calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 12px; }
@@ -8765,7 +8765,7 @@ dialog::backdrop { background: #0007; }
     <button value="ov">家人總覽</button><button value="hp">合盤</button>
     <button value="cat">命例分類</button><button value="cal">萬年曆</button>
     <button value="rect">時辰校正</button><button value="png">存成圖片</button>
-    <button value="sr">星曜參考</button></div>
+    <button value="sr">星曜參考</button><button value="pr">宮位參考</button></div>
     <small>目前命主</small><div class="mg"><button value="edit">編輯</button><button value="del">刪除</button></div>
     <small>資料與設定</small><div class="mg">
     <button value="sync" id="syncbtn">雲端同步</button><button value="syncset">同步設定</button>
@@ -8774,7 +8774,7 @@ dialog::backdrop { background: #0007; }
     <button value="cancel">關閉</button>
   </form>
 </dialog>
-<dialog id="sr"><div class="ovhead"><b>星曜參考</b><span class="sp"></span><button data-srclose>關閉</button></div><div id="srbody"></div></dialog>
+<dialog id="sr"><div class="ovhead"><b id="srt">星曜參考</b><span class="sp"></span><button data-srclose>關閉</button></div><div id="srbody"></div></dialog>
 <dialog id="rect"><div class="ovhead"><b>時辰校正</b><span class="sp"></span><button data-rectclose>關閉</button></div><div id="rectbody"></div></dialog>
 <dialog id="ov">
   <div class="ovhead"><b>家人總覽</b>
@@ -11066,18 +11066,61 @@ const dieExt = rows => { // 延伸的意思：點開才看
   return li.length ? `<details class="evdet"><summary>延伸的意思（問到那件事才看）</summary>${li.map(([n, ts]) => `<div><b>${n}</b>：${ts.join('／')}</div>`).join('')}</details>` : '';
 };
 // 星曜參考（昆鴻 12/8）：把 App 用到的星曜文字集中成一頁，跟判斷同一份資料
+// 主星的其他特質（只給參考頁看，不進判斷）。性＝個性、能＝本事、步＝做事節奏、漏＝容易漏財、學、神＝精神與運氣、拜、愛、貌、化、非＝官非、陷＝旺陷
+// 出處：初階02、05～09、〈夫官線〉〈財福線〉〈詢問職場工作狀況〉〈想旺財運〉〈感情從何處來〉〈適合祭拜的主神〉〈四化細節〉；能＝牌卡
+const STAR_MORE = {
+  紫微: { 性: '自尊心是核心，像巨星，要被捧、被尊重。三方四正有六吉星，才展現得出尊貴', 能: '領導、撐住大局、提攜下屬', 步: '看得遠、會布局，但對細節沒耐心；要能決定方向', 漏: '為了面子、形象花錢', 神: '意志力強', 拜: '玉皇大帝、紫微大帝', 愛: '要被愛人捧在手心；展現高貴的樣子時容易有感情', 貌: '頭髮容易稀疏', 化: ['化權：掌控慾變高，很重視別人怎麼看自己'] },
+  天機: { 性: '善良，也善變。十四主星裡邏輯最好，覺得不對或無聊就想換', 能: '分析、策劃、應變', 步: '靈活、動作快、愛研究新東西；情緒不穩就三分鐘熱度。要能自己排節奏', 漏: '跟風嘗試，錢進出都快', 學: '博學星，靠邏輯好', 神: '轉運星：大限或流年命宮走到天機，是運勢轉換的時間，帶祿偏轉好、帶煞偏轉壞。加天巫、陰煞、華蓋容易感應', 拜: '道德天尊、姜子牙', 愛: '展現善良聰明的樣子時容易有感情', 貌: '不容易胖，尖下巴、倒三角臉', 化: ['化祿：動腦之後多出好處', '化忌：聰明反被聰明誤'] },
+  太陽: { 性: '要主導權，像導演，事情照我的來。很照顧人，但照顧的背後是想管', 能: '號召、提攜、影響別人', 步: '習慣照顧整個團隊，容易什麼都自己扛；要有舞台、有責任', 漏: '一肩扛太多，錢花在家人、朋友、同事身上', 神: '意志力強', 拜: '太陽星君、王爺公', 愛: '主導場子時容易有感情；在感情裡會幫對方成就事業，旺位掌控慾強', 貌: '女生旺位皮膚白、大眼、高挑；落陷偏矮、臉圓', 陷: '寅到未是旺位，主導得很明顯；申到丑是落陷，像陰天的太陽，還在，只是沒那麼強勢', 非: '在流年父母、疾厄線碰到煞忌，是官非跡象', 化: ['化祿：享受名聲和掌聲，別太招搖'] },
+  武曲: { 性: '務實、剛毅、認真。同樣是財星，武曲靠努力賺、天府靠規劃存、太陰靠慢慢累積', 能: '理財、執行力、能扛事', 步: '能撐能扛，重效率和成果，不喜歡拖泥帶水；要制度清楚', 漏: '不太會漏，反而太節制、捨不得享受', 拜: '關聖帝君、五路財神', 愛: '展現務實、愛賺錢的樣子時容易有感情', 化: ['化祿：耕耘有成，收入或機會變多', '化權：對錢抓得更緊，凡事看利益', '化忌：物質上有空缺，會想從別的管道補；也容易覺得工作不划算'] },
+  天同: { 性: '赤子之心，不計較', 能: '寬心、化解煩惱', 步: '溫和有耐心，不愛競爭；適合待在店裡，也適合不想鬥爭的大公司', 漏: '心情不好就靠花錢療癒', 學: '博學星，因為跟著大家一起學', 神: '福德主，放福德宮最好：心裡自在、晚年平和。跟巨門同宮，純真被蓋住，容易有情緒', 拜: '保生大帝、福德正神', 愛: '展現慵懶的樣子時容易有感情；容易舊情復燃（跟巨門同組例外）', 貌: '嬰兒肥、有肉感', 化: ['化祿：更想輕鬆', '化科：看起來和善，其實想被看見、要人哄，容易懶散'] },
+  廉貞: { 性: '自律。更像外交官：想拓展人脈、想讓生命有更多可能，所以約束自己', 能: '反應快、會應對、有影響力', 步: '抗壓，越有挑戰越有鬥志，太平順會膩；要能展現個人風格', 漏: '為了爽快或面子衝動下單。不適合放財帛宮：碰煞亂花，化祿又太保守', 神: '磁場強，加天巫、陰煞、華蓋容易感應', 拜: '東嶽大帝、城隍爺', 愛: '展現聰明、有效率的樣子時容易有感情；化忌會做出打破規則的事，約束自己也約束對方', 貌: '五官最立體，帶點異國味', 非: '碰到煞星會照自己的想法做，不一定是壞事，但不合社會規矩。在流年父母、疾厄線碰到煞忌，是官非跡象', 化: ['化祿：因為自律多出好處，比較不怕煞'] },
+  天府: { 性: '當不成皇帝的王爺，退一步抓住實際的東西，要掌控', 能: '規劃、穩住局面；化煞為用（同宮煞星不超過兩顆）', 步: '不疾不徐，先規劃再一步一步走；要被信任、看得到成果', 漏: '太穩，容易錯過機會。要有祿存同宮才會存錢，沒有只是保守', 神: '意志力強', 拜: '三官大帝、元始天尊', 愛: '展現謀略、手腕的樣子時容易有感情', 非: '在流年父母、疾厄線碰到煞忌，是官非跡象', 化: [] },
+  太陰: { 性: '要安全感，相信慢慢累積就會有。陪伴式的照顧', 能: '細心體貼、儲蓄、經營家', 步: '不愛衝突，細膩可靠，默默撐住流程；要穩定、有秩序', 漏: '花錢安撫情緒；想太多、動太慢，錯過時機', 神: '重享受、不計較；缺安全感。加天巫、陰煞、華蓋容易感應', 拜: '觀世音菩薩、天上聖母', 愛: '展現顧家溫柔的樣子時容易有感情；在感情裡會幫對方守住家', 貌: '瓜子臉、圓額頭', 化: ['化忌：懂得規劃錢，還是覺得不安'] },
+  貪狼: { 性: '慾望之星，什麼都想試、想學。對人親和，有宗教緣', 能: '多才多藝、廣結人緣、遇事解厄', 步: '愛變化、有創意，被困住太久就沒勁；要能做出自己的風格', 漏: '錢花在快樂上，心情不好買更多', 學: '博學星，因為想要的多', 神: '在福德宮只代表精神上想要的多，不等於花心。意志力強。加天巫、陰煞、華蓋容易感應', 拜: '玄天上帝、濟公禪師', 愛: '展現人際關係好的樣子時容易有感情', 貌: '皮膚偏黑、嘴唇厚、眼睛細長；魅力來自親和力', 陷: '五行是水也是木：偏水看桃花，偏木看事業', 化: ['化權：玩樂慾望變重，或覺得有更多機會可以發展'] },
+  巨門: { 性: '心裡像有個黑洞，怕不被懂、總覺得不夠。古書說它敦厚溫良，不是只有口舌是非', 能: '口才、研究、看穿隱情', 步: '會拆解問題、問為什麼，容易糾結猶豫；要能說、能寫、能分析', 漏: '越在意越焦慮花錢，省小錢花大錢。收集的不一定是錢，也可能是物品', 學: '博學星，怕被發現自己不夠聰明，所以拼命念', 神: '重享受、不計較；心裡缺安全感', 拜: '地母元君、五路財神', 愛: '跟人多溝通時容易有感情', 貌: '臉型偏方', 陷: '看太陽：太陽在旺位，不安藏在心裡；太陽落陷，不安比較明顯。跟它同宮的星，除了太陽都會被蓋過去', 非: '在流年父母、疾厄線碰到煞忌，是官非跡象', 化: ['化權：用學問掌握話語權，不太在乎別人的意見', '化忌：永遠覺得不夠'] },
+  天相: { 性: '守約定、守規矩。像宰相，安撫大家、給人願景，把事情喬好', 能: '協調、守信、體面', 步: '要合作、要平衡，適合當潤滑劑、後盾；太強勢或太自由的環境會不習慣', 漏: '為了關係、形象、義氣花錢', 神: '人緣好', 拜: '靈寶天尊、文昌帝君', 愛: '展現自己的原則時容易有感情', 貌: '身材修長，手指細長', 非: '約定被破壞就是官非：天相是人跟人說好的事，文昌是文字和合約', 化: ['化忌：說好的事沒做到，人際關係留下空缺；也可能是打破規則去拿好處，看怎麼用'] },
+  天梁: { 性: '像長輩一樣照顧人，老成，重視意義', 能: '當貴人、傳承；能降低煞星的力量', 步: '把工作當使命，愛照顧人、整理知識；純賺錢的事很快就膩', 漏: '錢花給別人，失去界線', 學: '博學星，為了幫人而學', 神: '福德主、宗教星：追求心靈和生命的意義，不限宗教。遇難呈祥是先有難、才有救。加天巫、陰煞、華蓋容易感應', 拜: '神農大帝、保生大帝', 愛: '展現博學、愛照顧人的樣子時容易有感情', 貌: '高挑，女生帶中性美，頭髮容易稀疏', 化: ['化祿：運氣好、機會自己來，但要先經過一番波折；可能有祖產', '化權：容易囉嗦、擺姿態', '化科：有貴人，但還是要靠自己努力'] },
+  七殺: { 性: '決心、堅毅，苦往肚裡吞。對宮一定有天府，堅持什麼看對宮：紫微天府要面子也要報酬、廉貞天府要人際交流、武曲天府要報酬', 能: '果斷、開創、抗壓', 步: '有速度、有狠勁，不喜歡被管；要能自己決定', 漏: '急著成功、衝太快，投資看錯', 神: '意志力強', 拜: '玄天上帝、中壇元帥', 愛: '展現堅持的模樣時容易有感情；執著、情緒大（武曲七殺會先想代價，比較不會）', 貌: '鼻樑根部高、眉骨高、常有酒窩', 化: [] },
+  破軍: { 性: '為夢想大破大立。對宮一定有天相，夢想要照規則才落得了地', 能: '開創、突破、有魄力', 步: '做了才知道，最怕重複死板；適合專案、開疆闢土', 漏: '太想翻身，一次押太多', 神: '意志力強', 拜: '玄天上帝、王爺公', 愛: '展現有魄力的樣子時容易有感情', 貌: '皮膚白、眼睛靈活、身材修長（破軍獨坐時最準）', 化: ['化祿：敢為理想冒險，花大錢也願意'] },
+};
+const refLn = (k, t) => t ? `<p><b>${k}</b>：${t}</p>` : '', refDe = (n, sub, body, cls = '') => `<details class="${cls}"><summary><b>${n}</b> <small>${sub}</small></summary>${body}</details>`;
 function srHtml() {
-  const R = SC.STAR_REF, ln = (k, t) => t ? `<p><b>${k}</b>：${t}</p>` : '', de = (n, sub, body) => `<details><summary><b>${n}</b> <small>${sub}</small></summary>${body}</details>`, tp = r => r.tp ? '指向' + r.tp.split(' ').join('、') : '';
+  const R = SC.STAR_REF, ln = refLn, de = refDe, sec = (n, sub, body) => de(n, sub, body, 'sec'), tp = r => r.tp ? '指向' + r.tp.split(' ').join('、') : '';
   const by = {}; for (const [n, r] of Object.entries(R)) for (const g of r.tp.split(' ').filter(Boolean)) (by[g] ||= []).push(n); by.文書 = ['天相碰到煞忌', '文昌碰到煞忌'];
   const asp = a => ln('感情', a.love) + ln('工作', a.career) + ln('人際', a.social) + ln('錢', a.wealth), mains = Object.keys(R).filter(n => R[n].hq), aux = ['文昌', '文曲', '左輔', '右弼', '天魁', '天鉞'];
-  const ju = '跟太陽同宮或對拱，適合靠說話的工作；其他適合專心研究';
-  return `<h4>主題看哪些星（算進疊宮交集）</h4>${Object.entries(by).map(([g, ns]) => ln(g, ns.join('、'))).join('')}<p class="muted">自己、小孩、外出、身體：筆記沒有指定的星，只看宮位。</p>
-    <h4>桃花星</h4><p>桃花就是人緣好，異性緣、人際緣都算。</p>${ln('主星', '太陰、天同、破軍、巨門、貪狼、天相（五行都屬水）')}${ln('雙星', '廉貞破軍、廉貞貪狼、廉貞天相。廉貞單獨一顆不算，它是公關星；這三組在命宮或夫妻宮，再碰到別的桃花星，容易太旺惹煩惱')}${ln('輔星', '文曲')}${ln('小星', '紅鸞、天喜、沐浴、天姚、咸池、龍池、鳳閣')}${ln('化科', '像桃花，是因為名聲被看見，參考就好，不算進桃花星')}<p class="muted">大悅老師〈認識命盤中的桃花星〉、〈夫官線〉</p>
-    <h4>十四主星</h4>${mains.map(n => { const r = R[n]; return de(n, ['化氣' + r.hq, tp(r)].filter(Boolean).join('・'), ln('順的時候', SC.SENT_UP[n]) + ln('卡住的時候', SC.SENT_DN[n]) + ln('錢', SC.MONEY[n]) + ln('工作', SC.WORK[n] || ju) + ln('居家', r.home) + ln('身體部位', r.body) + ln('代表的人', r.ppl) + ln('為什麼指向這些主題', r.why)); }).join('')}
-    <h4>雙星（牌卡）</h4>${Object.keys(SC.SENT_UP).filter(n => n.length === 4).map(n => de(n, '', ln('順的時候', SC.SENT_UP[n]) + ln('卡住的時候', SC.SENT_DN[n]))).join('')}
-    <h4>六吉星（牌卡）</h4>${aux.map(n => de(n, [R[n].def, tp(R[n])].filter(Boolean).join('・'), ln('代表的人', R[n].ppl) + ln('為什麼', R[n].why) + asp(SC.AUX_ASP[n]))).join('')}
-    <h4>祿存、四化、煞星（牌卡）</h4>${Object.entries(SC.KIND_SAY).map(([k, t]) => { const n = SC.KIND_NAME[k], a = SC.AUX_ASP[k === '空劫' ? k : n]; return a ? de(n, t, asp(a)) : de(n, '', ln('意思', t)); }).join('')}${de('紅鸞天喜', '桃花、喜事・指向感情', ln('意思', STAR_NOTE.紅鸞) + asp(SC.AUX_ASP.紅鸞天喜))}
-    <h4>小星</h4><p class="muted">不能脫離主星、輔星單獨論斷；除了桃花星，都不算進交集。</p>${Object.entries(STAR_NOTE).filter(([n]) => !['紅鸞', '天喜'].includes(n)).map(([n, t]) => ln(n, t)).join('')}`;
+  const ju = '跟太陽同宮或對拱，適合靠說話的工作；其他適合專心研究', noHua = n => ['天府', '七殺'].includes(n);
+  const one = n => { // 一顆主星：個性直接看，其他面向各自收起來；筆記還沒有的列在最後
+    const r = R[n], m = STAR_MORE[n], gap = [!m.神 && '精神', !m.貌 && '長相', !noHua(n) && !m.化.length && '四化'].filter(Boolean);
+    return de(n, '化氣' + r.hq, ln('個性', m.性) + ln('本事', m.能) + ln('順的時候', SC.SENT_UP[n]) + ln('卡住的時候', SC.SENT_DN[n])
+      + de('工作', '', ln('要什麼', SC.WORK[n] || ju) + ln('做事節奏', m.步)) + de('錢', '', ln('怎麼用錢', SC.MONEY[n]) + ln('容易漏財', m.漏))
+      + de('學習、精神、運氣', '', ln('學習', m.學) + ln('精神、運氣', m.神) + ln('適合拜的神', m.拜)) + de('感情', '', ln('感情', m.愛))
+      + de('家人、居家', '', ln('代表的人', r.ppl) + ln('居家', r.home)) + de('身體、長相', '', ln('身體部位', r.body) + ln('長相', m.貌))
+      + (m.化.length || m.陷 || m.非 || noHua(n) ? de('四化、官非、其他', '', (noHua(n) ? '<p>這顆星沒有四化。</p>' : m.化.map(t => `<p>${t}</p>`).join('')) + ln('官非', m.非) + ln('補充', m.陷)) : '')
+      + ln('算進交集的主題', (r.tp.split(' ').join('、') || '沒有') + `（${r.why}）`) + (gap.length ? `<p class="gap">還沒補：${gap.join('、')}</p>` : ''));
+  };
+  return sec('十四主星', '個性、工作、錢、精神…', mains.map(one).join('') + '<p class="muted">出處：大耕初階、進階課，夫官線、財福線、子田線與其他技巧筆記；「本事」「順的時候」「卡住的時候」是牌卡。四化只列筆記寫過的。</p>')
+    + sec('雙星', '牌卡', Object.keys(SC.SENT_UP).filter(n => n.length === 4).map(n => de(n, '', ln('順的時候', SC.SENT_UP[n]) + ln('卡住的時候', SC.SENT_DN[n]))).join(''))
+    + sec('六吉星', '牌卡', aux.map(n => de(n, [R[n].def, tp(R[n])].filter(Boolean).join('・'), ln('代表的人', R[n].ppl) + ln('為什麼', R[n].why) + asp(SC.AUX_ASP[n]))).join(''))
+    + sec('祿存、四化、煞星', '牌卡', Object.entries(SC.KIND_SAY).map(([k, t]) => { const n = SC.KIND_NAME[k], a = SC.AUX_ASP[k === '空劫' ? k : n]; return a ? de(n, t, asp(a)) : de(n, '', ln('意思', t)); }).join(''))
+    + sec('桃花星', '', `<p>桃花就是人緣好，異性緣、人際緣都算。</p>${ln('主星', '太陰、天同、破軍、巨門、貪狼、天相（五行都屬水）')}${ln('雙星', '廉貞破軍、廉貞貪狼、廉貞天相。廉貞單獨一顆不算，它是公關星；這三組在命宮或夫妻宮，再碰到別的桃花星，容易太旺惹煩惱')}${ln('輔星', '文曲')}${ln('小星', '紅鸞、天喜、沐浴、天姚、咸池、龍池、鳳閣')}${ln('化科', '像桃花，是因為名聲被看見，參考就好，不算進桃花星')}${de('紅鸞天喜', '桃花、喜事', ln('意思', STAR_NOTE.紅鸞) + asp(SC.AUX_ASP.紅鸞天喜))}<p class="muted">大悅老師〈認識命盤中的桃花星〉、〈夫官線〉</p>`)
+    + sec('小星', '', `<p class="muted">不能脫離主星、輔星單獨論斷；除了桃花星，都不算進交集。</p>${Object.entries(STAR_NOTE).filter(([n]) => !['紅鸞', '天喜'].includes(n)).map(([n, t]) => ln(n, t)).join('')}`)
+    + sec('主題看哪些星', '算進疊宮交集', `${Object.entries(by).map(([g, ns]) => ln(g, ns.join('、'))).join('')}<p class="muted">自己、小孩、外出、身體：筆記沒有指定的星，只看宮位。</p>`);
+}
+// 宮位參考（昆鴻 12/8）：給他核對宮位的意思，直接讀 PAL_MEAN／PAL_EXT，跟判斷同一份
+const PAL_SRC = { 命宮: '六內六外宮、初階01、子田線（獨處）、進階班作業', 兄弟: '六內六外宮、兄僕線、父母宮、菁英03、09', 夫妻: '六內六外宮、夫官線', 子女: '六內六外宮、子田線、高階10、菁英04、進階12、50 屆評測', 財帛: '六內六外宮、財福線、進階10、菁英02',
+  疾厄: '六內六外宮、子田線（店面）、進階12', 遷移: '六內六外宮、初階01、夫官線、51 屆評測', 交友: '六內六外宮、兄僕線、子田線（祖墳）、進階10、51 屆評測', 官祿: '六內六外宮、夫官線、合盤、從你的盤看對方', 田宅: '六內六外宮、子田線、夫官線（合夥）、菁英10、進階11', 福德: '六內六外宮、財福線、真愛類型、進階08、父母宮', 父母: '六內六外宮、疾厄宮、高階班考試第 9 題、父疾線。家世背景以父母為主、田宅為輔（昆鴻定）' };
+const PAL_IF = { mom: '沒跟母親同住、滿 30 歲就略過', kids: '沒有小孩就略過', dad: '父親已過世就略過', old: '不到 50 歲就略過', yun: '只看大限、流年、流月' };
+function prHtml() {
+  const ln = refLn, de = refDe, by = {};
+  for (const [p, ms] of Object.entries(PAL_MEAN)) for (const [, tg] of ms) for (const g of tg.split(' ')) (by[g] ||= new Set()).add(p);
+  const li = (ms, f) => `<ul>${ms.map(f).join('')}</ul>`, note = k => k ? `<small>［${PAL_IF[k]}］</small>` : '';
+  const pal = p => de(p, `${SIX_IN.includes(p) ? '六內' : '六外'}・對宮${OPP[p]}`, `<p><b>主要的意思</b>（算進交集）</p>${li(PAL_MEAN[p], ([t, tg, k]) => `<li>${t} <small>→ ${tg.split(' ').join('、')}</small>${note(k)}</li>`)}`
+    + de('延伸的意思', '問到那件事才看，不算交集', li(PAL_EXT[p], ([t, k]) => `<li>${t.startsWith('運限：') ? t.slice(3) + '<small>［只看大限、流年、流月］</small>' : t}${note(k)}</li>`)) + de('出處', '', `<p>${PAL_SRC[p]}</p>`), 'sec');
+  return `<p class="muted">箭頭後面是這個意思算進哪個主題。看到不對的，告訴我哪一宮、哪一條。</p>${Object.keys(PAL_MEAN).map(pal).join('')}`
+    + de('主題看哪些宮', '反過來查', Object.entries(by).map(([g, ps]) => ln(g, [...ps].join('、'))).join(''), 'sec')
+    + de('六內宮、六外宮', '', ln('六內宮', SIX_IN.join('、') + '。自己能掌控的事') + ln('六外宮', Object.keys(PAL_MEAN).filter(p => !SIX_IN.includes(p)).join('、') + '。自己無法掌控的人事物'), 'sec')
+    + de('不收的說法', '', ln('父母宮是上司', '初階01、進階07、初階11 老師都反對') + ln('兄弟宮是身體的外在展現', '高階05 提過，老師沒採用'), 'sec');
 }
 // 今年／本月主題卡（昆鴻 12/7）：疊到哪些宮 → 這格的星 → 交集。完整義項與其他交集在宮位頁
 function topicCards(y, m, shift) {
@@ -11234,7 +11277,7 @@ $('#menu').addEventListener('close', () => {
   const v = $('#menu').returnValue;
   if (v === 'hp') openHp();
   if (v === 'cal') openCal();
-  if (v === 'sr') { $('#srbody').innerHTML = srHtml(); $('#sr').showModal(); }
+  if (v === 'sr' || v === 'pr') { $('#srt').textContent = v === 'sr' ? '星曜參考' : '宮位參考'; $('#srbody').innerHTML = v === 'sr' ? srHtml() : prHtml(); $('#sr').showModal(); $('#sr').scrollTop = 0; }
   if (v === 'rect' && cur) { $('#rectbody').innerHTML = rectHtml(); $('#rect').showModal(); }
   if (v === 'cat') { renderCat(); $('#cat').showModal(); }
   if (v === 'ov') { renderOv(); $('#ov').showModal(); }
