@@ -9678,18 +9678,18 @@ function dieSentence(chart, b, topic, year, month, fly) {
 // 只收筆記指名的：桃花＝〈桃花星是哪幾顆〉〈夫官線〉；財星＝51 屆 Q1、初階班作業；主什麼＝初階班作業、牌卡；代表的人＝命理師大賽 2022 Q11、2024 Q37；人設星、貴人星＝〈夫官線〉〈財福線〉；廉貞拓展人脈＝初階08。
 // 紫微、七殺講的是個性，不指向特定主題。
 const STAR_REF = {
-  紫微: { hq: '尊', tp: '', why: '帝星，講自尊，不指向特定主題', home: '重視高級感、門面，想住好地段', body: '脾胃' },
+  紫微: { hq: '尊', tp: '工作', why: '官祿主', home: '重視高級感、門面，想住好地段', body: '脾胃' },
   天機: { hq: '善', tp: '家人', why: '兄弟主，代表手足', ppl: '兄弟', home: '交通方便，附近有大馬路、書店、診所', body: '肝、四肢' },
   太陽: { hq: '貴', tp: '家人 工作', why: '代表父親；官祿主', ppl: '父親、男性', home: '採光好、住高處', body: '心臟、眼睛' },
   武曲: { hq: '財', tp: '錢', why: '財星、財帛主', home: '講究划算，附近有銀行、警局', body: '肺、骨架' },
   天同: { hq: '福', tp: '人際 感情 精神', why: '桃花星；福德主', home: '住得舒服最重要，附近有學校、市場、公園', body: '腎、牙齒、耳朵' },
   廉貞: { hq: '囚', tp: '工作 人際', why: '官祿主；愛拓展人脈（跟桃花主星同宮也算桃花）', home: '沒有明確要求，附近常有宮廟，容易選到磁場強的房子', body: '氣血循環' },
-  天府: { hq: '權', tp: '錢', why: '財星、庫星', home: '方正實用，附近有銀行、公家機關', body: '脾胃' },
+  天府: { hq: '權', tp: '錢 工作', why: '財星、庫星，喜歡把東西收起來，在乎實質、物質上的得到；官祿主', home: '方正實用，附近有銀行、公家機關', body: '脾胃' },
   太陰: { hq: '富', tp: '人際 感情 錢 房子 家人', why: '桃花星；財星；田宅主；代表母親', ppl: '母親、女性', home: '溫馨舒適，有樹、有水、生活機能好', body: '腎、眼睛' },
   貪狼: { hq: '桃花', tp: '人際 感情', why: '桃花星', home: '附近吃喝玩樂、應酬的地方多', body: '肝' },
-  巨門: { hq: '暗', tp: '人際 感情', why: '桃花星', home: '東西多、愛囤積，附近有地下道、停車場出入口', body: '腎、口腔、支氣管' },
-  天相: { hq: '印', tp: '人際 感情', why: '桃花星（偏人際）；碰到煞忌再加文書', home: '交通便利、社區單純、整潔有品味', body: '內分泌、淋巴' },
-  天梁: { hq: '蔭', tp: '精神 人際', why: '福德主；貴人星', ppl: '長輩', home: '附近有大樹、大廟、活動中心', body: '脾胃、脊椎' },
+  巨門: { hq: '暗', tp: '人際 感情', tp2: '錢', why: '桃花星；也是一種庫星，跟錢有關但不是主要意思', home: '東西多、愛囤積，附近有地下道、停車場出入口', body: '腎、口腔、支氣管' },
+  天相: { hq: '印', tp: '人際 感情 工作', why: '桃花星（偏人際）；官祿主；碰到煞忌再加文書', home: '交通便利、社區單純、整潔有品味', body: '內分泌、淋巴' },
+  天梁: { hq: '蔭', tp: '精神 人際 家人', why: '福德主；貴人星；家人或前輩，都指比自己年長或資深的人', ppl: '長輩、前輩', home: '附近有大樹、大廟、活動中心', body: '脾胃、脊椎' },
   七殺: { hq: '殺', tp: '', why: '講決心，不指向特定主題', home: '附近容易有尖角、廟宇', body: '肺' },
   破軍: { hq: '耗', tp: '人際 感情', why: '桃花星', home: '愛收藏、捨得花錢整修，附近有市場、舊社區', body: '腎' },
   文昌: { tp: '', why: '碰到煞忌指向文書', def: '理性、條理，心裡有不能侵犯的規則' },
@@ -9701,17 +9701,19 @@ const STAR_REF = {
   紅鸞: { tp: '感情', why: '桃花星（偏感情、喜事）' }, 天喜: { tp: '感情', why: '桃花星（偏感情、喜事）' },
   沐浴: { tp: '人際 感情', why: '桃花小星' }, 天姚: { tp: '人際 感情', why: '桃花小星' }, 咸池: { tp: '人際 感情', why: '桃花小星' }, 龍池: { tp: '人際 感情', why: '桃花小星' }, 鳳閣: { tp: '人際 感情', why: '桃花小星' },
 };
+// 昆鴻 12/8 定：官祿主（〈夫官線〉紫微、天府、廉貞、天相、太陽）都指向工作；田宅主是太陰，天府不算；tp2＝輔助，這格有別的星指向同主題才一起算
 // 這一格（本宮＋對宮）的星指向哪些主題：{主題: [星名…]}。天相、文昌要碰到大限／流年／流月的煞忌才指向文書（昆鴻 12/8、50 屆 Q35）
 function starTopics(chart, b, year, month) {
-  const out = {}, put = (g, t) => (out[g] ||= []).push(t), M = year ? context(chart, year, month || 1).marks.filter(x => month || x.lay !== '月') : [];
+  const out = {}, side = [], put = (g, t) => (out[g] ||= []).push(t), M = year ? context(chart, year, month || 1).marks.filter(x => month || x.lay !== '月') : [];
   for (const [p, pre] of [[b, ''], [L.opposite(b), '對宮']]) {
     const names = chart.palaces[bi(p)].stars.map(s => s.name), here = M.filter(x => x.b === p);
-    for (const n of names) for (const g of (STAR_REF[n]?.tp || '').split(' ').filter(Boolean)) put(g, pre + n);
+    for (const n of names) { const r = STAR_REF[n] || {}; for (const g of (r.tp || '').split(' ').filter(Boolean)) put(g, pre + n + (g === '家人' || (n === '天梁' && g === '人際') ? `（${r.ppl}）` : '')); if (r.tp2) side.push([r.tp2, pre + n]); }
     if (names.includes('廉貞') && ['貪狼', '破軍', '天相'].some(n => names.includes(n))) put('感情', pre + '廉貞'); // 廉貞跟桃花主星同宮才算
     if (here.some(x => x.k === '鸞喜' && x.lay === '年')) put('感情', pre + '流年鸞喜');
     const sha = here.filter(x => ['羊', '陀', '忌', '火鈴'].includes(x.k));
     if (sha.some(x => x.lay !== '本')) for (const n of ['天相', '文昌']) if (names.includes(n)) put('文書', `${pre}${n}碰煞忌`);
   }
+  for (const [g, t] of side) if (out[g]) put(g, t);
   return out;
 }
 
@@ -11087,7 +11089,7 @@ const STAR_MORE = {
 const refLn = (k, t) => t ? `<p><b>${k}</b>：${t}</p>` : '', refDe = (n, sub, body, cls = '') => `<details class="${cls}"><summary><b>${n}</b> <small>${sub}</small></summary>${body}</details>`;
 function srHtml() {
   const R = SC.STAR_REF, ln = refLn, de = refDe, sec = (n, sub, body) => de(n, sub, body, 'sec'), tp = r => r.tp ? '指向' + r.tp.split(' ').join('、') : '';
-  const by = {}; for (const [n, r] of Object.entries(R)) for (const g of r.tp.split(' ').filter(Boolean)) (by[g] ||= []).push(n); by.文書 = ['天相碰到煞忌', '文昌碰到煞忌'];
+  const by = {}; for (const [n, r] of Object.entries(R)) for (const g of r.tp.split(' ').filter(Boolean)) (by[g] ||= []).push(n); for (const [n, r] of Object.entries(R)) if (r.tp2) by[r.tp2].push(n + '（輔助，有別的星才一起算）'); by.文書 = ['天相碰到煞忌', '文昌碰到煞忌'];
   const asp = a => ln('感情', a.love) + ln('工作', a.career) + ln('人際', a.social) + ln('錢', a.wealth), mains = Object.keys(R).filter(n => R[n].hq), aux = ['文昌', '文曲', '左輔', '右弼', '天魁', '天鉞'];
   const ju = '跟太陽同宮或對拱，適合靠說話的工作；其他適合專心研究', noHua = n => ['天府', '七殺'].includes(n);
   const one = n => { // 一顆主星：個性直接看，其他面向各自收起來；筆記還沒有的列在最後
