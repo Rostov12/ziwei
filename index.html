@@ -8641,7 +8641,7 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* 表單 */
 dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); width: min(520px, 94vw); padding: 14px; }
 dialog::backdrop { background: #0007; }
-#ov, #cat, #cal, #sr { width: min(720px, 96vw); } #sr details details { margin-left: 14px; } #sr .sec > summary { font-size: 15px; } #sr .gap { color: var(--muted); font-size: 12px; } #sr summary { min-height: 40px; padding: 8px 0; cursor: pointer; } #sr details { border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.7; } #sr summary small { color: var(--muted); } #sr p { margin: 2px 0; font-size: 13px; } #hp { width: min(1280px, 96vw); }
+#ov, #cat, #cal, #sr { width: min(720px, 96vw); } #sr details details { margin-left: 14px; } #month .mt { margin: 6px 0 8px; line-height: 1.8; } #month .mth { font-size: 18px; font-weight: 700; } #sr .sec > summary { font-size: 15px; } #sr .gap { color: var(--muted); font-size: 12px; } #sr summary { min-height: 40px; padding: 8px 0; cursor: pointer; } #sr details { border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.7; } #sr summary small { color: var(--muted); } #sr p { margin: 2px 0; font-size: 13px; } #hp { width: min(1280px, 96vw); }
 .hpb2 { display: grid; gap: 10px; } @media (min-width: 900px) { .hpb2 { grid-template-columns: 1fr 1fr; } }
 .mini .grid { grid-auto-rows: minmax(96px, auto); } .mini .center { font-size: 11px; } .mini .center .nm { font-size: 15px; }
 #calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 12px; }
@@ -10070,6 +10070,16 @@ function monthLines(chart, year, month, shift = 0) {
     return { line: nm, bs, cnt, n: ms.length, yLine, dLine: dn && bs.map(b => dn[b]), live };
   }).filter(o => o.n).sort((p, q) => q.n - p.n);
 }
+// 流月頁標題（昆鴻 12/8 給的寫法）：第一句＝流月命遷疊到流年、大限哪條線；接著列流月六條線的引動。
+// 同一條線（本宮＋對宮，本大年月合算）同一種煞兩顆以上＝雙羊／雙陀／雙忌，其他羊陀火鈴忌合起來兩顆以上＝多煞忌（照他舉的 2026 冬月例子）
+function monthTitle(chart, year, month, shift = 0) {
+  const ctx = shiftCtx(context(chart, year, month), shift), lineOf = (base, b) => Object.keys(PAIRS).find(k => line(base, PAIRS[k][0]).includes(b)), T = ['雙羊', '雙陀', '雙忌', '多煞忌'];
+  const rows = Object.entries(PAIRS).map(([nm, [a]]) => {
+    const ms = ctx.marks.filter(x => line(ctx.mb, a).includes(x.b) && SJ4.includes(x.k)), dbl = ['羊', '陀', '忌'].filter(k => ms.filter(x => x.k === k).length >= 2).map(k => '雙' + k);
+    return { line: nm, kinds: dbl.length ? dbl : ms.length >= 2 ? ['多煞忌'] : [], list: ms.map(x => x.lay + x.k) };
+  }).filter(r => r.kinds.length).sort((p, q) => T.indexOf(p.kinds[0]) - T.indexOf(q.kinds[0]) || q.list.length - p.list.length);
+  return { head: ['流月命遷', `年${lineOf(ctx.ys.branch, ctx.mb)}`, ctx.dx && `大${lineOf(ctx.dx.branch, ctx.mb)}`].filter(Boolean).join('／'), rows };
+}
 // 今年／本月主題看的四個點（昆鴻 12/7 的看盤順序）：命宮 → 天干化祿 → 天干化忌 → 命宮宮干化忌。同一宮合併；month 沒給＝流年
 function keyPoints(chart, year, month, shift = 0) {
   const ctx = shiftCtx(context(chart, year, month || 1), shift), lay = month ? '流月' : '流年', base = month ? ctx.mb : ctx.ys.branch, st = month ? ctx.ms : ctx.ys.stem, ps = chart.palaces[bi(base)].stem, out = [];
@@ -10221,7 +10231,7 @@ function noteCond(chart, year, type, shift = 0) {
   return { type, name: N.name || type, good: ['結婚', '懷孕生子', '賺錢'].includes(type), lv, bad: bad ?? f(N.main.flatMap(yl), SJ5).length, say: lv ? say2(lv) : '', cond: C, n: C.length, ok: C.filter(q => q.ok).length, also, note, see };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, MONEY, moneyWay, WORK, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, KIND_SAY, KIND_NAME, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, keyPoints, yearBackdrop, NOTE_EV, noteCond };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, MONEY, moneyWay, WORK, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, KIND_SAY, KIND_NAME, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10474,13 +10484,15 @@ function renderMonth() {
     return `<button class="v${[0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${monTags(r).join('·') || (r.good.length ? '' : '—')}${r.good.length ? `<i class="good">${luKe(r)}</i>` : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t ? '✎' : ''}</small></button>`; }).join('')}</div>`;
   const KM = keyMonths(sel.year, sh); if (KM.length) h += `<details class="evdet"><summary>這一年的重點月份（${KM.length} 個）</summary>${KM.map(k => `<div class="kmr"><button data-mo="${k.m}" class="v${[0, 1, 3][k.level]}">${MONTHS[k.m - 1]}月</button><span><b>${k.txt}</b>${k.list.map(x => `<br>・${x}`).join('')}</span></div>`).join('')}</details>`;
   if (!sel.month) h += '<div class="muted">點一個月份，或在上方選流月。</div>';
-  else { const f = F[sel.month - 1];
+  else { const f = F[sel.month - 1], T = SC.monthTitle(chart, sel.year, sel.month, sh);
     h += `<div class="why"><b>${sel.year} ${g.stem}${g.branch}年　${MONTHS[sel.month - 1]}月（${L.monthStem(g.stem, sel.month)}干）${monTags(f).map(x => '　' + x).join('')}</b>
-      <div class="say"><b>盤上跡象</b><br>${[...f.marks, ...f.good].map(x => `・${x}`).join('<br>') || '這個月沒有成立的流月跡象。'}</div>
+      <div class="mt"><div class="mth">${T.head}</div>${T.rows.map(r => `<div>流月${r.line}線有<b>${r.kinds.join('、')}</b>引動<small class="muted">（${r.list.join('、')}）</small></div>`).join('') || '<div class="muted">這個月六條線都沒有引動。</div>'}</div>
+      ${f.marks.length || f.good.length ? `<details class="evdet"><summary>其他流月跡象（${f.marks.length + f.good.length} 個）</summary>${[...f.marks, ...f.good].map(x => `<div>・${x}</div>`).join('')}</details>` : ''}
       <div class="muted">四張卡用來解釋，不用來預測。</div>${topicCards(sel.year, sel.month, sh)}
       <div class="say"><b>這個月實際狀況</b><small class="muted">（記一句，之後拿來回測）</small><br><textarea id="mnote" rows="2" style="width:100%" placeholder="例如：有吵架、多花一筆錢、身體比較累">${(cur?.mNotes?.[sel.year + '-' + sel.month]?.t || '').replace(/</g, '&lt;')}</textarea><button data-mnote="1">存</button></div>
       </div>`; }
-  h += `<details class="how"><summary>怎麼看</summary><div class="muted lines">盤上跡象＝這個月成立的流月條件（跟事件頁「流月 ✓」同一套），大多是「流月命宮走進流年有狀況的那條線」。
+  h += `<details class="how"><summary>怎麼看</summary><div class="muted lines">最上面＝流月命遷疊到流年、大限的哪條線，再列流月哪條線有引動：同一條線（本宮加對宮，本命、大限、流年、流月合算）有兩顆以上擎羊＝雙羊，陀羅＝雙陀，化忌＝雙忌；不同的煞忌合起來兩顆以上＝多煞忌。
+其他流月跡象＝這個月成立的流月條件（跟事件頁「流月 ✓」同一套），大多是「流月命宮走進流年有狀況的那條線」。
 紅格（跡象多）＝這些跡象同時對到 4 類以上事件；黃格＝血光（流月父疾線有流年或流月羊陀，加流年鸞喜），或簽約（流月天相或文昌化忌進流月命遷線）。綠字＝流年化祿或化科進流月命遷線。✎＝記過實際狀況。
 回測（12/5，24 件有月份的事件）：紅格 2.16 倍、血光 1.98 倍、綠字喜事月 2.03 倍、簽約 6.31 倍（只中 2 件）。樣本小，當提醒看。</div></details>`;
   el.innerHTML = h;
