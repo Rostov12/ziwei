@@ -8641,7 +8641,7 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* 表單 */
 dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); width: min(520px, 94vw); padding: 14px; }
 dialog::backdrop { background: #0007; }
-#ov, #cat, #cal, #sr { width: min(720px, 96vw); } #sr details details { margin-left: 14px; } .tcx + .tcx { margin-top: 8px; } #month .wkw { margin-top: 6px; } #month .wkn { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; padding-left: 8px; } #month .wkn small { color: var(--muted); } #month .wkn .x { margin-left: auto; min-height: 32px; } #month .wkin { display: grid; gap: 6px; margin-top: 8px; } #month .wkin textarea { width: 100%; } #month .mt { margin: 6px 0 8px; line-height: 1.8; } #month .mth { font-size: 18px; font-weight: 700; } #month .mtw { margin: 4px 0; } #month .mtw.hot { font-weight: 700; color: var(--ji); } #sr .sec > summary { font-size: 15px; } #sr .gap { color: var(--muted); font-size: 12px; } #sr summary { min-height: 40px; padding: 8px 0; cursor: pointer; } #sr details { border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.7; } #sr summary small { color: var(--muted); } #sr p { margin: 2px 0; font-size: 13px; } #hp { width: min(1280px, 96vw); }
+#ov, #cat, #cal, #sr { width: min(720px, 96vw); } #sr details details { margin-left: 14px; } .tcx + .tcx { margin-top: 8px; } #month .wkw { margin-top: 6px; } #month .wkn { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; padding-left: 8px; } #month .wkn small { color: var(--muted); } #month .wkn .x { margin-left: auto; min-height: 32px; } #month .wkok { background: var(--hl, rgba(200,160,60,.18)); border-radius: 6px; } #month .wksv { margin-top: 6px; font-weight: 700; } #month .wkin { display: grid; gap: 6px; margin-top: 8px; } #month .wkin textarea { width: 100%; } #month .mt { margin: 6px 0 8px; line-height: 1.8; } #month .mth { font-size: 18px; font-weight: 700; } #month .mtw { margin: 4px 0; } #month .mtw.hot { font-weight: 700; color: var(--ji); } #sr .sec > summary { font-size: 15px; } #sr .gap { color: var(--muted); font-size: 12px; } #sr summary { min-height: 40px; padding: 8px 0; cursor: pointer; } #sr details { border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.7; } #sr summary small { color: var(--muted); } #sr p { margin: 2px 0; font-size: 13px; } #hp { width: min(1280px, 96vw); }
 .hpb2 { display: grid; gap: 10px; } @media (min-width: 900px) { .hpb2 { grid-template-columns: 1fr 1fr; } }
 .mini .grid { grid-auto-rows: minmax(96px, auto); } .mini .center { font-size: 11px; } .mini .center .nm { font-size: 15px; }
 #calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 12px; }
@@ -10501,6 +10501,7 @@ function renderMonth() {
   el.innerHTML = h;
 }
 // 每週記事（昆鴻 12/9）：隨時記，存下記錄時間，依日期歸到農曆哪個月、第幾週（初一～初七第一週…廿二以後第四週）；月初再整理成月總結（mNotes）
+let lastW = ''; // 剛記下的那筆，標出來
 const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 function weekOf(d) { const f = L.flowDate(new Date(d + 'T12:00')); return { y: f.year, m: f.month, w: f.leap ? (f.day > 15 ? 1 : 4) : Math.min(4, Math.ceil(f.day / 7)) }; } // 閏月：前半併進上個月第四週、後半算下個月第一週
 const wkOf = (y, m) => Object.entries(cur?.wNotes || {}).filter(([, n]) => !n.del && n.y === y && n.m === m).sort((a, b) => a[1].d.localeCompare(b[1].d) || a[1].u - b[1].u);
@@ -10508,7 +10509,8 @@ const ymd = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.
 function weekHtml(y, m) {
   const ns = wkOf(y, m), hm = u => new Date(u).toTimeString().slice(0, 5), md = d => d.slice(5).split('-').map(Number).join('/');
   return `<div class="say wk"><b>每週記事</b><small class="muted">（有發生什麼就記，日期換算成農曆，自動歸到那個月、第幾週）</small>
-    ${['一', '二', '三', '四'].map((c, i) => { const w = ns.filter(([, n]) => n.w === i + 1); return `<div class="wkw"><b>第${c}週</b>${w.map(([k, n]) => `<div class="wkn"><small>${md(n.d)}（${hm(n.u)} 記）</small>${esc(n.t)}<button class="x" data-wdel="${k}" aria-label="刪除">✕</button></div>`).join('') || '<span class="muted">　還沒記</span>'}</div>`; }).join('')}
+    ${['一', '二', '三', '四'].map((c, i) => { const w = ns.filter(([, n]) => n.w === i + 1); return `<div class="wkw"><b>第${c}週</b>${w.map(([k, n]) => `<div class="wkn${k === lastW ? ' wkok' : ''}"><small>${md(n.d)}（${hm(n.u)} 記）</small>${esc(n.t)}<button class="x" data-wdel="${k}" aria-label="刪除">✕</button></div>`).join('') || '<span class="muted">　還沒記</span>'}</div>`; }).join('')}
+    ${lastW && cur?.wNotes?.[lastW] && !cur.wNotes[lastW].del ? (n => `<div class="wksv">已記下：${n.d.slice(5).split('-').map(Number).join('/')}，農曆${MONTHS[n.m - 1]}月第${'一二三四'[n.w - 1]}週</div>`)(cur.wNotes[lastW]) : ''}
     <div class="wkin"><input type="date" id="wdate" value="${ymd(Date.now())}"><textarea id="wnote" rows="2" placeholder="例如：跟同事有點摩擦、牙齒痛、多花一筆修車錢"></textarea><button data-wnote="1">記下</button></div></div>`;
 }
 $('#month').addEventListener('click', e => {
@@ -10516,7 +10518,10 @@ $('#month').addEventListener('click', e => {
   if (xb && !xb.dataset.arm) { xb.dataset.arm = 1; xb.textContent = '確定刪除'; return; } // 點兩下才刪，免得誤觸
   if (del && cur?.wNotes?.[del]) { cur.wNotes = { ...cur.wNotes, [del]: { ...cur.wNotes[del], del: true, u: Date.now() } }; cur.u = Date.now(); store.set('zw-people', people); renderMonth(); renderMnr(); return; }
   if (e.target.closest('[data-wnote]')) { const t = $('#wnote').value.trim(), d = $('#wdate').value; if (!cur || !t || !d) return;
-    const k = String(Date.now()); cur.wNotes = { ...(cur.wNotes || {}), [k]: { d, ...weekOf(d), t, u: +k } }; cur.u = +k; store.set('zw-people', people); renderMonth(); renderMnr(); return; }
+    const k = String(Date.now()), w = weekOf(d); cur.wNotes = { ...(cur.wNotes || {}), [k]: { d, ...w, t, u: +k } }; cur.u = +k; store.set('zw-people', people); lastW = k;
+    // 記到別的月份時跳過去，不然存了卻看不到（昆鴻 12/9：從月初提醒進十月，記今天的事，存到冬月去了）
+    if (w.y !== sel.year || w.m !== sel.month) { const dx = L.daxianAt(chart, L.shiSui(chart, new Date(d + 'T12:00'))); Object.assign(sel, { dx: dx ? dx.k : 'tong', year: w.y, month: w.m, day: null, date: null }); render(); } else { renderMonth(); renderMnr(); }
+    $('#month .wkok')?.scrollIntoView({ block: 'center' }); return; }
 });
 $('#month').addEventListener('click', e => { if (e.target.closest('[data-mnote]')) { if (!cur) return; const k = sel.year + '-' + sel.month, t = $('#mnote').value.trim();
   cur.mNotes = { ...(cur.mNotes || {}), [k]: { t, u: Date.now() } }; cur.u = Date.now(); store.set('zw-people', people); renderMonth(); renderMnr(); return; }
