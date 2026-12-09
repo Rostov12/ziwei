@@ -8641,7 +8641,7 @@ svg.arrows { position: absolute; inset: 0; width: 100%; height: 100%; pointer-ev
 /* 表單 */
 dialog { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--ink); width: min(520px, 94vw); padding: 14px; }
 dialog::backdrop { background: #0007; }
-#ov, #cat, #cal, #sr { width: min(720px, 96vw); } #sr details details { margin-left: 14px; } .tcx + .tcx { margin-top: 8px; } #month .mt { margin: 6px 0 8px; line-height: 1.8; } #month .mth { font-size: 18px; font-weight: 700; } #month .mtw { margin: 4px 0; } #month .mtw.hot { font-weight: 700; color: var(--ji); } #sr .sec > summary { font-size: 15px; } #sr .gap { color: var(--muted); font-size: 12px; } #sr summary { min-height: 40px; padding: 8px 0; cursor: pointer; } #sr details { border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.7; } #sr summary small { color: var(--muted); } #sr p { margin: 2px 0; font-size: 13px; } #hp { width: min(1280px, 96vw); }
+#ov, #cat, #cal, #sr { width: min(720px, 96vw); } #sr details details { margin-left: 14px; } .tcx + .tcx { margin-top: 8px; } #month .wkw { margin-top: 6px; } #month .wkn { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; padding-left: 8px; } #month .wkn small { color: var(--muted); } #month .wkn .x { margin-left: auto; min-height: 32px; } #month .wkin { display: grid; gap: 6px; margin-top: 8px; } #month .wkin textarea { width: 100%; } #month .mt { margin: 6px 0 8px; line-height: 1.8; } #month .mth { font-size: 18px; font-weight: 700; } #month .mtw { margin: 4px 0; } #month .mtw.hot { font-weight: 700; color: var(--ji); } #sr .sec > summary { font-size: 15px; } #sr .gap { color: var(--muted); font-size: 12px; } #sr summary { min-height: 40px; padding: 8px 0; cursor: pointer; } #sr details { border-top: 1px dashed var(--line); font-size: 13px; line-height: 1.7; } #sr summary small { color: var(--muted); } #sr p { margin: 2px 0; font-size: 13px; } #hp { width: min(1280px, 96vw); }
 .hpb2 { display: grid; gap: 10px; } @media (min-width: 900px) { .hpb2 { grid-template-columns: 1fr 1fr; } }
 .mini .grid { grid-auto-rows: minmax(96px, auto); } .mini .center { font-size: 11px; } .mini .center .nm { font-size: 15px; }
 #calgrid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; font-size: 12px; }
@@ -10483,7 +10483,7 @@ function renderMonth() {
   const sh = tjShift(), g = L.yearGZ(sel.year);
   const F = monthF(sel.year, sh);
   let h = `<h3>本月動到什麼${sh ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3><div class="ms">${MONTHS.map((m, i) => { const r = F[i];
-    return `<button class="v${[0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${monTags(r).join('·') || (r.good.length ? '' : '—')}${r.good.length ? `<i class="good">${luKe(r)}</i>` : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t ? '✎' : ''}</small></button>`; }).join('')}</div>`;
+    return `<button class="v${[0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${monTags(r).join('·') || (r.good.length ? '' : '—')}${r.good.length ? `<i class="good">${luKe(r)}</i>` : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t || wkOf(sel.year, i + 1).length ? '✎' : ''}</small></button>`; }).join('')}</div>`;
   const KM = keyMonths(sel.year, sh); if (KM.length) h += `<details class="evdet"><summary>這一年的重點月份（${KM.length} 個）</summary>${KM.map(k => `<div class="kmr"><button data-mo="${k.m}" class="v${[0, 1, 3][k.level]}">${MONTHS[k.m - 1]}月</button><span><b>${k.txt}</b>${k.list.map(x => `<br>・${x}`).join('')}</span></div>`).join('')}</details>`;
   if (!sel.month) h += '<div class="muted">點一個月份，或在上方選流月。</div>';
   else { const f = F[sel.month - 1], T = SC.monthTitle(chart, sel.year, sel.month, sh);
@@ -10491,37 +10491,57 @@ function renderMonth() {
       <div class="mt"><div class="mth">${T.head}</div>${T.hits.length ? `<div class="mtw${T.all ? ' hot' : ''}">命遷疊到${T.hits.join('、')}，流月${T.hits.join('、')}線也有引動：${T.all ? '這個月要多注意' : '要注意'}</div>` : ''}${T.rows.map(r => `<div>流月${r.line}線有<b>${r.kinds.join('、')}</b>引動<small class="muted">（${r.list.join('、')}）</small></div>`).join('') || '<div class="muted">這個月六條線都沒有引動。</div>'}</div>
       ${f.marks.length || f.good.length ? `<details class="evdet"><summary>其他流月跡象（${f.marks.length + f.good.length} 個）</summary>${[...f.marks, ...f.good].map(x => `<div>・${x}</div>`).join('')}</details>` : ''}
       <div class="muted">四張卡用來解釋，不用來預測。</div>${topicCards(sel.year, sel.month, sh)}
-      <div class="say"><b>這個月實際狀況</b><small class="muted">（記一句，之後拿來回測）</small><br><textarea id="mnote" rows="2" style="width:100%" placeholder="例如：有吵架、多花一筆錢、身體比較累">${(cur?.mNotes?.[sel.year + '-' + sel.month]?.t || '').replace(/</g, '&lt;')}</textarea><button data-mnote="1">存</button></div>
+      ${weekHtml(sel.year, sel.month)}
+      <div class="say"><b>月總結</b><small class="muted">（月初把上面四週整理成一句，之後拿來回測）</small><br><textarea id="mnote" rows="2" style="width:100%" placeholder="例如：有吵架、多花一筆錢、身體比較累">${esc(cur?.mNotes?.[sel.year + '-' + sel.month]?.t || '')}</textarea><button data-mnote="1">存</button></div>
       </div>`; }
   h += `<details class="how"><summary>怎麼看</summary><div class="muted lines">最上面＝流月命遷疊到流年、大限的哪條線，再列流月哪條線有引動：同一條線（本宮加對宮，本命、大限、流年、流月合算）有兩顆以上擎羊＝雙羊，陀羅＝雙陀，化忌＝雙忌；不同的煞忌合起來兩顆以上＝多煞忌。命遷疊到的兩條線（流年、大限），流月同名的線也都有引動＝這個月要多注意；只有一條＝要注意。
 其他流月跡象＝這個月成立的流月條件（跟事件頁「流月 ✓」同一套），大多是「流月命宮走進流年有狀況的那條線」。
-紅格（跡象多）＝這些跡象同時對到 4 類以上事件；黃格＝血光（流月父疾線有流年或流月羊陀，加流年鸞喜），或簽約（流月天相或文昌化忌進流月命遷線）。綠字＝流年化祿或化科進流月命遷線。✎＝記過實際狀況。
+紅格（跡象多）＝這些跡象同時對到 4 類以上事件；黃格＝血光（流月父疾線有流年或流月羊陀，加流年鸞喜），或簽約（流月天相或文昌化忌進流月命遷線）。綠字＝流年化祿或化科進流月命遷線。✎＝有每週記事或月總結。
 回測（12/5，24 件有月份的事件）：紅格 2.16 倍、血光 1.98 倍、綠字喜事月 2.03 倍、簽約 6.31 倍（只中 2 件）。樣本小，當提醒看。</div></details>`;
   el.innerHTML = h;
 }
+// 每週記事（昆鴻 12/9）：隨時記，存下記錄時間，依日期歸到農曆哪個月、第幾週（初一～初七第一週…廿二以後第四週）；月初再整理成月總結（mNotes）
+const esc = t => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+function weekOf(d) { const f = L.flowDate(new Date(d + 'T12:00')); return { y: f.year, m: f.month, w: f.leap ? (f.day > 15 ? 1 : 4) : Math.min(4, Math.ceil(f.day / 7)) }; } // 閏月：前半併進上個月第四週、後半算下個月第一週
+const wkOf = (y, m) => Object.entries(cur?.wNotes || {}).filter(([, n]) => !n.del && n.y === y && n.m === m).sort((a, b) => a[1].d.localeCompare(b[1].d) || a[1].u - b[1].u);
+const ymd = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function weekHtml(y, m) {
+  const ns = wkOf(y, m), hm = u => new Date(u).toTimeString().slice(0, 5), md = d => d.slice(5).split('-').map(Number).join('/');
+  return `<div class="say wk"><b>每週記事</b><small class="muted">（有發生什麼就記，日期換算成農曆，自動歸到那個月、第幾週）</small>
+    ${['一', '二', '三', '四'].map((c, i) => { const w = ns.filter(([, n]) => n.w === i + 1); return `<div class="wkw"><b>第${c}週</b>${w.map(([k, n]) => `<div class="wkn"><small>${md(n.d)}（${hm(n.u)} 記）</small>${esc(n.t)}<button class="x" data-wdel="${k}" aria-label="刪除">✕</button></div>`).join('') || '<span class="muted">　還沒記</span>'}</div>`; }).join('')}
+    <div class="wkin"><input type="date" id="wdate" value="${ymd(Date.now())}"><textarea id="wnote" rows="2" placeholder="例如：跟同事有點摩擦、牙齒痛、多花一筆修車錢"></textarea><button data-wnote="1">記下</button></div></div>`;
+}
+$('#month').addEventListener('click', e => {
+  const xb = e.target.closest('[data-wdel]'), del = xb?.dataset.wdel;
+  if (xb && !xb.dataset.arm) { xb.dataset.arm = 1; xb.textContent = '確定刪除'; return; } // 點兩下才刪，免得誤觸
+  if (del && cur?.wNotes?.[del]) { cur.wNotes = { ...cur.wNotes, [del]: { ...cur.wNotes[del], del: true, u: Date.now() } }; cur.u = Date.now(); store.set('zw-people', people); renderMonth(); renderMnr(); return; }
+  if (e.target.closest('[data-wnote]')) { const t = $('#wnote').value.trim(), d = $('#wdate').value; if (!cur || !t || !d) return;
+    const k = String(Date.now()); cur.wNotes = { ...(cur.wNotes || {}), [k]: { d, ...weekOf(d), t, u: +k } }; cur.u = +k; store.set('zw-people', people); renderMonth(); renderMnr(); return; }
+});
 $('#month').addEventListener('click', e => { if (e.target.closest('[data-mnote]')) { if (!cur) return; const k = sel.year + '-' + sel.month, t = $('#mnote').value.trim();
   cur.mNotes = { ...(cur.mNotes || {}), [k]: { t, u: Date.now() } }; cur.u = Date.now(); store.set('zw-people', people); renderMonth(); renderMnr(); return; }
   const b = e.target.closest('[data-mo]'); if (!b) return; const m = +b.dataset.mo; sel.month = sel.month === m ? null : m; sel.day = null; sel.date = null; render(); });
-// 月底提醒記「這個月實際狀況」（昆鴻 12/7）：農曆 27 日起提醒當月，初七前提醒上個月；只提醒分類「自己」的命主
+// 記事提醒（昆鴻 12/7、12/9 改）：月初（初一～初七）整理上個月四週的月總結；平常這週還沒記，從這週第五天起提醒。只提醒分類「自己」的命主
 function noteDue() {
-  const t = L.flowDate(new Date()); let { year: y, month: m } = t;
-  if (t.day <= 7) { if (--m < 1) { m = 12; y--; } } else if (t.day < 27) return null;
-  const p = people.find(q => q.tag === '自己'), k = `${y}-${m}`;
-  return p && !p.mNotes?.[k]?.t && store.get('zw-mnskip', '') !== k ? { p, y, m, k } : null;
+  const t = L.flowDate(new Date()), p = people.find(q => q.tag === '自己'); if (!p) return null;
+  let { year: y, month: m } = t;
+  if (t.day <= 7) { if (--m < 1) { m = 12; y--; } const k = `${y}-${m}`; if (!p.mNotes?.[k]?.t && store.get('zw-mnskip', '') !== k) return { p, y, m, k, sum: true }; }
+  const w = weekOf(ymd(Date.now())), k = `${w.y}-${w.m}-w${w.w}`;
+  return (t.day - 1) % 7 >= 4 && !Object.values(p.wNotes || {}).some(n => !n.del && n.y === w.y && n.m === w.m && n.w === w.w) && store.get('zw-mnskip', '') !== k ? { p, y: w.y, m: w.m, k, wk: w.w } : null;
 }
 // 頂部三種提醒併成一條（昆鴻 12/7），點開才看內容
 function renderRem() {
   const on = ['#bk', '#mnr', '#nx'].map($).filter(x => !x.hidden); $('#rem').hidden = !on.length; $('#remt').textContent = '提醒：' + on.map(x => x.dataset.rem).join('、');
 }
 function renderMnr() {
-  const d = noteDue(); $('#mnr').hidden = !d; if (d) $('#mnr').dataset.rem = `${MONTHS[d.m - 1]}月還沒記`;
-  if (d) $('#mnr').innerHTML = `農曆${MONTHS[d.m - 1]}月還沒記「實際狀況」。<button data-mngo>去記</button><button data-mnskip>這次不用</button>`;
+  const d = noteDue(); $('#mnr').hidden = !d; if (d) $('#mnr').dataset.rem = d.sum ? `${MONTHS[d.m - 1]}月還沒總結` : '這週還沒記';
+  if (d) $('#mnr').innerHTML = `${d.sum ? `月初了，把農曆${MONTHS[d.m - 1]}月四週的記事整理成月總結。` : `這週（${MONTHS[d.m - 1]}月第${'一二三四'[d.wk - 1]}週）還沒記事。`}<button data-mngo>去記</button><button data-mnskip>這次不用</button>`;
   renderRem();
 }
 $('#mnr').addEventListener('click', e => {
   const d = noteDue(); if (!d) return renderMnr();
   if (e.target.closest('[data-mnskip]')) { store.set('zw-mnskip', d.k); renderMnr(); }
-  if (e.target.closest('[data-mngo]')) { load(d.p.id); const a = new Date(), dx = L.daxianAt(chart, L.shiSui(chart, a)); Object.assign(sel, { dx: dx ? dx.k : 'tong', year: d.y, month: d.m, day: null, date: null }); render(); setTab('month'); $('#mnote').scrollIntoView({ block: 'center' }); $('#mnote').focus(); }
+  if (e.target.closest('[data-mngo]')) { load(d.p.id); const a = new Date(), dx = L.daxianAt(chart, L.shiSui(chart, a)); Object.assign(sel, { dx: dx ? dx.k : 'tong', year: d.y, month: d.m, day: null, date: null }); render(); setTab('month'); const f = d.sum ? '#mnote' : '#wnote'; $(f).scrollIntoView({ block: 'center' }); $(f).focus(); }
 });
 // 備份提醒（昆鴻 11/27）：沒開雲端同步時，資料只在這支手機，改過又超過 7 天沒匯出就提醒
 function renderBk() {
@@ -11339,8 +11359,8 @@ function mergePeople(A, B) {
     const evDel = [...new Set([...(w.evDel || []), ...(l.evDel || [])])];
     const ev = new Map([...(l.events || []), ...(w.events || [])].map(e => [evKey(e), e]));
     const events = [...ev.values()].filter(e => !evDel.includes(evKey(e))).sort((a, b) => a.date.localeCompare(b.date));
-    const mNotes = { ...(l.mNotes || {}) }; for (const [k, v] of Object.entries(w.mNotes || {})) if (!mNotes[k] || v.u >= mNotes[k].u) mNotes[k] = v; // 每月實際狀況逐月取新的
-    m.set(p.id, { ...w, ...(events.length || w.events ? { events } : {}), ...(evDel.length ? { evDel } : {}), ...(Object.keys(mNotes).length ? { mNotes } : {}) });
+    const newer = f => { const o = { ...(l[f] || {}) }; for (const [k, v] of Object.entries(w[f] || {})) if (!o[k] || v.u >= o[k].u) o[k] = v; return Object.keys(o).length ? { [f]: o } : {}; }; // 月總結、每週記事逐筆取新的（刪除也是一筆）
+    m.set(p.id, { ...w, ...(events.length || w.events ? { events } : {}), ...(evDel.length ? { evDel } : {}), ...newer('mNotes'), ...newer('wNotes') });
   }
   return { people: [...m.values()].filter(p => !(del[p.id] >= (p.u || 0))), deleted: del };
 }
