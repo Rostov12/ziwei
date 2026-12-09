@@ -10513,13 +10513,17 @@ const ymd = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.
 // 記事對答案（昆鴻 12/9）：勾的方面主看哪條線，對照這個月標題列出的引動線。只對答案，不改判斷
 // 主看＋兼看（昆鴻 12/10：工作要兼看財福、錢要兼看子田，不是固定只看一條）。出處：感情、錢、身體、文書用 NOTE_EV 的 main／see；
 // 工作＝進階07（收入看財帛、外派搬遷看田宅遷移、離職合約看疾厄、挖角小人看僕役遷移）；人際＝〈兄僕線〉兄僕、遷移一起看＋進階07 小人；房子＝進階07 搬遷看田宅遷移、〈財福線〉子田是財庫
-const TAG_LINE = { 感情: [['夫官'], ['子田', '命遷', '父疾']], 錢: [['財福'], ['子田', '夫官', '命遷', '兄友', '父疾']], 工作: [['夫官'], ['財福', '子田', '父疾', '命遷', '兄友']],
-  身體: [['父疾'], ['命遷', '子田']], 人際: [['兄友'], ['命遷']], 家人: [['兄友', '子田', '父疾'], []], 房子: [['子田'], ['命遷', '財福']], 文書: [['父疾'], ['命遷', '夫官']] };
-const tagHit = (T, tg) => tg.map(t => { const on = ls => ls.filter(l => T.rows.some(r => r.line === l)); return [t, on(TAG_LINE[t][0]), on(TAG_LINE[t][1])]; });
-const tagSay = ([t, h, s]) => `${t}：${h.length ? `主看${h.join('、')}線有引動` : `主看${TAG_LINE[t][0].join('、')}線沒引動`}${s.length ? `，兼看${s.join('、')}線有` : ''}`;
+// 昆鴻 12/10：主看的線有問題，才去看其他也有問題的線，交集起來推是哪種狀況。兼看＝[線, 一起有引動時偏向的狀況]
+const TAG_LINE = { 感情: [['夫官'], [['子田', '家庭、房子財產'], ['命遷', '自己想不想'], ['父疾', '辦離婚的官非']]],
+  錢: [['財福'], [['子田', '存不存得住，或不是自己造成的破財'], ['夫官', '工作帶來的錢'], ['命遷', '自己或在外面造成的'], ['兄友', '合夥、朋友的錢'], ['父疾', '錢的糾紛變官非']]],
+  工作: [['夫官'], [['財福', '收入'], ['子田', '外派、搬遷、合夥'], ['父疾', '離職牽涉合約'], ['命遷', '挖角、在外的人'], ['兄友', '同事、小人']]],
+  身體: [['父疾'], [['命遷', '看是哪個臟器'], ['子田', '意外在家外面，女生看婦科']]], 人際: [['兄友'], [['命遷', '在外面的人']]],
+  家人: [['兄友', '子田', '父疾'], []], 房子: [['子田'], [['命遷', '搬遷'], ['財福', '錢']]], 文書: [['父疾'], [['命遷', '自己和外面的人'], ['夫官', '工作和感情']]] };
+const tagHit = (T, tg) => tg.map(t => { const on = l => T.rows.some(r => r.line === l), h = TAG_LINE[t][0].filter(on); return [t, h, h.length ? TAG_LINE[t][1].filter(([l]) => on(l)) : []]; });
+const tagSay = ([t, h, s]) => `${t}：${h.length ? `主看${h.join('、')}線有引動${s.length ? `，一起有引動的：${s.map(([l, w]) => `${l}（${w}）`).join('、')}` : ''}` : `主看${TAG_LINE[t][0].join('、')}線沒引動`}`;
 function weekHtml(y, m, T) {
   const ns = wkOf(y, m), hm = u => new Date(u).toTimeString().slice(0, 5), md = d => d.slice(5).split('-').map(Number).join('/');
-  return `<div class="say wk"><b>每週記事</b><small class="muted">（有發生什麼就記，日期換算成農曆，自動歸到那個月、第幾週）</small>${(tg => tg.length ? `<div class="wkans">對答案：${tg.length} 筆有勾方面，${tg.filter(([, n]) => tagHit(T, n.tg).some(([, h]) => h.length)).length} 筆主看的線有引動，${tg.filter(([, n]) => tagHit(T, n.tg).every(([, h]) => !h.length) && tagHit(T, n.tg).some(([, , x]) => x.length)).length} 筆只有兼看的線有引動。這個月 6 條線有 ${T.rows.length} 條引動。引動是提醒這時候要多注意，不是一定會發生；有引動卻沒記到，也可能是忘了，或沒什麼感覺。</div>` : '')(ns.filter(([, n]) => n.tg?.length))}
+  return `<div class="say wk"><b>每週記事</b><small class="muted">（有發生什麼就記，日期換算成農曆，自動歸到那個月、第幾週）</small>${(tg => tg.length ? `<div class="wkans">對答案：${tg.length} 筆有勾方面，${tg.filter(([, n]) => tagHit(T, n.tg).some(([, h]) => h.length)).length} 筆主看的線有引動。這個月 6 條線有 ${T.rows.length} 條引動。引動是提醒這時候要多注意，不是一定會發生；有引動卻沒記到，也可能是忘了，或沒什麼感覺。</div>` : '')(ns.filter(([, n]) => n.tg?.length))}
     ${['一', '二', '三', '四'].map((c, i) => { const w = ns.filter(([, n]) => n.w === i + 1); return `<div class="wkw"><b>第${c}週</b>${w.map(([k, n]) => `<div class="wkn${k === lastW ? ' wkok' : ''}"><small>${md(n.d)}（${hm(n.u)} 記）</small>${n.tg?.length ? `<small class="wtgs">${n.tg.join('、')}</small>` : ''}${esc(n.t)}${n.tg?.length ? `<small class="wchk">${tagHit(T, n.tg).map(tagSay).join('；')}</small>` : ''}<button class="x" data-wdel="${k}" aria-label="刪除">✕</button></div>`).join('') || '<span class="muted">　還沒記</span>'}</div>`; }).join('')}
     ${lastW && cur?.wNotes?.[lastW] && !cur.wNotes[lastW].del ? (n => `<div class="wksv">已記下：${n.d.slice(5).split('-').map(Number).join('/')}，農曆${MONTHS[n.m - 1]}月第${'一二三四'[n.w - 1]}週</div>`)(cur.wNotes[lastW]) : ''}
     <div class="wkin"><input type="date" id="wdate" value="${ymd(Date.now())}"><textarea id="wnote" rows="2" placeholder="例如：跟同事有點摩擦、牙齒痛、多花一筆修車錢"></textarea><div class="wtg"><small class="muted">哪方面（可複選）：</small>${W_TAG.map(t => `<label><input type="checkbox" value="${t}">${t}</label>`).join('')}</div><button data-wnote="1">記下</button></div></div>`;
