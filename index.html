@@ -11175,7 +11175,7 @@ function topicCards(y, m, shift) {
     const { top, ms, mains } = dieCore(b, rows, m), fly = t.find(x => x.includes('命宮干'))?.match(/）(.+)化忌/)[1], hit = yr.find(x => x.b === b);
     return `<div class="dg tc"><div class="kh">${i + 1}. ${t.join('＋')}</div>${hit ? `<div class="tchit">接到今年主題：${hit.t.join('、')}</div>` : ''}
       <div><b>${b}宮</b>：${rows.map(r => r.join('')).join('＝')}</div><div>這一格：${mains}${ms.length || fly ? `；${[...ms, ...(fly ? ['命宮干飛入化忌'] : [])].join('、')}` : ''}</div>${t.some(x => x.endsWith('化忌')) ? `<div>沖${rows.map(([l, n]) => l + OPP[n]).join('＝')}</div>` : ''}
-      ${top.length ? `<div class="tci">交集　${dieX(rows, top[0])}</div>${dsHtml(b, top[0][0], new Set(), m, fly)}${top.length > 1 ? `<details class="evdet"><summary>其他交集：${top.slice(1).map(x => x[0]).join('、')}</summary>${top.slice(1).map(x => `<div class="tcx">${dieX(rows, x)}</div>`).join('')}</details>` : ''}` : '<div class="tci">幾層之間沒有共同主題，各層分開看。</div>'}
+      ${top.length ? `<div class="tci">交集　${dieX(rows, top[0])}</div><details class="evdet"><summary>這格的星曜說明</summary>${dsHtml(b, top[0][0], new Set(), m, fly)}</details>${top.length > 1 ? `<details class="evdet"><summary>其他交集：${top.slice(1).map(x => x[0]).join('、')}</summary>${top.slice(1).map(x => `<div class="tcx">${dieX(rows, x)}</div>`).join('')}</details>` : ''}` : '<div class="tci">幾層之間沒有共同主題，各層分開看。</div>'}
       <button class="tcgo" data-gong="${b}">看${b}宮完整疊宮</button></div>`; }).join('');
 }
 const topicTxt = (y, m, shift) => SC.keyPoints(chart, y, m, shift).map(({ b, t, rows }) => { const { top, ms, mains } = dieCore(b, rows, m); return `\n・${t.join('＋')}｜${b}宮：${rows.map(r => r.join('')).join('＝')}｜${[mains, ...ms].join('、')}${top.length ? `｜交集：${top.map(x => x[0]).join('、')}` : ''}`; }).join('');
