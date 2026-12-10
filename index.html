@@ -8765,7 +8765,7 @@ dialog::backdrop { background: #0007; }
     <button value="ov">家人總覽</button><button value="hp">合盤</button>
     <button value="cat">命例分類</button><button value="cal">萬年曆</button>
     <button value="rect">時辰校正</button><button value="png">存成圖片</button>
-    <button value="sr">星曜參考</button><button value="pr">宮位參考</button></div>
+    <button value="cv">客人覺察圖</button><button value="sr">星曜參考</button><button value="pr">宮位參考</button></div>
     <small>目前命主</small><div class="mg"><button value="edit">編輯</button><button value="del">刪除</button></div>
     <small>資料與設定</small><div class="mg">
     <button value="sync" id="syncbtn">雲端同步</button><button value="syncset">同步設定</button>
@@ -10591,10 +10591,45 @@ async function savePng() {
 }
 const loadH2C = () => window.html2canvas ? Promise.resolve() : new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js'; sc.onload = ok; sc.onerror = bad; document.head.appendChild(sc); });
 async function shareBlob(blob, name) {
-  const file = new File([blob], name, { type: 'image/png' });
+  const file = new File([blob], name, { type: blob.type || 'image/png' });
   if (navigator.canShare?.({ files: [file] })) await navigator.share({ files: [file] });
   else { const l = document.createElement('a'); l.href = URL.createObjectURL(blob); l.download = name; l.click(); }
 }
+// 客人覺察圖（昆鴻 12/10，借鏡 EverWonder）：匯出一份唯讀網頁給客人，點宮位看意思；只放本命＋選到的那一年的提醒，資料全用 App 裡有出處的那一份
+function clientHtml() {
+  const OPPB = b => B[(B.indexOf(b) + 6) % 12], age = (sel.year || L.lunarOf(new Date()).year) - L.birthSolar(chart).getFullYear();
+  const huaTxt = (n, h) => STAR_MORE[n]?.化.find(t => t.startsWith('化' + h))?.slice(3) || SC.KIND_SAY[h === '祿' ? '化祿' : h];
+  const pals = chart.palaces.map(p => {
+    const st = p.stars.filter(x => ['main', 'aux', 'sha'].includes(x.type) || ['地空', '地劫'].includes(x.name)), mains = st.filter(x => x.type === 'main');
+    const means = PAL_MEAN[p.name].filter(([, , k]) => k !== 'yun' && !(k && SKIP[k](cur, age))).map(x => x[0]);
+    const say = [...mains.map(x => `${x.name}（化氣${SC.STAR_REF[x.name].hq}）：${STAR_MORE[x.name].性}${x.sihua ? `。生年化${x.sihua}：${huaTxt(x.name, x.sihua)}` : ''}`),
+      ...(mains.length ? [] : [`這一宮沒有主星，看的時候連對宮（${chart.palaces[B.indexOf(OPPB(p.branch))].name}）的星一起看`]),
+      ...st.filter(x => x.type !== 'main').map(x => { const k = { 祿存: '祿存', 擎羊: '羊', 陀羅: '陀', 火星: '火', 鈴星: '鈴', 地空: '空劫', 地劫: '空劫' }[x.name]; const t = k ? SC.KIND_SAY[k] : SC.STAR_REF[x.name]?.def; return t ? `${x.name}：${t}${x.sihua ? `。生年化${x.sihua}：${SC.KIND_SAY[x.sihua === '祿' ? '化祿' : x.sihua]}` : ''}` : ''; }).filter(Boolean)];
+    return { b: p.branch, n: p.name, pos: POS[p.branch], st: st.map(x => [x.name, x.sihua || '', x.type]), means, say };
+  });
+  const y = sel.year, yr = y ? condGrp(y, 0).filter(g => g[1][0].lv).map(([g, rs]) => [g, rs.map(r => `${r.name}：${r.say}`)]) : [];
+  const D = JSON.stringify({ pals, yr }).replace(/</g, '\\u003c');
+  return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(cur.name)}的覺察圖</title><style>
+body{margin:0;font-family:system-ui,"PingFang TC","Noto Sans TC",sans-serif;background:#f7f4ee;color:#2b2a27;line-height:1.7}main{max-width:720px;margin:auto;padding:16px}h1{font-size:22px;margin:8px 0 2px}.mut{color:#7a756c;font-size:13px}
+.g{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;margin:14px 0}.c{background:#fff;border:1px solid #ddd5c8;border-radius:6px;padding:4px;min-height:74px;font-size:12px;text-align:left;font:inherit;font-size:12px;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between}
+.c.on{outline:2px solid #8a6d3b}.c .m{color:#9c2f2f;font-weight:700}.c .x{color:#555}.c .s{color:#666}.c .h{background:#9c2f2f;color:#fff;border-radius:3px;padding:0 2px;margin-left:1px;font-size:10px}.c .f{color:#8a6d3b;font-weight:700}
+.ct{grid-row:2/4;grid-column:2/4;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;font-size:12px;color:#7a756c;padding:6px}.ct b{color:#2b2a27;font-size:15px}
+.p{background:#fff;border:1px solid #ddd5c8;border-radius:10px;padding:14px}.p h2{margin:0 0 6px;font-size:19px}.p h3{font-size:14px;color:#8a6d3b;margin:12px 0 4px}.p ul{margin:0;padding-left:20px}.y{margin-top:18px}.y b{color:#8a6d3b}
+@media (prefers-color-scheme:dark){body{background:#1d1c1a;color:#ece7de}.c,.p{background:#2a2825;border-color:#4a463f}.c .x,.c .s,.mut,.ct{color:#b9b2a6}.ct b{color:#ece7de}}
+</style></head><body><main><h1>${esc(cur.name)}的命盤覺察圖</h1><div class="mut">國曆 ${cur.y}-${cur.m}-${cur.d}　${chart.yinYang}　${chart.bureau.name}　點任一宮，看這一宮的意思</div>
+<div class="g" id="g"><div class="ct"><b>看見自己的樣子</b><div>看盤是提醒可能遇上的事，不是斷定一定會發生</div><div>知道自己的習慣，才有選擇</div></div></div><div class="p" id="p"></div>
+${yr.length ? `<div class="y p"><h2>${y} 年要留意的事</h2><div class="mut">提醒可能遇上的，不是一定會發生。</div>${yr.map(([g, ts]) => `<h3>${g}</h3><ul>${ts.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`).join('')}</div>` : ''}
+<p class="mut">只列出跟這份覺察有關的星曜，不是完整排盤。</p></main><script>
+const D=${D},g=document.getElementById('g'),p=document.getElementById('p'),e=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+for(const d of D.pals){const b=document.createElement('button');b.className='c';b.dataset.b=d.b;b.style.gridRow=d.pos[0];b.style.gridColumn=d.pos[1];
+b.innerHTML='<div>'+d.st.map(([n,h,t])=>'<span class="'+(t==='main'?'m':t==='aux'?'x':'s')+'">'+n+(h?'<span class="h">'+h+'</span>':'')+'</span>').join(' ')+'</div><div class="f">'+d.n+' '+d.b+'</div>';b.onclick=()=>show(d.b);g.append(b)}
+function show(k){const d=D.pals.find(x=>x.b===k);g.querySelectorAll('.c').forEach(x=>x.classList.toggle('on',x.dataset.b===k));
+p.innerHTML='<h2>'+d.n+'｜'+d.b+'</h2><h3>這一宮看什麼</h3><ul>'+d.means.map(t=>'<li>'+e(t)+'</li>').join('')+'</ul><h3>這一宮的星</h3><ul>'+d.say.map(t=>'<li>'+e(t)+'</li>').join('')+'</ul>'}
+show(D.pals.find(x=>x.n==='命宮').b);
+<\/script><script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</body></html>`;
+}
+async function saveClient() { if (chart) await shareBlob(new Blob([clientHtml()], { type: 'text/html' }), `${cur.name}_覺察圖.html`.replace(/[\\/:*?"<>|]/g, '')).catch(e => { if (e?.name !== 'AbortError') alert('匯出失敗'); }); }
 async function saveOvPng() {
   try {
     await loadH2C();
@@ -11347,6 +11382,7 @@ $('#menu').addEventListener('close', () => {
     store.set('zw-backup', Date.now()); renderBk();
   }
   if (v === 'png') savePng();
+  if (v === 'cv') saveClient();
   if (v === 'import') $('#file').click();
   if (v === 'sync') syncNow(false);
   if (v === 'syncset') syncSetup();
@@ -11475,6 +11511,5 @@ const th = store.get('zw-theme', null); if (th) document.documentElement.dataset
 load(store.get('zw-last', null) && people.some(p => p.id === store.get('zw-last')) ? store.get('zw-last') : people[0]?.id);
 setSyncTxt(store.get('zw-sync', null)?.tok ? '已設定' : '未設定'); syncNow(true);
 </script>
-<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
