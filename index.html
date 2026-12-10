@@ -10607,7 +10607,13 @@ function clientHtml() {
       ...st.filter(x => x.type !== 'main').map(x => { const k = { 祿存: '祿存', 擎羊: '羊', 陀羅: '陀', 火星: '火', 鈴星: '鈴', 地空: '空劫', 地劫: '空劫' }[x.name]; const t = k ? SC.KIND_SAY[k] : SC.STAR_REF[x.name]?.def; return t ? `${x.name}：${t}${x.sihua ? `。生年化${x.sihua}：${SC.KIND_SAY[x.sihua === '祿' ? '化祿' : x.sihua]}` : ''}` : ''; }).filter(Boolean)];
     return { b: p.branch, n: p.name, pos: POS[p.branch], st: st.map(x => [x.name, x.sihua || '', x.type]), means, say };
   });
-  const y = sel.year, yr = y ? condGrp(y, 0).filter(g => g[1][0].lv).map(([g, rs]) => [g, rs.map(r => `${r.name}：${r.say}`)]) : [];
+  // 客人版說法溫和一點（昆鴻 12/10：不賣恐懼），只換字、不改判斷
+  const SOFT = [['；有動刀的跡象', '；今年可以安排一次健康檢查'], ['；有見血的跡象', '；運動、做家事也多留意'], ['身體容易有狀況，不舒服早點檢查', '多照顧身體，不舒服早點看醫生'],
+    ['有對象的話，感情容易有變動，大事別在氣頭上決定', '感情上多溝通，大事別在氣頭上決定'], ['有對象的話，容易吵架，但不一定會分', '跟另一半多一點耐心，有話好好說'],
+    ['自己花錯、投資失利', '自己花錢、投資前多想一下'], ['車子壞掉、合夥糾紛這類意外的支出', '預留一筆意外支出'], ['出門、開車騎車多小心', '出門、開車騎車放慢一點'],
+    [/^受傷：/, '出門安全：'], [/^破財：/, '花錢：'], [/^感情變動：/, '感情：'], [/^是非文書：/, '合約文書：'], [/^(賺錢：)[^：]*：/, '\$1']];
+  const soft = t => SOFT.reduce((x, [a, b]) => x.replace(a, b), t), GN = { 有跡象: '稍微留意' };
+  const y = sel.year, yr = y ? condGrp(y, 0).filter(g => g[1][0].lv).map(([g, rs]) => [GN[g] || g, rs.map(r => soft(`${r.name}：${r.say}`))]) : [];
   const D = JSON.stringify({ pals, yr }).replace(/</g, '\\u003c');
   return `<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(cur.name)}的覺察圖</title><style>
 body{margin:0;font-family:system-ui,"PingFang TC","Noto Sans TC",sans-serif;background:#f7f4ee;color:#2b2a27;line-height:1.7}main{max-width:720px;margin:auto;padding:16px}h1{font-size:22px;margin:8px 0 2px}.mut{color:#7a756c;font-size:13px}
