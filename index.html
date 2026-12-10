@@ -10632,8 +10632,7 @@ b.innerHTML='<div>'+d.st.map(([n,h,t])=>'<span class="'+(t==='main'?'m':t==='aux
 function show(k){const d=D.pals.find(x=>x.b===k);g.querySelectorAll('.c').forEach(x=>x.classList.toggle('on',x.dataset.b===k));
 p.innerHTML='<h2>'+d.n+'｜'+d.b+'</h2><h3>這一宮看什麼</h3><ul>'+d.means.map(t=>'<li>'+e(t)+'</li>').join('')+'</ul><h3>這一宮的星</h3><ul>'+d.say.map(t=>'<li>'+e(t)+'</li>').join('')+'</ul>'}
 show(D.pals.find(x=>x.n==='命宮').b);
-<\/script><script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
-</body></html>`;
+<\/script><\/body></html>`;
 }
 async function saveClient() { if (chart) await shareBlob(new Blob([clientHtml()], { type: 'text/html' }), `${cur.name}_覺察圖.html`.replace(/[\\/:*?"<>|]/g, '')).catch(e => { if (e?.name !== 'AbortError') alert('匯出失敗'); }); }
 async function saveOvPng() {
@@ -11517,5 +11516,6 @@ const th = store.get('zw-theme', null); if (th) document.documentElement.dataset
 load(store.get('zw-last', null) && people.some(p => p.id === store.get('zw-last')) ? store.get('zw-last') : people[0]?.id);
 setSyncTxt(store.get('zw-sync', null)?.tok ? '已設定' : '未設定'); syncNow(true);
 </script>
+<script>if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
 </body>
 </html>
