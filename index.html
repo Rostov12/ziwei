@@ -9480,7 +9480,7 @@ function yearGood(chart, year, opts = {}) {
     const sha = on([yAt('子女'), yAt('田宅')], ['羊', '陀', '火鈴']).length;
     // 昆鴻 12/3：子田線的祿、鸞喜也代表出遠門、存到錢、家有喜事、對小孩好，不只生子；筆記「要不要生小孩看妻子的盤」
     const male = chart.input.gender === 'M';
-    good.push(['子女', `家裡有喜：可能懷孕生子，也可能是家有喜事、出遠門、存到錢、對小孩有好處${male ? '（生子看太太的盤較準）' : ''}${sha ? '（子田有煞，若懷孕要多留意、好好安胎）' : ''}`, '懷孕生子', strong ? 1 : 2]);
+    good.push(['子女', `家裡有喜：可能懷孕生子，也可能是出遠門、存到錢、對小孩有好處${male ? '（生子看太太的盤較準）' : ''}${sha ? '（子田有煞，若懷孕要多留意、好好安胎）' : ''}`, '懷孕生子', strong ? 1 : 2]);
   }
   if (on(zt, ['羊', '陀', '火鈴', '忌']).length && (on(zt, ['祿']).length || zt.includes(yh.權)))
     good.push(['家', `有買房（貸款）的跡象${on(zt, ['陀']).length ? '；有陀羅，選房容易選錯，多比較' : ''}`, '買房', 2]);
@@ -9511,7 +9511,7 @@ function moneyWay(chart, shift = 0) {
   let ms = chart.palaces[bi(b)].stars.filter(x => x.type === 'main').map(x => x.name), borrow = false;
   if (!ms.length) { ms = chart.palaces[bi(L.opposite(b))].stars.filter(x => x.type === 'main').map(x => x.name); borrow = true; }
   const st = chart.palaces[bi(b)].stars, plus = st.some(x => x.name === '祿存' || x.sihua === '祿') ? '財帛有祿，賺錢能力加分。' : '';
-  const rich = ms.some(n => ['武曲', '天府', '太陰'].includes(n)) ? '財帛有財星，本身就比較會賺錢。' : '';
+  const rich = !borrow && ms.some(n => ['武曲', '天府', '太陰'].includes(n)) ? '財帛有財星，本身就比較會賺錢。' : '';
   return { stars: ms.join(''), borrow, text: ms.map(n => MONEY[n]).filter(Boolean).join('；') + '。' + rich + plus };
 }
 
@@ -9550,9 +9550,10 @@ function loanTxt(chart, year, shift = 0) {
   const lu = L.starBranch(chart, SIHUA_TABLE[chart.palaces[bi(fb)].stem].祿), zt = [...line(ctx.ys.branch, '子女'), ...line(ctx.chart.mingBranch, '子女')];
   const n = k => ctx.marks.filter(x => x.b === fb && x.k === k && x.lay !== '月').length, sha = n('羊') + n('陀') + n('火鈴') + n('忌');
   const gui = st.filter(x => ['天梁', '左輔', '右弼', '天魁', '天鉞'].includes(x)), bank = st.filter(x => ['破軍', '天相', '廉貞', '天府', '太陽'].includes(x));
-  const borrow = sha >= 2 ? `流年財帛煞忌多（${sha} 顆）：借得到也不好還，不建議借。`
-    : zt.includes(lu) ? '流年財帛化祿進子田：今年借得到錢。' : gui.length ? `流年財帛有貴人星（${gui.join('、')}）：找人借比較順。`
-    : bank.length ? `流年財帛有${bank.join('、')}：適合走銀行正式管道。` : '流年財帛沒有借貸的助力，要靠六親（看他們的盤有沒有化祿進來）。';
+  const can = zt.includes(lu) ? '流年財帛化祿進子田：今年借得到錢' : gui.length ? `流年財帛有貴人星（${gui.join('、')}）：找人借比較順`
+    : bank.length ? `流年財帛有${bank.join('、')}：適合走銀行正式管道` : '流年財帛沒有借貸的助力，要靠六親（看他們的盤有沒有化祿進來）';
+  const risk = sha >= 2 ? `流年財帛煞忌多（${sha} 顆），若真借到也要留意還款` : '';
+  const borrow = [can, risk].filter(Boolean).join('；') + '。';
   const collect = n('陀') >= 2 || (n('陀') && n('忌')) ? '借出去或該收的錢：今年容易拿不到，先寫好借據。' : n('陀') ? '借出去或該收的錢：會拖延，但不一定拿不到。' : '';
   return [borrow, collect].filter(Boolean);
 }
