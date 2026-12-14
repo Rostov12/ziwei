@@ -11228,7 +11228,7 @@ function srHtml() {
   };
   return sec('十四主星', '個性、工作、錢、精神…', mains.map(one).join('') + '<p class="muted">出處：大耕初階、進階課，夫官線、財福線、子田線與其他技巧筆記；「本事」「順的時候」「卡住的時候」是牌卡。四化只列筆記寫過的。</p>')
     + sec('雙星', '牌卡', Object.keys(SC.SENT_UP).filter(n => n.length === 4).map(n => de(n, '', ln('順的時候', SC.SENT_UP[n]) + ln('卡住的時候', SC.SENT_DN[n]))).join(''))
-    + sec('六吉星', '牌卡', aux.map(n => de(n, [R[n].def, tp(R[n])].filter(Boolean).join('・'), ln('代表的人', R[n].ppl) + ln('為什麼', R[n].why) + asp(SC.AUX_ASP[n]))).join(''))
+    + sec('六吉星', '牌卡', aux.map(n => de(n, [R[n].def, tp(R[n])].filter(Boolean).join('・'), ln('代表的人', R[n].ppl) + ln('為什麼', R[n].why) + asp(SC.AUX_ASP[n]))).join('') + '<p class="muted">其他學派看輔弼魁鉞不分性別。以下是大悅老師〈我的貴人在哪裡〉的個人讀法，不當通說：<br>・命宮有輔弼魁鉞：你為他人之貴，這輩子扮演的是貴人的角色，不是坐著等被人扶持。<br>・貴人星在遷移宮：要走出去才遇得到，貴人緣通常不在熟悉的環境裡。<br>・貴人星在官祿宮：最大的助力常是平輩夥伴，不一定是上位者。</p>')
     + sec('祿存、四化、煞星', '牌卡', Object.entries(SC.KIND_SAY).map(([k, t]) => { const n = SC.KIND_NAME[k], a = SC.AUX_ASP[k === '空劫' ? k : n]; return a ? de(n, t, asp(a)) : de(n, '', ln('意思', t)); }).join(''))
     + sec('桃花星', '', `<p>桃花就是人緣好，異性緣、人際緣都算。</p>${ln('主星', '太陰、天同、破軍、巨門、貪狼、天相（五行都屬水）')}${ln('雙星', '廉貞破軍、廉貞貪狼、廉貞天相。廉貞單獨一顆不算，它是公關星；這三組在命宮或夫妻宮，再碰到別的桃花星，容易太旺惹煩惱')}${ln('輔星', '文曲')}${ln('小星', '紅鸞、天喜、沐浴、天姚、咸池、龍池、鳳閣')}${ln('化科', '像桃花，是因為名聲被看見，參考就好，不算進桃花星')}${de('紅鸞天喜', '桃花、喜事', ln('意思', STAR_NOTE.紅鸞) + asp(SC.AUX_ASP.紅鸞天喜))}<p class="muted">大悅老師〈認識命盤中的桃花星〉、〈夫官線〉</p>`)
     + sec('小星', '', `<p class="muted">不能脫離主星、輔星單獨論斷；除了桃花星，都不算進交集。</p>${Object.entries(STAR_NOTE).filter(([n]) => !['紅鸞', '天喜'].includes(n)).map(([n, t]) => ln(n, t)).join('')}`)
