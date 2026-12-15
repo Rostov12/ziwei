@@ -9199,11 +9199,14 @@ function context(chart, year, month) {
   add(jiAt(chart, chart.lunar.yearGanZhi[0]), '忌', '本');
   const luAt = stem => L.starBranch(chart, SIHUA_TABLE[stem].祿);
   add(L.starBranch(chart, '祿存'), '祿', '本'); add(luAt(chart.lunar.yearGanZhi[0]), '祿', '本');
-  if (ds) { const d = L.daxianStars(ds); add(d.大羊, '羊', '大'); add(d.大陀, '陀', '大'); add(jiAt(chart, ds), '忌', '大'); add(d.大祿, '祿', '大'); add(luAt(ds), '祿', '大'); }
+  if (ds) { const d = L.daxianStars(ds); add(d.大羊, '羊', '大'); add(d.大陀, '陀', '大'); add(jiAt(chart, ds), '忌', '大'); add(d.大祿, '祿', '大'); add(luAt(ds), '祿', '大');
+    add(L.starBranch(chart, SIHUA_TABLE[ds].權), '權', '大'); add(L.starBranch(chart, SIHUA_TABLE[ds].科), '科', '大'); }
   const y = L.liunianStars(ys.stem, ys.branch);
   add(y.年羊, '羊', '年'); add(y.年陀, '陀', '年'); add(jiAt(chart, ys.stem), '忌', '年'); add(y.年鸞, '鸞喜', '年'); add(y.年喜, '鸞喜', '年'); add(y.年祿, '祿', '年'); add(luAt(ys.stem), '祿', '年');
+  add(L.starBranch(chart, SIHUA_TABLE[ys.stem].權), '權', '年'); add(L.starBranch(chart, SIHUA_TABLE[ys.stem].科), '科', '年');
   const m = L.liuyueStars(ms);
   add(m.月羊, '羊', '月'); add(m.月陀, '陀', '月'); add(jiAt(chart, ms), '忌', '月'); add(m.月祿, '祿', '月'); add(luAt(ms), '祿', '月');
+  add(L.starBranch(chart, SIHUA_TABLE[ms].權), '權', '月'); add(L.starBranch(chart, SIHUA_TABLE[ms].科), '科', '月');
   return { chart, year, month, ys, dx, ds, mb, ms, xx: L.xiaoxian(chart, year), marks,
     stems: { 本: chart.lunar.yearGanZhi[0], 大: ds, 年: ys.stem, 月: ms } };
 }
@@ -10142,12 +10145,12 @@ function monthTitle(chart, year, month, shift = 0) {
   const on = [month && ['年', ctx.ys.branch], ctx.dx && ['大', ctx.dx.branch], !month && ['本', ctx.chart.mingBranch]].filter(Boolean).map(([l, b]) => [l, lineOf(b, mb)]), both = [...new Set(on.map(x => x[1]))], hits = both.filter(l => rows.some(r => r.line === l));
   return { head: [month ? '流月命遷' : '流年命遷', ...on.map(x => x.join(''))].join('／'), rows, hits, all: hits.length === both.length };
 }
-// 今年／本月主題看的四個點（昆鴻 12/7 的看盤順序）：命宮 → 天干化祿 → 天干化忌 → 命宮宮干化忌。同一宮合併；month 沒給＝流年
+// 今年／本月主題看的六個點：命宮 → 天干化祿、權、科、忌 → 命宮宮干化忌。同一宮合併；month 沒給＝流年
 function keyPoints(chart, year, month, shift = 0) {
   const ctx = shiftCtx(context(chart, year, month || 1), shift), lay = month ? '流月' : '流年', base = month ? ctx.mb : ctx.ys.branch, st = month ? ctx.ms : ctx.ys.stem, ps = chart.palaces[bi(base)].stem, out = [];
   const add = (b, t) => { if (!b) return; const o = out.find(x => x.b === b); o ? o.t.push(t) : out.push({ b, t: [t] }); };
   add(base, `${lay}命宮`);
-  for (const h of ['祿', '忌']) add(L.starBranch(chart, SIHUA_TABLE[st][h]), `${lay}${SIHUA_TABLE[st][h]}化${h}`);
+  for (const h of ['祿', '權', '科', '忌']) add(L.starBranch(chart, SIHUA_TABLE[st][h]), `${lay}${SIHUA_TABLE[st][h]}化${h}`);
   add(L.starBranch(chart, SIHUA_TABLE[ps].忌), `${lay}命宮干（${ps}）${SIHUA_TABLE[ps].忌}化忌`);
   const names = [month && ['流月', ctx.mb], ['流年', ctx.ys.branch], ctx.dx && ['大限', ctx.dx.branch], ['本命', ctx.chart.mingBranch]].filter(Boolean).map(([l, b]) => [l, L.namesFrom(b)]);
   return out.map(o => ({ ...o, rows: names.map(([l, n]) => [l, n[o.b]]) })); // rows 上面＝現象，最下面本命＝原因
