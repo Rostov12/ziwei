@@ -11072,35 +11072,33 @@ $('#cat').addEventListener('click', e => {
   if (t.dataset.cat) { load(t.dataset.cat); $('#cat').close(); }
 });
 
-// 祿忌疊加表（三垣對照 12/19 第一波）：本/大/年/月四層的祿權科忌落在本命哪一宮
+// 祿忌疊加表（三垣對照 12/19 第一波）：本/大/年/月四層化祿、化權、化科、化忌落在本命哪一宮
 function renderLu() {
   if (!chart) { $('#lubody').innerHTML = '<p class="muted">請先選命主。</p>'; $('#luyear').textContent = ''; return; }
-  const sh = sel.shift || 0;
   const y = sel.year || chart.lunar.year, m = sel.month || 1;
-  const ctx = SC.shiftCtx(SC.context(chart, y, m), sh);
+  const ctx = SC.context(chart, y, m);
   const nat = L.namesFrom(chart.mingBranch);
   const LAYS = [['本', '本命'], ['大', '大限'], ['年', '流年'], ['月', '流月']];
   const KN = { 祿: '化祿', 權: '化權', 科: '化科', 忌: '化忌' };
   const KS = ['祿', '權', '科', '忌'];
-  const skip = lay => (lay === '年' && !sel.year) || (lay === '月' && (!sel.year || !sel.month));
-  let h = '<p class="muted" style="font-size:12px;margin:0 0 8px">看化祿、化權、化科、化忌這四層落在本命的哪些宮；同一宮被兩層以上打到，就是「疊加」。</p>';
+  const skip = lay => (lay === '大' && !ctx.stems.大) || (lay === '年' && !sel.year) || (lay === '月' && (!sel.year || !sel.month));
+  const branchOf = (lay, k) => { const s = ctx.stems[lay]; return s && L.starBranch(chart, SIHUA_TABLE[s][k]); };
+  let h = '<p class="muted" style="font-size:12px;margin:0 0 8px">看化祿、化權、化科、化忌這四層落在本命的哪些宮；同一宮被兩層以上打到，就是「疊加」。本表只看化出的四化，不混祿存。</p>';
   h += '<table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr><th style="border:1px solid var(--line);padding:4px"></th>';
-  for (const [k, n] of LAYS) h += `<th style="border:1px solid var(--line);padding:4px;text-align:left${skip(k) ? ';color:var(--muted)' : ''}">${n}</th>`;
+  for (const [k, n] of LAYS) h += `<th style="border:1px solid var(--line);padding:4px;text-align:left${skip(k) ? ';color:var(--muted)' : ''}">${n}${ctx.stems[k] ? '（' + ctx.stems[k] + '干）' : ''}</th>`;
   h += '</tr></thead><tbody>';
+  const bag = {};
   for (const k of KS) {
     h += `<tr><th style="border:1px solid var(--line);padding:4px;text-align:left;white-space:nowrap">${KN[k]}</th>`;
     for (const [lay] of LAYS) {
       if (skip(lay)) { h += '<td style="border:1px solid var(--line);padding:4px;color:var(--muted)">—</td>'; continue; }
-      const hits = ctx.marks.filter(x => x.k === k && x.lay === lay).map(x => nat[x.b]);
-      h += `<td style="border:1px solid var(--line);padding:4px">${hits.length ? hits.join('、') : '<span class="muted">—</span>'}</td>`;
+      const b = branchOf(lay, k);
+      if (b) { const n = nat[b]; (bag[n] = bag[n] || []).push({ k, lay }); h += `<td style="border:1px solid var(--line);padding:4px">${SIHUA_TABLE[ctx.stems[lay]][k]}→${n}</td>`; }
+      else h += '<td style="border:1px solid var(--line);padding:4px"><span class="muted">—</span></td>';
     }
     h += '</tr>';
   }
   h += '</tbody></table>';
-  const bag = {};
-  for (const x of ctx.marks.filter(z => KS.includes(z.k) && !skip(z.lay))) {
-    const n = nat[x.b]; (bag[n] = bag[n] || []).push({ k: x.k, lay: x.lay });
-  }
   const stacked = Object.entries(bag).filter(([, a]) => a.length >= 2);
   if (stacked.length) {
     const LN = { 本: '本命', 大: '大限', 年: '流年', 月: '流月' };
@@ -11109,7 +11107,7 @@ function renderLu() {
     h += '</ul>';
   }
   const ytxt = sel.year ? `${sel.year}${sel.month ? MONTHS[sel.month - 1] + '月' : ''}` : '只看本命';
-  $('#luyear').textContent = `（${ytxt}${sh ? '，以' + (sel.tjLabel || '非本命') + '立太極' : ''}）`;
+  $('#luyear').textContent = `（${ytxt}）`;
   $('#lubody').innerHTML = h;
 }
 $('#lu').addEventListener('click', e => { if (e.target.closest('[data-luclose]')) $('#lu').close(); });
