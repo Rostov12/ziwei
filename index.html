@@ -8766,7 +8766,8 @@ dialog::backdrop { background: #0007; }
     <button value="cat">命例分類</button><button value="cal">萬年曆</button>
     <button value="rect">時辰校正</button><button value="png">存成圖片</button>
     <button value="cv">客人覺察圖</button><button value="sr">星曜參考</button><button value="pr">宮位參考</button>
-    <button value="lu">祿忌疊加表</button><button value="ai">帶去問 AI</button></div>
+    <button value="lu">祿忌疊加表</button><button value="ai">帶去問 AI</button>
+    <button value="topic">想看的事</button></div>
     <small>目前命主</small><div class="mg"><button value="edit">編輯</button><button value="del">刪除</button></div>
     <small>資料與設定</small><div class="mg">
     <button value="sync" id="syncbtn">雲端同步</button><button value="syncset">同步設定</button>
@@ -8807,6 +8808,14 @@ dialog::backdrop { background: #0007; }
     <button data-aicopy>複製文字</button>
     <textarea id="aitext" readonly style="width:100%;height:50vh;margin-top:6px;font-family:monospace;font-size:12px"></textarea>
   </div>
+</dialog>
+<dialog id="topic">
+  <div class="ovhead"><b>想看的事</b>
+    <span id="topicbtns" style="display:inline-flex;gap:4px;margin-left:8px">
+      <button type="button" data-topic="感情">感情</button><button type="button" data-topic="工作">工作</button><button type="button" data-topic="錢">錢</button>
+    </span><span id="topicywhen" style="font-size:13px;color:var(--muted);margin-left:8px"></span>
+    <span class="sp"></span><button data-topicclose>關閉</button></div>
+  <div id="topicbody" style="padding:8px"></div>
 </dialog>
 <dialog id="hp">
   <div class="ovhead"><b>合盤</b><select id="hpa" aria-label="第一位"></select>×<select id="hpb" aria-label="第二位"></select>
@@ -9636,6 +9645,77 @@ function workWay(chart, shift = 0, dxBranch) {
   }
   return { nat, dx: dx && dx.stars !== nat.stars ? dx : null };
 }
+
+// 主題式四層解讀（三垣對照 12/19 第二波）：挑主題（感情／工作／錢），一次看本命／大限／流年／流月四層
+// 推薦配置（昆鴻 12/19）：3 主題、宮線、每層兩段、UI wrapper 不改既有函數、本→大→年→月、未選預設今年本月、無小命盤
+const THEME_PALS = {
+  感情: { main: '夫妻', opp: '官祿', aspKey: 'love' },
+  工作: { main: '官祿', opp: '夫妻', aspKey: 'career' },
+  錢: { main: '財帛', opp: '福德', aspKey: 'wealth' },
+};
+const LAY_FULL = { 本: '本命', 大: '大限', 年: '流年', 月: '流月' };
+// context.marks 的 '祿' 混了祿存和化祿，這裡標「祿（化祿或祿存）」避免誤判為單一來源（Codex review 12/19 採納）
+const MK_FULL = { 祿: '祿（化祿或祿存）', 權: '化權', 科: '化科', 忌: '化忌', 羊: '擎羊', 陀: '陀羅', 火鈴: '火鈴' };
+const MK_SAY = { 祿: '化祿＝機會變多、有多出來的好處；祿存＝加強主星優點、缺點也較能被接受', 權: '想主導、掌控，責任也變重', 科: '有名聲、貴人和助力', 忌: '心裡有空缺想填補，過程容易煩躁', 羊: '堅持己見、想衝破，但容易固執難溝通', 陀: '糾結放不下，但也可以轉成鑽研', 火鈴: '火星行動快、情緒急；鈴星會盤算、易計較' };
+
+// 工作：巨門獨坐沒 WORK 文字，老師看同／對宮太陽（workWay 的 workOf 邏輯；Codex review 12/19 採納）
+function workText(chart, mainB, borrow) {
+  let ms = chart.palaces[bi(mainB)].stars.filter(x => x.type === 'main').map(x => x.name);
+  if (!ms.length) ms = chart.palaces[bi(L.opposite(mainB))].stars.filter(x => x.type === 'main').map(x => x.name);
+  const opp = chart.palaces[bi(L.opposite(mainB))].stars.filter(x => x.type === 'main').map(x => x.name);
+  const both = [...ms, ...opp];
+  return ms.map(n => n === '巨門' ? (both.includes('太陽') ? '適合靠溝通、說話的工作（老師、律師這類）' : '適合比較封閉、專心研究的環境')
+    : WORK[n]).filter(Boolean).join('；');
+}
+function themeStarText(theme, mains, borrow, mainPalName, chart, mainB) {
+  if (!mains.length) return `${mainPalName}宮空宮，對宮也沒有主星。`;
+  const prefix = borrow ? `${mainPalName}宮空宮，借對宮主星` : `${mainPalName}宮主星`;
+  const key = mains.length === 2 ? (SENT_UP[mains.join('')] ? mains.join('') : mains[1] + mains[0]) : mains[0];
+  const detail = theme === '錢' ? mains.map(n => MONEY[n]).filter(Boolean).join('；')
+    : theme === '工作' ? workText(chart, mainB, borrow)
+    : SENT_UP[key] || mains.map(n => SENT_UP[n]).filter(Boolean).join('；');
+  return `${prefix}：${mains.join('、')}。${detail}${detail && !/[。；]$/.test(detail) ? '。' : ''}`;
+}
+function themeMarkText(ctx, lay, mainB, oppB, pals) {
+  const own = ctx.marks.filter(x => [mainB, oppB].includes(x.b) && x.lay === lay && x.k !== '鸞喜');
+  if (!own.length) return lay === '本' ? '本命這條線沒帶祿權科忌或煞星（以生年四化算）。' : `${LAY_FULL[lay]}沒有新的祿權科忌或煞星落到這條線。`;
+  const where = b => b === mainB ? pals.main : pals.opp;
+  const seen = new Set();
+  const parts = [];
+  for (const x of own) { const key = `${x.k}@${where(x.b)}`; if (seen.has(key)) continue; seen.add(key); parts.push(`${MK_FULL[x.k]}（${where(x.b)}宮）`); }
+  const kinds = [...new Set(own.map(x => x.k))];
+  const says = kinds.map(k => `${MK_FULL[k]}——${MK_SAY[k]}`).join('；');
+  return `${LAY_FULL[lay]}帶進${parts.join('、')}。${says}。`;
+}
+function themeLayerTitle(lay, ctx) {
+  if (lay === '本') return '本命';
+  if (lay === '大') return ctx.dx ? `大限 ${ctx.ds || ''}${ctx.dx.branch}（${ctx.dx.from}–${ctx.dx.to} 歲）` : '大限（童限）';
+  if (lay === '年') return `流年 ${ctx.year} ${ctx.ys.stem}${ctx.ys.branch}`;
+  return `流月 ${ctx.month} 月（${ctx.ms}${ctx.mb}）`;
+}
+function themeFourLayers(chart, year, month, shift, theme) {
+  const T = THEME_PALS[theme];
+  if (!T) return null;
+  const ctx = shiftCtx(context(chart, year, month), shift || 0);
+  const bases = { 本: ctx.chart.mingBranch, 大: ctx.dx?.branch || null, 年: ctx.ys.branch, 月: ctx.mb };
+  const layers = [];
+  for (const lay of ['本', '大', '年', '月']) {
+    const base = bases[lay];
+    if (!base) { layers.push({ lay, title: LAY_FULL[lay], skipped: true, reason: lay === '大' ? '童限（還沒進大限）' : '未選' }); continue; }
+    const mainB = at(base, T.main), oppB = at(base, T.opp);
+    const mainPal = ctx.chart.palaces[bi(mainB)], oppPal = ctx.chart.palaces[bi(oppB)];
+    const mainStars = mainPal.stars.filter(s => s.type === 'main').map(s => s.name);
+    const borrow = !mainStars.length;
+    const useMains = borrow ? oppPal.stars.filter(s => s.type === 'main').map(s => s.name) : mainStars;
+    layers.push({
+      lay, title: themeLayerTitle(lay, ctx), mainBranch: mainB, mainName: mainPal.name, oppBranch: oppB, oppName: oppPal.name,
+      text1: themeStarText(theme, useMains, borrow, T.main, ctx.chart, mainB),
+      text2: themeMarkText(ctx, lay, mainB, oppB, T),
+    });
+  }
+  return { theme, pals: T, layers };
+}
+
 // 會不會讀書（進階06）：命宮主星是博學星（機梁巨貪同）＋命宮或官祿有文昌；看小孩用子女宮立太極
 function studyTxt(chart, shift = 0) {
   const m = B[(bi(chart.mingBranch) + shift) % 12], g = at(m, '官祿');
@@ -10482,7 +10562,7 @@ function noteCond(chart, year, type, shift = 0) {
   return { type, name: N.name || type, good: ['結婚', '懷孕生子', '賺錢', '升遷', '搬家買房'].includes(type), lv, bad: bad ?? f(N.main.flatMap(yl), SJ5).length, say: lv ? say2(lv) : '', cond: C, n: C.length, ok: C.filter(q => q.ok).length, also, note, see };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, kongjiePos, kongjieNote, GE_JU_SRC, yearGood, luckTxt, MONEY, moneyWay, WORK, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, kongjiePos, kongjieNote, GE_JU_SRC, yearGood, luckTxt, MONEY, moneyWay, WORK, workWay, THEME_PALS, themeFourLayers, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
 })();
 
 const $ = s => document.querySelector(s);
@@ -11279,6 +11359,43 @@ $('#ai').addEventListener('click', async e => {
   }
 });
 
+// 想看的事（三垣對照 12/19 第二波）：挑主題一次看本命／大限／流年／流月四層；UI wrapper 不改既有判定
+let topicTheme = '感情';
+function openTopic() {
+  if (!chart) { $('#topicbody').innerHTML = '<p class="muted">請先選命主。</p>'; $('#topic').showModal(); return; }
+  renderTopic(); $('#topic').showModal();
+}
+function renderTopic() {
+  if (!chart) return;
+  const today = L.lunarOf(new Date());
+  const y = sel.year || today.year;
+  const m = sel.month || (sel.year ? 1 : today.month);
+  const defY = !sel.year, defM = !sel.month;
+  $('#topicywhen').textContent = `（${y} 年${MONTHS[m - 1]}月${defY || defM ? '・預設' + [defY && '今年', defM && '本月'].filter(Boolean).join('、') : ''}）`;
+  for (const b of $('#topicbtns').querySelectorAll('button')) b.style.fontWeight = b.dataset.topic === topicTheme ? '700' : '400';
+  const r = SC.themeFourLayers(chart, y, m, 0, topicTheme);
+  if (!r) { $('#topicbody').innerHTML = '<p class="muted">主題不存在。</p>'; return; }
+  const palLink = (b, pn) => `<a href="#" data-dlg="${b}" style="color:inherit;text-decoration:underline">${pn}宮（${b}）</a>`;
+  let h = `<p class="muted" style="font-size:12px;margin:0 0 8px">${r.pals.main}／${r.pals.opp}線，由本命 → 大限 → 流年 → 流月。每層兩段：這一層${r.pals.main}宮主星性格、這一層新帶進線上的祿權科忌或煞星。</p>`;
+  for (const L_ of r.layers) {
+    const bg = L_.lay === '本' || L_.lay === '年' ? 'var(--bgalt,rgba(0,0,0,0.04))' : 'transparent';
+    if (L_.skipped) { h += `<div style="margin:0 0 8px;padding:8px;border:1px solid var(--line);background:${bg}"><b>${L_.title}</b> <span class="muted">${L_.reason}</span></div>`; continue; }
+    h += `<div style="margin:0 0 8px;padding:8px;border:1px solid var(--line);background:${bg}">
+      <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline"><b>${L_.title}</b>
+        <span style="font-size:13px">${palLink(L_.mainBranch, L_.mainName)}　<span class="muted">對宮</span> ${palLink(L_.oppBranch, L_.oppName)}</span></div>
+      <p style="margin:6px 0 2px;line-height:1.6">${L_.text1}</p>
+      <p style="margin:2px 0 0;line-height:1.6">${L_.text2}</p>
+    </div>`;
+  }
+  $('#topicbody').innerHTML = h;
+}
+$('#topic').addEventListener('click', e => {
+  const t = e.target.closest('[data-topic],[data-topicclose],[data-dlg]'); if (!t) return;
+  if (t.dataset.topicclose != null) { $('#topic').close(); return; }
+  if (t.dataset.topic) { topicTheme = t.dataset.topic; renderTopic(); return; }
+  if (t.dataset.dlg) { e.preventDefault(); $('#topic').close(); sel.pick = t.dataset.dlg; setTab('detail'); render(); }
+});
+
 // 合盤（昆鴻 11/27）：規則照 ziwei-liunian 判讀規則第七節
 let hpA = null, hpB = null, hpYear = L.lunarOf(new Date()).year;
 const HP_POS = { 夫妻: '天生的另一半樣子', 福德: '心裡的依靠', 田宅: '像是對方的家', 子女: '像照顧大孩子' };
@@ -11826,6 +11943,7 @@ $('#menu').addEventListener('close', () => {
   if (v === 'cat') { renderCat(); $('#cat').showModal(); }
   if (v === 'lu' && cur) { renderLu(); $('#lu').showModal(); }
   if (v === 'ai' && cur) { renderAi(); $('#ai').showModal(); }
+  if (v === 'topic' && cur) openTopic();
   if (v === 'ov') { renderOv(); $('#ov').showModal(); }
   if (v === 'edit' && cur) openForm(cur);
   if (v === 'del' && cur && confirm(`刪除「${cur.name}」？（建議先匯出備份）`)) { store.set('zw-deleted', { ...store.get('zw-deleted', {}), [cur.id]: Date.now() }); people = people.filter(x => x.id !== cur.id); store.set('zw-people', people); load(people[0]?.id); }
