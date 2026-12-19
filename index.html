@@ -10661,6 +10661,35 @@ const monthF = (y, sh, p = cur, c = chart) => SC.monthFocus(c, y, sh, lifeCtx(p,
 const monTags = f => [f.level === 2 && '跡象多', f.blood && '血光', f.sign && '簽約'].filter(Boolean);
 // 今年重點月份（昆鴻 12/7）：只列回測有過的燈（跡象多、血光、簽約、流年化祿化科）；紅的排前面，其次黃，再來只有流年化祿化科的
 const luKe = f => ['祿', '科'].filter(h => f.good.some(x => x.includes('化' + h))).map(h => '化' + h).join('、'); // 不寫「好事」，寫盤上是化祿還是化科（昆鴻 12/7）
+// 每月起伏線圖（三垣對照 12/19 第一波）：12 個月助力／壓力視覺化 + 每月一句重點
+function monthLineHtml(F) {
+  const W = 360, H = 92, padX = 18, padY = 14;
+  const score = f => f.good.length - f.level;
+  const scores = F.map(score);
+  const minS = Math.min(-2, ...scores), maxS = Math.max(3, ...scores), rng = maxS - minS || 1;
+  const toX = i => padX + i * ((W - padX * 2) / 11);
+  const toY = s => H - padY - ((s - minS) / rng) * (H - padY * 2);
+  const zeroY = toY(0);
+  const pts = F.map((f, i) => ({ x: toX(i), y: toY(score(f)), f, m: i + 1 }));
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+  const DOT = f => f.level === 2 ? '#d33' : f.level === 1 ? '#c90' : f.good.length ? '#38a' : '#aaa';
+  const dots = pts.map(p => `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="4" fill="${DOT(p.f)}"></circle>`).join('');
+  const labels = pts.map(p => `<text x="${p.x.toFixed(1)}" y="${H - 2}" font-size="10" text-anchor="middle" fill="currentColor">${MONTHS[p.m - 1]}</text>`).join('');
+  const svg = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${W}px;display:block;margin:4px auto">
+    <line x1="${padX}" y1="${zeroY.toFixed(1)}" x2="${W - padX}" y2="${zeroY.toFixed(1)}" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="2,2"/>
+    <path d="${path}" stroke="currentColor" stroke-width="1" fill="none" stroke-opacity=".5"/>
+    ${dots}${labels}
+  </svg>`;
+  const rows = F.map((f, i) => {
+    const txt = [...monTags(f), f.good.length && `化${luKe(f)}`].filter(Boolean).join('、');
+    return `<div style="display:flex;gap:6px;align-items:baseline;font-size:12px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${DOT(f)}"></span><b style="min-width:2.4em">${MONTHS[i]}月</b><span>${txt || '<span class="muted">—</span>'}</span></div>`;
+  }).join('');
+  return `<details class="evdet" open><summary>每月起伏線圖</summary>
+    ${svg}
+    <div class="muted" style="font-size:11px;text-align:center;margin:0 0 6px">分數＝當月好事數 － 壓力燈級。<span style="color:#d33">●</span>紅：跡象多　<span style="color:#c90">●</span>黃：有壓力燈　<span style="color:#38a">●</span>藍：只有好事　<span style="color:#aaa">●</span>灰：乾淨</div>
+    ${rows}
+  </details>`;
+}
 const keyMonths = (y, sh) => monthF(y, sh).filter(f => f.level || f.good.length).sort((a, b) => b.level - a.level || a.m - b.m)
   .map(f => ({ ...f, txt: [...monTags(f), f.good.length && `流年${luKe(f)}`].filter(Boolean).join('、'), list: [...(f.level ? f.marks : []), ...f.good] }));
 // 本月（昆鴻 12/5；12/7 瘦身）：盤上跡象＋四張卡＋實際狀況；跟著上方選的流年／流月走
@@ -10670,6 +10699,7 @@ function renderMonth() {
   const F = monthF(sel.year, sh);
   let h = `<h3>本月動到什麼${sh ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3><div class="ms">${MONTHS.map((m, i) => { const r = F[i];
     return `<button class="v${[0, 1, 3][r.level]}${sel.month === i + 1 ? ' on' : ''}" data-mo="${i + 1}">${m}月<small>${monTags(r).join('·') || (r.good.length ? '' : '—')}${r.good.length ? `<i class="good">${luKe(r)}</i>` : ''}${cur?.mNotes?.[sel.year + '-' + (i + 1)]?.t || wkOf(sel.year, i + 1).length ? '✎' : ''}</small></button>`; }).join('')}</div>`;
+  h += monthLineHtml(F);
   const KM = keyMonths(sel.year, sh); if (KM.length) h += `<details class="evdet"><summary>這一年的重點月份（${KM.length} 個）</summary>${KM.map(k => `<div class="kmr"><button data-mo="${k.m}" class="v${[0, 1, 3][k.level]}">${MONTHS[k.m - 1]}月</button><span><b>${k.txt}</b>${k.list.map(x => `<br>・${x}`).join('')}</span></div>`).join('')}</details>`;
   if (!sel.month) h += '<div class="muted">點一個月份，或在上方選流月。</div>';
   else { const f = F[sel.month - 1], T = SC.monthTitle(chart, sel.year, sel.month, sh);
