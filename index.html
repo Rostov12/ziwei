@@ -9462,6 +9462,27 @@ function chartTags(c) {
   return { 生年天干: stem + '年', 盤型: '紫微在' + sb('紫微'), 命宮主星: mains.length ? mains.join('') : '命無主星', 五行局: c.bureau.name, 格局: G };
 }
 
+// 《紫微斗數全書》格局原文（資料來源：docs/古書格局清單.md，昆鴻 2026-12-19 加）
+const GE_JU_SRC = {
+  日月夾財: '武守命日月來夾是也，財帛宮亦然。',
+  財祿夾馬: '馬守命武祿來夾是也，逢生旺尤妙。',
+  日月照璧: '日月臨田宅宮是也，喜居墓庫。',
+  金燦光輝: '太陽單守，命在午宮是也。',
+  日月夾命: '不坐空亡遇逢本宮有吉星是也。',
+  日出扶桑: '日在卯守命是也，守官祿宮亦然。',
+  月朗天門: '月在亥守命是也，又名月朗天門。',
+  月生滄海: '月在子宮守田宅是也。',
+  輔弼拱主: '紫微守命二星來拱是也，夾之亦然。',
+  坐貴向貴: '謂魁鉞在命迭相坐拱是也。',
+  七殺朝斗: '（卷三）七殺寅申子午一生爵祿榮昌。',
+  紫府朝垣: '（卷三）紫府朝垣活祿逢終身福厚至三公，命坐寅申再加吉星妙。',
+  刑囚夾印: '天刑廉貞同臨身命主武勇之人。',
+  武曲守垣: '武守命卯宮是也，餘不是。',
+  石中隱玉: '（卷二）身命居子午宮為石中隱玉格，更會科權祿終身福厚，會羊陀火鈴化忌，若不夭折，男盜女娼。',
+  財與囚仇: '武貞同守身命是也。',
+  兩重華蓋: '謂祿存化祿坐命遇空劫是也。'
+};
+
 // 好的方面＋今年重點（昆鴻 11/28；規則出自大耕筆記「夫官線」：哪一年有好對象、結婚、升官、跳槽、創業）
 const TOPIC = { 命宮: '自己的狀態與想法', 兄弟: '同性兄弟姊妹、合夥（也代表母親）', 夫妻: '感情與另一半', 子女: '小孩、桃花、外出', 財帛: '賺錢與花錢', 疾厄: '身體',
   遷移: '外出、在外的表現', 交友: '朋友同事、異性兄弟姊妹', 官祿: '工作', 田宅: '家與房子', 福德: '心情、精神', 父母: '父親、父系長輩、合約文書' };
@@ -10418,7 +10439,7 @@ function noteCond(chart, year, type, shift = 0) {
   return { type, name: N.name || type, good: ['結婚', '懷孕生子', '賺錢', '升遷', '搬家買房'].includes(type), lv, bad: bad ?? f(N.main.flatMap(yl), SJ5).length, say: lv ? say2(lv) : '', cond: C, n: C.length, ok: C.filter(q => q.ok).length, also, note, see };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, yearGood, luckTxt, MONEY, moneyWay, WORK, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, GE_JU_SRC, yearGood, luckTxt, MONEY, moneyWay, WORK, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
 })();
 
 const $ = s => document.querySelector(s);
@@ -11084,7 +11105,7 @@ function renderCat() {
   const groups = new Map(), put = (k, p, sub = '') => { if (!groups.has(k)) groups.set(k, []); groups.get(k).push([p, sub]); };
   for (const p of people.filter(p => catTag === '全部' || p.tag === catTag)) {
     let t; try { t = SC.chartTags(chartOf(p)); } catch { put('生辰有誤', p); continue; }
-    if (catBy === '格局') { t.格局.forEach(g => put(`${g.name}（${g.kind}）`, p, `${g.plus.length ? '加分：' + g.plus.join('、') : '沒有加分條件'}${g.minus.length ? '；減分：' + g.minus.join('、') : '；沒見煞忌'}`)); if (!t.格局.length) put('沒有符合骨架的格局', p); }
+    if (catBy === '格局') { t.格局.forEach(g => { const src = SC.GE_JU_SRC[g.name] ? `《全書》：${SC.GE_JU_SRC[g.name]}　` : ''; put(`${g.name}（${g.kind}）`, p, `${src}${g.plus.length ? '加分：' + g.plus.join('、') : '沒有加分條件'}${g.minus.length ? '；減分：' + g.minus.join('、') : '；沒見煞忌'}`); }); if (!t.格局.length) put('沒有符合骨架的格局', p); }
     else if (catBy === '自訂標籤') { (p.tags?.length ? p.tags : ['沒有標籤']).forEach(k => put(k, p)); }
     else put(t[catBy], p);
   }
