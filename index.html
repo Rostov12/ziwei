@@ -9401,6 +9401,10 @@ function chartTags(c) {
   const gl = B[(bi(m) + 4) % 12]; // 官祿＝命宮逆數第九宮
   g('太陽會文昌於官祿', has(gl, '太陽') && ['寅', '卯', '辰', '巳', '午', '未'].includes(gl) && sees(gl, ['文昌']).length > 0, sees(gl, ['左輔', '右弼', '天魁', '天鉞']), bad(gl));
   g('擎羊火星威權', ['辰', '戌', '丑', '未'].includes(m) && has(m, '擎羊') && has(m, '火星'), sees(m, ['貪狼', '武曲']), []);
+  // 大悅老師〈貪狼遇火鈴羊陀〉06:05：正式火貪／鈴貪須命宮獨坐貪狼＋火／鈴同宮；紫貪、廉貪、武貪不算。
+  const dzTl = mains.length === 1 && mains[0] === '貪狼';
+  g('火貪格', dzTl && has(m, '火星'), hua(m).filter(h => h !== '化科'), bad(m).filter(x => x !== '火星'));
+  g('鈴貪格', dzTl && has(m, '鈴星'), hua(m), bad(m).filter(x => x !== '鈴星'));
   g('日月並明', m === '丑' && sb('太陽') === '巳' && sb('太陰') === '酉', ['乙', '辛', '丙', '丁'].includes(stem) ? [stem + '年'] : [], bad(m));
   g('紫微辰戌遇破軍', ['辰', '戌'].includes(m) && has(m, '紫微') && has(m, '天相'), [], bad(m));
   g('梁居午位', m === '午' && has(m, '天梁'), ['丁', '己', '癸'].includes(stem) ? [stem + '年'] : [], bad(m));
@@ -9433,6 +9437,7 @@ function chartTags(c) {
   mark('全書・富', ['日月夾財', '財祿夾馬', '日月照璧', '金燦光輝']);
   mark('全書・貴', ['日月夾命', '日出扶桑', '月朗天門', '月生滄海', '輔弼拱主', '坐貴向貴', '七殺朝斗', '紫府朝垣', '刑囚夾印', '武曲守垣', '石中隱玉']);
   mark('全書・貧賤', ['財與囚仇', '兩重華蓋']);
+  mark('大悅老師', ['火貪格', '鈴貪格']);
   G.forEach(x => x.kind = kind[x.name] || '佳妤說格局');
   return { 生年天干: stem + '年', 盤型: '紫微在' + sb('紫微'), 命宮主星: mains.length ? mains.join('') : '命無主星', 五行局: c.bureau.name, 格局: G };
 }
@@ -9536,6 +9541,15 @@ function workOf(chart, b) {
 function workWay(chart, shift = 0, dxBranch) {
   const m = B[(bi(chart.mingBranch) + shift) % 12], nat = workOf(chart, at(m, '官祿'));
   const dx = dxBranch && workOf(chart, at(B[(bi(dxBranch) + shift) % 12], '官祿'));
+  // 大悅老師：本命火貪／鈴貪格（命宮獨坐貪狼＋同宮火／鈴），建議專業技能路線
+  if (shift === 0) {
+    const mb = chart.mingBranch, ms = mainsOf(chart, mb);
+    if (ms.length === 1 && ms[0] === '貪狼') {
+      const stars = chart.palaces[bi(mb)].stars.map(s => s.name);
+      const geju = stars.includes('火星') ? '火貪格' : stars.includes('鈴星') ? '鈴貪格' : null;
+      if (geju) nat.text = (nat.text ? nat.text + '；' : '') + `大悅老師：本命命宮${geju}，建議走專業技能路線、多歷練，平穩上班未必能發揮；還要看運限、化祿和煞忌多寡`;
+    }
+  }
   return { nat, dx: dx && dx.stars !== nat.stars ? dx : null };
 }
 // 會不會讀書（進階06）：命宮主星是博學星（機梁巨貪同）＋命宮或官祿有文昌；看小孩用子女宮立太極
