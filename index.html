@@ -8765,7 +8765,8 @@ dialog::backdrop { background: #0007; }
     <button value="ov">家人總覽</button><button value="hp">合盤</button>
     <button value="cat">命例分類</button><button value="cal">萬年曆</button>
     <button value="rect">時辰校正</button><button value="png">存成圖片</button>
-    <button value="cv">客人覺察圖</button><button value="sr">星曜參考</button><button value="pr">宮位參考</button></div>
+    <button value="cv">客人覺察圖</button><button value="sr">星曜參考</button><button value="pr">宮位參考</button>
+    <button value="lu">祿忌疊加表</button><button value="ai">帶去問 AI</button></div>
     <small>目前命主</small><div class="mg"><button value="edit">編輯</button><button value="del">刪除</button></div>
     <small>資料與設定</small><div class="mg">
     <button value="sync" id="syncbtn">雲端同步</button><button value="syncset">同步設定</button>
@@ -8787,6 +8788,24 @@ dialog::backdrop { background: #0007; }
   <div class="ovhead"><b>命例分類</b><select id="catby" aria-label="分類方式"></select><select id="cattag" aria-label="命主分類"></select>
     <span class="sp"></span><button data-catclose>關閉</button></div>
   <div id="catbody"></div>
+</dialog>
+<dialog id="lu">
+  <div class="ovhead"><b>祿忌疊加表</b><span id="luyear" style="font-size:13px;color:var(--muted)"></span>
+    <span class="sp"></span><button data-luclose>關閉</button></div>
+  <div id="lubody" style="padding:8px"></div>
+</dialog>
+<dialog id="ai">
+  <div class="ovhead"><b>帶去問 AI</b><span class="sp"></span><button data-aiclose>關閉</button></div>
+  <div style="padding:8px">
+    <div style="display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;min-height:36px">包含：
+      <label><input type="radio" name="aiincl" value="natal" checked>只本命</label>
+      <label><input type="radio" name="aiincl" value="year">本命＋今年</label>
+      <label><input type="radio" name="aiincl" value="twoYears">本命＋今明兩年</label>
+    </div>
+    <p class="muted" style="font-size:12px;margin:4px 0">含姓名、生日、時辰。複製後貼到 ChatGPT、Claude 等 AI 聊天用。</p>
+    <button data-aicopy>複製文字</button>
+    <textarea id="aitext" readonly style="width:100%;height:50vh;margin-top:6px;font-family:monospace;font-size:12px"></textarea>
+  </div>
 </dialog>
 <dialog id="hp">
   <div class="ovhead"><b>合盤</b><select id="hpa" aria-label="第一位"></select>×<select id="hpb" aria-label="第二位"></select>
@@ -11042,7 +11061,7 @@ function renderCat() {
   const keys = [...groups.keys()].sort((a, b) => order ? order(a) - order(b) : groups.get(b).length - groups.get(a).length);
   $('#catbody').innerHTML = people.length ? keys.map(k => `<h4>${k}（${groups.get(k).length}）</h4>${groups.get(k).map(([p, sub]) => sub
       ? `<button data-cat="${p.id}">${p.name}</button><small>${sub}</small>` : `<button data-cat="${p.id}">${p.name}</button>`).join('')}`).join('') +
-    (catBy === '格局' ? '<p class="muted" style="font-size:12px;color:var(--muted)">只檢查骨架：佳妤說格局 EP1–8 的 8 格，加《斗數全書》卷一定富局、定貴局、定貧賤局與卷二、三的 17 格（原文與判法見 docs/古書格局清單.md）。君臣慶會照佳妤老師說法。貧賤局是凶格。格局要足夠條件綜合評估才成格，這裡只是候選，加分、減分列給你判斷。</p>' : '')
+    (catBy === '格局' ? '<p class="muted" style="font-size:12px;color:var(--muted)">只檢查骨架：佳妤說格局 EP1–8 的 8 格，加《斗數全書》卷一定富局、定貴局、定貧賤局與卷二、三的 17 格（原文與判法見 docs/古書格局清單.md）。君臣慶會照佳妤老師說法。貧賤局是凶格。格局要足夠條件綜合評估才成格，這裡只是候選，加分、減分列給你判斷。大約一半的盤沒有任何格局，這不是命盤差，只是沒有落在這些特定組合上。</p>' : '')
     : '<p class="muted">尚無命主</p>';
 }
 const STEMS_ORDER = '甲乙丙丁戊己庚辛壬癸';
@@ -11051,6 +11070,105 @@ $('#cat').addEventListener('click', e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.dataset.catclose != null) $('#cat').close();
   if (t.dataset.cat) { load(t.dataset.cat); $('#cat').close(); }
+});
+
+// 祿忌疊加表（三垣對照 12/19 第一波）：本/大/年/月四層的祿權科忌落在本命哪一宮
+function renderLu() {
+  if (!chart) { $('#lubody').innerHTML = '<p class="muted">請先選命主。</p>'; $('#luyear').textContent = ''; return; }
+  const sh = sel.shift || 0;
+  const y = sel.year || chart.lunar.year, m = sel.month || 1;
+  const ctx = SC.shiftCtx(SC.context(chart, y, m), sh);
+  const nat = L.namesFrom(chart.mingBranch);
+  const LAYS = [['本', '本命'], ['大', '大限'], ['年', '流年'], ['月', '流月']];
+  const KN = { 祿: '化祿', 權: '化權', 科: '化科', 忌: '化忌' };
+  const KS = ['祿', '權', '科', '忌'];
+  const skip = lay => (lay === '年' && !sel.year) || (lay === '月' && (!sel.year || !sel.month));
+  let h = '<p class="muted" style="font-size:12px;margin:0 0 8px">看化祿、化權、化科、化忌這四層落在本命的哪些宮；同一宮被兩層以上打到，就是「疊加」。</p>';
+  h += '<table style="border-collapse:collapse;width:100%;font-size:13px"><thead><tr><th style="border:1px solid var(--line);padding:4px"></th>';
+  for (const [k, n] of LAYS) h += `<th style="border:1px solid var(--line);padding:4px;text-align:left${skip(k) ? ';color:var(--muted)' : ''}">${n}</th>`;
+  h += '</tr></thead><tbody>';
+  for (const k of KS) {
+    h += `<tr><th style="border:1px solid var(--line);padding:4px;text-align:left;white-space:nowrap">${KN[k]}</th>`;
+    for (const [lay] of LAYS) {
+      if (skip(lay)) { h += '<td style="border:1px solid var(--line);padding:4px;color:var(--muted)">—</td>'; continue; }
+      const hits = ctx.marks.filter(x => x.k === k && x.lay === lay).map(x => nat[x.b]);
+      h += `<td style="border:1px solid var(--line);padding:4px">${hits.length ? hits.join('、') : '<span class="muted">—</span>'}</td>`;
+    }
+    h += '</tr>';
+  }
+  h += '</tbody></table>';
+  const bag = {};
+  for (const x of ctx.marks.filter(z => KS.includes(z.k) && !skip(z.lay))) {
+    const n = nat[x.b]; (bag[n] = bag[n] || []).push({ k: x.k, lay: x.lay });
+  }
+  const stacked = Object.entries(bag).filter(([, a]) => a.length >= 2);
+  if (stacked.length) {
+    const LN = { 本: '本命', 大: '大限', 年: '流年', 月: '流月' };
+    h += '<h4 style="margin:12px 0 4px">被兩層以上打到的宮位</h4><ul style="margin:0;padding-left:20px">';
+    for (const [n, arr] of stacked) h += `<li><b>${n}</b>：${arr.map(a => LN[a.lay] + KN[a.k]).join('、')}</li>`;
+    h += '</ul>';
+  }
+  const ytxt = sel.year ? `${sel.year}${sel.month ? MONTHS[sel.month - 1] + '月' : ''}` : '只看本命';
+  $('#luyear').textContent = `（${ytxt}${sh ? '，以' + (sel.tjLabel || '非本命') + '立太極' : ''}）`;
+  $('#lubody').innerHTML = h;
+}
+$('#lu').addEventListener('click', e => { if (e.target.closest('[data-luclose]')) $('#lu').close(); });
+
+// 帶去問 AI（三垣對照 12/19 第一波）：把命盤攤成純文字給 ChatGPT／Claude；含姓名、生日、時辰（昆鴻 12/19 選「要放」）
+function chartToAIText(p, c, incl, yearNow) {
+  const L_ = [];
+  L_.push('【命盤】');
+  L_.push(`姓名：${p.name}`);
+  L_.push(`性別：${p.gender === 'M' ? '男' : '女'}`);
+  const calTxt = p.cal === 'solar' ? '國曆' : '農曆' + (p.leap ? '（閏月）' : '');
+  const pad = n => String(n).padStart(2, '0');
+  L_.push(`生日：${calTxt} ${p.y}/${p.m}/${p.d} ${pad(p.h)}:${pad(p.min)}`);
+  L_.push(`農曆：${c.lunar.yearGanZhi}年${c.lunar.isLeap ? '閏' : ''}${c.lunar.month}月${c.lunar.day}日${c.lunar.hourBranch}時`);
+  L_.push(`${c.yinYang}　${c.bureau.name}　命宮${c.mingBranch}（${c.palaces[B.indexOf(c.mingBranch)].name}）　身宮${c.shenBranch}`);
+  L_.push('');
+  L_.push('【十二宮】');
+  for (const pal of c.palaces) {
+    const stars = pal.stars.filter(s => ['main', 'aux', 'sha'].includes(s.type) || ['地空', '地劫', '祿存', '天馬'].includes(s.name))
+      .map(s => s.name + (s.bright || '') + (s.sihua ? `化${s.sihua}` : '')).join('、') || '無主星';
+    L_.push(`${pal.name}（${pal.branch}·${pal.stem}）：${stars}`);
+  }
+  L_.push('');
+  const ygz = c.lunar.yearGanZhi, yStem = ygz[0];
+  const nat = L.namesFrom(c.mingBranch);
+  const huaLine = stem => ['祿', '權', '科', '忌'].map(h => {
+    const st = SIHUA_TABLE[stem][h], bb = L.starBranch(c, st);
+    return `${st}化${h}（${nat[bb]}）`;
+  }).join('、');
+  L_.push(`【生年四化】${ygz}年：${huaLine(yStem)}`);
+  if (incl !== 'natal') {
+    const years = incl === 'year' ? [yearNow] : [yearNow, yearNow + 1];
+    for (const y of years) {
+      L_.push('');
+      const g = L.yearGZ(y);
+      L_.push(`【流年 ${y}】${g.stem}${g.branch}年　流年命宮：${nat[g.branch]}（${g.branch}）`);
+      L_.push(`流年四化：${huaLine(g.stem)}`);
+    }
+  }
+  L_.push('');
+  L_.push('請用紫微斗數幫我分析這張命盤。');
+  return L_.join('\n');
+}
+function renderAi() {
+  if (!cur || !chart) { $('#aitext').value = ''; return; }
+  const incl = document.querySelector('input[name="aiincl"]:checked')?.value || 'natal';
+  const y = sel.year || new Date().getFullYear();
+  $('#aitext').value = chartToAIText(cur, chart, incl, y);
+}
+$('#ai').addEventListener('change', e => { if (e.target.name === 'aiincl') renderAi(); });
+$('#ai').addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.aiclose != null) $('#ai').close();
+  if (t.dataset.aicopy != null) {
+    const txt = $('#aitext').value;
+    try { await navigator.clipboard.writeText(txt); t.textContent = '已複製'; }
+    catch { $('#aitext').select(); document.execCommand('copy'); t.textContent = '已複製'; }
+    setTimeout(() => { t.textContent = '複製文字'; }, 1500);
+  }
 });
 
 // 合盤（昆鴻 11/27）：規則照 ziwei-liunian 判讀規則第七節
@@ -11569,6 +11687,8 @@ $('#menu').addEventListener('close', () => {
   if (v === 'sr' || v === 'pr') { $('#srt').textContent = v === 'sr' ? '星曜參考' : '宮位參考'; $('#srbody').innerHTML = v === 'sr' ? srHtml() : prHtml(); $('#sr').showModal(); $('#sr').scrollTop = 0; }
   if (v === 'rect' && cur) { $('#rectbody').innerHTML = rectHtml(); $('#rect').showModal(); }
   if (v === 'cat') { renderCat(); $('#cat').showModal(); }
+  if (v === 'lu' && cur) { renderLu(); $('#lu').showModal(); }
+  if (v === 'ai' && cur) { renderAi(); $('#ai').showModal(); }
   if (v === 'ov') { renderOv(); $('#ov').showModal(); }
   if (v === 'edit' && cur) openForm(cur);
   if (v === 'del' && cur && confirm(`刪除「${cur.name}」？（建議先匯出備份）`)) { store.set('zw-deleted', { ...store.get('zw-deleted', {}), [cur.id]: Date.now() }); people = people.filter(x => x.id !== cur.id); store.set('zw-people', people); load(people[0]?.id); }
