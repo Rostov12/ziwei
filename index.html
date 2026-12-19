@@ -11265,6 +11265,17 @@ function starNotes(p) {
     }).join('');
   return li ? `<div style="margin-top:6px">這宮的小星（筆記）：</div><ul>${li}</ul><div class="muted" style="font-size:12px">小星不能脫離主星、輔星單獨論斷，只是加重或削弱。</div>` : '';
 }
+function wenNotes(p) {
+  const names = p.stars.map(s => s.name);
+  const lines = [];
+  for (const star of ['文昌', '文曲']) {
+    if (names.includes(star)) {
+      const note = SC.STAR_PAL_NOTE[star]?.[p.name];
+      if (note) lines.push(`<li><b>${star}</b>：大悅老師提醒：${note}</li>`);
+    }
+  }
+  return lines.length ? `<div style="margin-top:6px">文昌文曲（大悅老師）：</div><ul>${lines.join('')}</ul>` : '';
+}
 function pairNotes(p) {
   const names = p.stars.map(s => s.name);
   const lines = [];
@@ -11452,6 +11463,7 @@ function renderDetail(lys) {
     <div>飛入此宮：${inn}</div>
     ${amheTxt(b)}
     ${pairNotes(p)}
+    ${wenNotes(p)}
     ${starNotes(p)}
     ${natBase()}
     <div style="margin-top:6px"><button data-tj="${b}" data-tjs="${(B.indexOf(b) - B.indexOf(chart.mingBranch) + 12) % 12}" data-tjl="本命${p.name}" data-tjp="${SHORT[p.name]}">以此宮立太極</button> <button data-unpick>收起</button></div>`;
