@@ -9462,6 +9462,49 @@ function chartTags(c) {
   return { 生年天干: stem + '年', 盤型: '紫微在' + sb('紫微'), 命宮主星: mains.length ? mains.join('') : '命無主星', 五行局: c.bureau.name, 格局: G };
 }
 
+// 空劫位置差異（大悅老師下集 T6efICJIORE，逐字稿在 audio-notes/六煞/06_空劫下.txt；筆記 docs/空劫下集筆記-2026-12-19.md）
+// 同宮／對拱／三方拱／夾 四種，依優先序回傳 null 或 { pos, note }
+function kongjiePos(chart, branch) {
+  const i = bi(branch);
+  const bN = n => chart.palaces.findIndex(p => p.stars.some(s => s.name === n));
+  const kI = bN('地空'), lI = bN('地劫');
+  if (kI < 0 || lI < 0) return null;
+  const hereK = kI === i, hereL = lI === i;
+  if (hereK && hereL) return { pos: 'same' };
+  const oppI = (i + 6) % 12, oppK = kI === oppI, oppL = lI === oppI;
+  // 對宮兩顆：等於對宮的同宮，影響同整組（Codex review 12/19 採納）
+  if (oppK && oppL) return { pos: 'oppSame', oppName: chart.palaces[oppI].name };
+  if (hereK || hereL || oppK || oppL) {
+    const hereArr = [hereK && '地空', hereL && '地劫'].filter(Boolean);
+    const oppArr = [oppK && '地空', oppL && '地劫'].filter(Boolean);
+    return { pos: 'opp', here: hereArr, opp: oppArr, oppName: chart.palaces[oppI].name };
+  }
+  const left = (i + 1) % 12, right = (i + 11) % 12;
+  const kNei = kI === left || kI === right, lNei = lI === left || lI === right;
+  if (kNei && lNei && kI !== lI) return { pos: 'jia', leftName: chart.palaces[left].name, rightName: chart.palaces[right].name };
+  const sanfang = [(i + 4) % 12, (i + 8) % 12];
+  const items = [];
+  if (sanfang.includes(kI)) items.push(['地空', chart.palaces[kI].name]);
+  if (sanfang.includes(lI)) items.push(['地劫', chart.palaces[lI].name]);
+  if (items.length) return { pos: 'sanfang', items };
+  return null;
+}
+function kongjieNote(chart, branch) {
+  const r = kongjiePos(chart, branch);
+  if (!r) return null;
+  if (r.pos === 'same') return '地空地劫同宮：這一宮的力量發揮不出來，要看三方四正其他宮來補。本命盤要走到人生盡頭才有感，運限盤影響較明顯。';
+  if (r.pos === 'oppSame') return `對宮（${r.oppName}）地空地劫同宮：對宮沒力量，本宮也拿不到對宮的支援，要看三方四正其他宮。`;
+  if (r.pos === 'opp') {
+    const parts = [];
+    if (r.here.length) parts.push(`本宮有${r.here.join('、')}`);
+    if (r.opp.length) parts.push(`對宮（${r.oppName}）有${r.opp.join('、')}`);
+    return `${parts.join('，')}：本宮和對宮各失去一部分力量，要抓三方另外兩宮來補。`;
+  }
+  if (r.pos === 'sanfang') return `三方${r.items.map(([n, p]) => `${p}（${n}）`).join('、')}：這一宮想發揮的力量被削弱，常使不上力。`;
+  if (r.pos === 'jia') return `鄰宮${r.rightName}、${r.leftName}空劫相夾：原本在這一宮附近的煞忌或壓力，可能被壓住，反而少了一些困擾。`;
+  return null;
+}
+
 // 《紫微斗數全書》格局原文（資料來源：docs/古書格局清單.md，昆鴻 2026-12-19 加）
 const GE_JU_SRC = {
   日月夾財: '武守命日月來夾是也，財帛宮亦然。',
@@ -10439,7 +10482,7 @@ function noteCond(chart, year, type, shift = 0) {
   return { type, name: N.name || type, good: ['結婚', '懷孕生子', '賺錢', '升遷', '搬家買房'].includes(type), lv, bad: bad ?? f(N.main.flatMap(yl), SJ5).length, say: lv ? say2(lv) : '', cond: C, n: C.length, ok: C.filter(q => q.ok).length, also, note, see };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, GE_JU_SRC, yearGood, luckTxt, MONEY, moneyWay, WORK, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, kongjiePos, kongjieNote, GE_JU_SRC, yearGood, luckTxt, MONEY, moneyWay, WORK, workWay, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
 })();
 
 const $ = s => document.querySelector(s);
@@ -11444,6 +11487,10 @@ function wenNotes(p) {
   }
   return lines.length ? `<div style="margin-top:6px">文昌文曲（大悅老師）：</div><ul>${lines.join('')}</ul>` : '';
 }
+function kongjieNote(p) {
+  const note = SC.kongjieNote(chart, p.branch);
+  return note ? `<div style="margin-top:6px"><b>空劫位置</b>（大悅老師）：${note}</div>` : '';
+}
 function pairNotes(p) {
   const names = p.stars.map(s => s.name);
   const lines = [];
@@ -11632,6 +11679,7 @@ function renderDetail(lys) {
     ${amheTxt(b)}
     ${pairNotes(p)}
     ${wenNotes(p)}
+    ${kongjieNote(p)}
     ${starNotes(p)}
     ${natBase()}
     <div style="margin-top:6px"><button data-tj="${b}" data-tjs="${(B.indexOf(b) - B.indexOf(chart.mingBranch) + 12) % 12}" data-tjl="本命${p.name}" data-tjp="${SHORT[p.name]}">以此宮立太極</button> <button data-unpick>收起</button></div>`;
