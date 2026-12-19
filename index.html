@@ -8740,7 +8740,7 @@ dialog::backdrop { background: #0007; }
     <label>月<input name="m" type="number" inputmode="numeric" min="1" max="12" required></label>
     <label>日<input name="d" type="number" inputmode="numeric" min="1" max="31" required></label>
     <label id="leapL">閏月<select name="leap"><option value="">否</option><option value="1">是</option></select></label>
-    <label>時間輸入<select name="tmode"><option value="zhi">選時辰</option><option value="hm">時：分</option></select></label>
+    <label>時間輸入<select name="tmode"><option value="zhi">選時辰</option><option value="hm">時：分</option><option value="unknown">不知道（暫定盤）</option></select></label>
     <label id="zhiL">時辰<select name="zhi"></select></label>
     <label id="hmL">時間<input name="hm" type="time"></label>
     <label class="full">雙胞胎<select name="twin"><option value="">不是／第一位（先出生）</option><option value="2">第二位：命宮＝第一位的遷移宮</option></select></label>
@@ -8777,6 +8777,7 @@ dialog::backdrop { background: #0007; }
 </dialog>
 <dialog id="sr"><div class="ovhead"><b id="srt">星曜參考</b><span class="sp"></span><button data-srclose>關閉</button></div><div id="srbody"></div></dialog>
 <dialog id="rect"><div class="ovhead"><b>時辰校正</b><span class="sp"></span><button data-rectclose>關閉</button></div><div id="rectbody"></div></dialog>
+<dialog id="tent"><div class="ovhead"><b>12 時辰預覽</b><span class="sp"></span><button data-tentclose>關閉</button></div><div id="tentbody" style="padding:8px"></div></dialog>
 <dialog id="ov">
   <div class="ovhead"><b>家人總覽</b>
     <button data-ovy="-1" aria-label="前一年">◀</button><b id="ovy"></b><button data-ovy="1" aria-label="後一年">▶</button>
@@ -10439,7 +10440,7 @@ $('#pf [name=zhi]').innerHTML = ZHI.map(([t, h]) => `<option value="${h}">${t}</
 
 function fillWho() {
   $('#who').innerHTML = people.length
-    ? groupTags().map(([t, ps]) => `<optgroup label="${t}（${ps.length}）">${ps.map(p => `<option value="${p.id}">${p.name}</option>`).join('')}</optgroup>`).join('')
+    ? groupTags().map(([t, ps]) => `<optgroup label="${t}（${ps.length}）">${ps.map(p => `<option value="${p.id}">${p.name}${p.tmode === 'unknown' ? '（暫定）' : ''}</option>`).join('')}</optgroup>`).join('')
     : '<option value="">尚無命主，按「新增」</option>';
   if (cur) $('#who').value = cur.id;
   renderNext();
@@ -10529,7 +10530,7 @@ function render() {
   }
   const age = sel.year ? sel.year - L.birthSolar(chart).getFullYear() + 1 : null;
   html += `<div class="center">
-    <div class="nm">${cur.name}</div>${cur.twin === 2 ? '<div class="Ltj">雙胞胎第二位：命宮＝第一位的遷移宮</div>' : ''}
+    <div class="nm">${cur.name}${cur.tmode === 'unknown' ? ' <span class="chip" style="background:#c90;color:#fff">暫定</span>' : ''}</div>${cur.twin === 2 ? '<div class="Ltj">雙胞胎第二位：命宮＝第一位的遷移宮</div>' : ''}${cur.tmode === 'unknown' ? '<div class="Ltj">時辰不確定，先用午時排。<button data-tent style="margin-left:4px">列 12 時辰預覽</button></div>' : ''}
     <div>${chart.yinYang}　${chart.bureau.name}　命${chart.mingBranch}　身${chart.shenBranch}</div>
     <div>命主 ${L.mingShenZhu(chart).ming}　身主 ${L.mingShenZhu(chart).shen}</div>
     <div>國曆 ${cur.y}-${cur.m}-${cur.d}${cur.cal === 'lunar' ? '（農曆輸入）' : ''}　${String(cur.h).padStart(2, '0')}:${String(cur.min).padStart(2, '0')}</div>
@@ -11667,6 +11668,7 @@ document.addEventListener('click', e => {
   const t = e.target.closest('[data-tj]');
   if (t) { sel.taiji = t.dataset.tj || null; sel.tjLabel = t.dataset.tjl || ''; sel.tjPrefix = t.dataset.tjp || ''; sel.tjShift = +t.dataset.tjs || 0; render(); }
   if (e.target.closest('[data-unpick]')) { sel.pick = null; render(); }
+  if (e.target.closest('[data-tent]')) openTent();
 });
 $('#bar').addEventListener('change', e => { if (e.target.id === 'gd' && e.target.value) { const [y, m, d] = e.target.value.split('-').map(Number); goDate(new Date(y, m - 1, d)); render(); } });
 $('#who').addEventListener('change', e => load(e.target.value));
@@ -11694,7 +11696,9 @@ $('#save').addEventListener('click', e => {
   if (!F.reportValidity()) return;
   e.preventDefault();
   let h, min;
-  if (E.tmode.value === 'zhi') { h = +E.zhi.value; min = 30; } else {
+  if (E.tmode.value === 'zhi') { h = +E.zhi.value; min = 30; }
+  else if (E.tmode.value === 'unknown') { h = 12; min = 0; } // 暫定盤：先給午時排，由「列 12 時辰預覽」挑
+  else {
     if (!E.hm.value) { $('#ferr').textContent = '請輸入時間'; return; }
     [h, min] = E.hm.value.split(':').map(Number);
   }
@@ -11706,6 +11710,27 @@ $('#save').addEventListener('click', e => {
 });
 $('#add').addEventListener('click', () => openForm(null));
 $('#rect').addEventListener('click', e => { if (e.target.closest('[data-rectclose]')) $('#rect').close(); });
+// 時辰不明暫定盤（三垣對照 12/19 第二項）：列 12 時辰命宮主星供挑
+function tentHtml() {
+  const hr = i => `${String((i * 2 + 23) % 24).padStart(2, '0')}–${String(i * 2 + 1).padStart(2, '0')}`;
+  const rows = SHI_NAMES.map((n, i) => {
+    const c = chartOf({ ...cur, h: i * 2, min: 30 });
+    const mp = c.palaces[B.indexOf(c.mingBranch)];
+    const mains = mp.stars.filter(s => s.type === 'main').map(s => s.name + (s.brightness || '')).join('、') || '無主星（借對宮）';
+    return `<li class="evli" style="padding:4px 0"><div class="evmain"><b>${n}時</b> <small>${hr(i)}</small>　命宮${c.mingBranch} <b>${mains}</b> <button data-tpick="${i}" style="margin-left:4px">選這個時辰</button></div></li>`;
+  }).join('');
+  return `<ul class="flist">${rows}</ul>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">挑一個時辰後盤會改為非暫定、以該時辰排盤。想保留暫定午時先關閉就好。</p>`;
+}
+function openTent() { if (!cur) return; $('#tentbody').innerHTML = tentHtml(); $('#tent').showModal(); }
+$('#tent').addEventListener('click', e => {
+  if (e.target.closest('[data-tentclose]')) $('#tent').close();
+  const t = e.target.closest('[data-tpick]'); if (!t) return;
+  const i = +t.dataset.tpick;
+  const p = { ...cur, h: i * 2, min: 30, tmode: 'zhi', u: Date.now() };
+  people = people.map(x => x.id === p.id ? p : x);
+  store.set('zw-people', people); $('#tent').close(); load(p.id);
+});
 $('#sr').addEventListener('click', e => { if (e.target.closest('[data-srclose]')) $('#sr').close(); });
 $('#more').addEventListener('click', () => $('#menu').showModal());
 $('#menu').addEventListener('close', () => {
