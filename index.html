@@ -10681,7 +10681,7 @@ function monthLineHtml(F) {
     ${dots}${labels}
   </svg>`;
   const rows = F.map((f, i) => {
-    const txt = [...monTags(f), f.good.length && `化${luKe(f)}`].filter(Boolean).join('、');
+    const txt = [...monTags(f), f.good.length && luKe(f)].filter(Boolean).join('、');
     return `<div style="display:flex;gap:6px;align-items:baseline;font-size:12px"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${DOT(f)}"></span><b style="min-width:2.4em">${MONTHS[i]}月</b><span>${txt || '<span class="muted">—</span>'}</span></div>`;
   }).join('');
   return `<details class="evdet" open><summary>每月起伏線圖</summary>
