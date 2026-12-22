@@ -9069,10 +9069,12 @@ function xiaoxian(chart, lunarYear) {
 
 const yearGZ = y => ({ stem: S[md(y - 4, 10)], branch: B[md(y - 4, 12)] });
 
-// 斗君＝流年地支起正月，逆數到生月，再順數到生時；流月順行。
+// 斗君（昆鴻 2026-12-22 改訂）：取本命盤寅位的宮名當斗君（例如命宮未的盤、本命寅位是疾厄，斗君就是疾厄）；
+// 流月正月落在流年盤裡同名宮的地支，再順數十二月。不走傳統「流年起正月、逆到生月、順到生時」。
 function liuyueBranch(chart, yearBranch, month) {
-  const dj = md(bi(yearBranch) - (chart.lunar.month - 1) + bi(chart.lunar.hourBranch), 12);
-  return B[md(dj + month - 1, 12)];
+  const douName = namesFrom(chart.mingBranch)['寅'];
+  const douB = Object.entries(namesFrom(yearBranch)).find(([, n]) => n === douName)[0];
+  return B[md(bi(douB) + month - 1, 12)];
 }
 const doujun = (chart, yearBranch) => liuyueBranch(chart, yearBranch, 1);
 
@@ -9590,6 +9592,41 @@ function yearGood(chart, year, opts = {}) {
   const luck = [nSJ(at(ctx.chart.mingBranch, '福德'), ['本']), ctx.dx ? nSJ(at(ctx.dx.branch, '福德'), ['本', '大']) : null, nSJ(yAt('福德'), ['本', '大', '年'])];
   good.sort((a, b) => a[3] - b[3]); // 較可靠的排前面
   return { ji: nat[yh.忌], lu: nat[yh.祿], jiTopic: TOPIC[nat[yh.忌]], luSay: LU_SAY[nat[yh.祿]], good, luck };
+}
+// 年度定調（昆鴻 2026-12-22 定，候選 B 閾值；依據 docs/流年建議-閾值分佈-2026-12-22.md 的 150 樣本 probe）
+// 順序：先判轉折（進／換大限）→ 再判收穫（好事多且壓力低）→ 再判謹慎（壓力高）→ 其餘守成。
+// 流年命宮三方四正煞忌：本命羊陀火鈴＋本命化忌＋流年化忌落在命／遷／財／官四宮的加總。
+function yearTone(chart, year, shift = 0) {
+  const ctx = shiftCtx(context(chart, year, 1), shift);
+  const yg = yearGood(chart, year, { shift });
+  const mf = monthFocus(chart, year, shift);
+  const red = mf.filter(m => m.level === 2).length;
+  const good = yg.good.length;
+  const yMing = ctx.ys.branch;
+  const triad = [yMing, L.opposite(yMing), at(yMing, '財帛'), at(yMing, '官祿')];
+  const SHA = new Set(['擎羊', '陀羅', '火星', '鈴星']);
+  let triadSJ = 0;
+  for (const b of triad) {
+    const stars = chart.palaces[bi(b)].stars;
+    triadSJ += stars.filter(s => SHA.has(s.name)).length;
+    triadSJ += stars.filter(s => s.sihua === '忌').length;
+  }
+  const jiB = L.starBranch(chart, SIHUA_TABLE[ctx.ys.stem].忌);
+  if (triad.includes(jiB)) triadSJ += 1;
+  const by = L.birthSolar(chart).getFullYear();
+  const age = year - by + 1;
+  const dxNow = L.daxianAt(chart, age), dxPrev = L.daxianAt(chart, age - 1), dxNext = L.daxianAt(chart, age + 1);
+  // 「進／換大限」＝今年落在大限 dxNow，且去年不在（童限）或在別一段；或今年在這段的最後一年。
+  const dxEvent = dxNow && (!dxPrev || dxNow.k !== dxPrev.k) ? 'enter'
+    : dxNow && dxNext && dxNow.k !== dxNext.k ? 'leave' : 'none';
+  let tone;
+  if (dxEvent !== 'none') tone = '轉折';
+  else if (good >= 4 && red < 2 && triadSJ < 5) tone = '收穫';
+  else if (red >= 2 || triadSJ >= 5) tone = '謹慎';
+  else tone = '守成';
+  // 候選 A（昆鴻 2026-12-22 定）：積極＝好事≥3 且紅月=0；降低投入＝好事≤1 且紅月≥2；其餘守成。
+  const stance = good >= 3 && red === 0 ? '積極' : good <= 1 && red >= 2 ? '降低投入' : '守成';
+  return { tone, stance, good, red, triadSJ, dxEvent };
 }
 // 運氣三盤白話（大耕「財福線」運氣段）；[本命, 大限, 流年] 煞忌數，大限 null＝童限
 function luckTxt([a, b, c]) {
@@ -10589,7 +10626,7 @@ function noteCond(chart, year, type, shift = 0) {
   return { type, name: N.name || type, good: ['結婚', '懷孕生子', '賺錢', '升遷', '搬家買房'].includes(type), lv, bad: bad ?? f(N.main.flatMap(yl), SJ5).length, say: lv ? say2(lv) : '', cond: C, n: C.length, ok: C.filter(q => q.ok).length, also, note, see };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, kongjiePos, kongjieNote, GE_JU_SRC, yearGood, luckTxt, MONEY, moneyWay, lingxingPianCai, WORK, workWay, THEME_PALS, themeFourLayers, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, kongjiePos, kongjieNote, GE_JU_SRC, yearGood, yearTone, luckTxt, MONEY, moneyWay, lingxingPianCai, WORK, workWay, THEME_PALS, themeFourLayers, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10816,8 +10853,9 @@ function renderFocus() {
     const bad = Object.entries(sj).filter(([, v]) => v).map(([k, v]) => SJN[k] + (v > 1 ? `×${v}` : '')).join('、');
     return `引動${pal}（對宮${opp}）${n > 1 ? '　最有感' : ''}：${bad ? `流年這條線有${bad}` : '流年這條線乾淨，有感但不嚴重'}`; })].filter(Boolean);
   const ling = SC.lingxingPianCai(chart, y, shift);
+  const yt = SC.yearTone(chart, y, shift);
   const YT = SC.monthTitle(chart, y, 0, shift);
-  el.innerHTML = `${head}${titleHtml(YT, '流年')}${condHtml(y, shift, luck)}${chg ? `<div class="say"><b>${chg}</b></div>` : ''}${ling ? `<div class="say"><b>大悅老師：鈴星偏財</b><br>${ling.text}</div>` : ''}${decadeHtml(dx, shift)}
+  el.innerHTML = `${head}${titleHtml(YT, '流年')}<div class="say"><b>年度定調：${yt.tone}　/　衝守：${yt.stance}</b><br>（好事${yt.good}／紅月${yt.red}／三方煞忌${yt.triadSJ}${yt.dxEvent !== 'none' ? '／' + (yt.dxEvent === 'enter' ? '進新大限' : '換大限') : ''}；提醒而已，不是斷定）</div>${condHtml(y, shift, luck)}${chg ? `<div class="say"><b>${chg}</b></div>` : ''}${ling ? `<div class="say"><b>大悅老師：鈴星偏財</b><br>${ling.text}</div>` : ''}${decadeHtml(dx, shift)}
     <div class="muted">下面四張卡照看盤順序排，用來解釋，不用來預測（回測跟隨便一年差不多）。</div>${topicCards(y, 0, shift)}
     <details class="evdet"><summary>借錢、引動宮位（沒回測）</summary>${ul(oth)}</details>`;
   focusText = `${who}　大限 ${dx.from}–${dx.to} 歲\n要留意的事（提醒，不是一定會發生）：${luck ? `\n・運氣：${luck}` : ''}${condGrp(y, shift).filter(g => g[1][0].lv).map(([g, rs]) => `\n${g}：${bl(rs.map(r => `${r.name}：${r.say}`))}`).join('')}${chg ? `\n${chg}` : ''}\n四張卡（用來解釋，不用來預測）：${topicTxt(y, 0, shift)}${YT.rows.length ? `\n${YT.head}：${bl(YT.rows.map(r => `流年${r.line}線有${r.kinds.join('、')}引動（${r.list.join('、')}）`))}` : ''}\n本命：${bl(natL)}\n※ 排盤程式依筆記規則機械判讀，寫給人看前請人工看盤、先問現況。`;
