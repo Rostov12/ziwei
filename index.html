@@ -9616,6 +9616,33 @@ function moneyWay(chart, shift = 0) {
   return { stars: ms.join(''), borrow, text: ms.map(n => MONEY[n]).filter(Boolean).join('；') + '。' + rich + plus };
 }
 
+// 大悅老師〈鈴星〉[08:45]＋〈換個角度看鈴星〉[04:19–05:51]：鈴星偏財四條件。
+// 條件：運限命宮或財帛有鈴星＋旺盛主星同宮（紫府武殺破貪，或旺位太陽）＋該宮化祿（任一層）；運限層觸發（大限或流年）。
+// 旺盛主星名單的來源與未定處，見 docs/鈴星偏財格局-提案-2026-12-22.md。
+const LING_WANG_MAINS = ['紫微', '天府', '武曲', '七殺', '破軍', '貪狼'];
+function lingxingPianCai(chart, year, shift = 0) {
+  if (!year) return null;
+  const ctx = shiftCtx(context(chart, year, 1), shift);
+  const mingB = ctx.chart.mingBranch;
+  const cands = [{ pal: '命宮', b: mingB }, { pal: '財帛', b: at(mingB, '財帛') }];
+  for (const { pal, b } of cands) {
+    const stars = chart.palaces[bi(b)].stars;
+    if (!stars.some(s => s.name === '鈴星')) continue;
+    const mains = stars.filter(s => s.type === 'main').map(s => s.name);
+    if (!mains.length) continue;
+    const wang = mains.some(n => LING_WANG_MAINS.includes(n)) || (mains.includes('太陽') && SUN_WANG.includes(b));
+    if (!wang) continue;
+    const luLays = [...new Set(ctx.marks.filter(x => x.b === b && x.k === '祿').map(x => x.lay))];
+    const hasDa = luLays.includes('大'), hasYear = luLays.includes('年');
+    if (!hasDa && !hasYear) continue;
+    const say = hasDa ? '大限' : '流年';
+    const warn = hasYear && !hasDa ? '；但這條只在流年出現，流年講外在環境，當真正自己的力量要小心' : '';
+    return { pal, lay: hasDa ? '大' : '年', stars: mains.concat('鈴星').join('、'),
+      text: `大悅老師：${pal}（${mains.join('、')}＋鈴星）遇到${say}化祿，可當作小偏財看，走專業技能或論件計酬較能接住${warn}。` };
+  }
+  return null;
+}
+
 // 工作態度（大耕進階06＋〈星曜對應工作類型〉：官祿宮看工作內容與態度，不是行業；本命＝想要的，大限＝實際行動，取最大公約數）
 const WORK = { 紫微: '工作要說得出口、有面子', 天府: '要拿得到對應的報酬，也要能掌控工作內容', 天機: '工作要有變化、有挑戰、要動腦',
   天梁: '工作要對社會有幫助、能一直學東西（醫療、宗教、心理都算）', 天同: '工作要輕鬆有趣、能跟人接觸，但不能太累太複雜',
@@ -9812,7 +9839,7 @@ const STAR_PAL_NOTE = {
     官祿: '工作上可能因猶豫而判斷失誤，選錯方向仍不易放下；有興趣、能專精且需反覆磨練的技術工作較能發揮。',
     田宅: '想有家、在乎家人的念頭可能長期牽繫自己，也容易為家花錢；很在乎卻不知如何相處時，須留意彼此拖累。',
     福德: '容易想東想西、鑽牛角尖，壓力未必被外人看見；可用有興趣的事轉化這股力道，並在專業技術上持續鑽研。',
-    父母: '可能覺得父親猶豫，彼此關係長期糾纏；雙方在意對方，也可能互相拖累，需用心經營，不代表感情一定不好。',
+    父母: '可能覺得父親猶豫，彼此關係長期糾纏；雙方在意對方，也可能互相拖累，孝順可能正是難以擺脫糾結的原因；需用心經營，不代表感情一定不好。',
   },
   火星: {
     命宮: '想法與動作快，熱情卻也急躁，情緒來得快、散得快；說話做事較直接，需留意耐心，也重視面子與尊重。',
@@ -10562,7 +10589,7 @@ function noteCond(chart, year, type, shift = 0) {
   return { type, name: N.name || type, good: ['結婚', '懷孕生子', '賺錢', '升遷', '搬家買房'].includes(type), lv, bad: bad ?? f(N.main.flatMap(yl), SJ5).length, say: lv ? say2(lv) : '', cond: C, n: C.length, ok: C.filter(q => q.ok).length, also, note, see };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, kongjiePos, kongjieNote, GE_JU_SRC, yearGood, luckTxt, MONEY, moneyWay, WORK, workWay, THEME_PALS, themeFourLayers, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, kongjiePos, kongjieNote, GE_JU_SRC, yearGood, luckTxt, MONEY, moneyWay, lingxingPianCai, WORK, workWay, THEME_PALS, themeFourLayers, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10788,8 +10815,9 @@ function renderFocus() {
   const oth = [`借錢：${LN[0]}`, LN[1], ...SC.yinDong(chart, y, { shift }).map(({ pal, opp, n, sj }) => { // 引動宮位（昆鴻 11/28）
     const bad = Object.entries(sj).filter(([, v]) => v).map(([k, v]) => SJN[k] + (v > 1 ? `×${v}` : '')).join('、');
     return `引動${pal}（對宮${opp}）${n > 1 ? '　最有感' : ''}：${bad ? `流年這條線有${bad}` : '流年這條線乾淨，有感但不嚴重'}`; })].filter(Boolean);
+  const ling = SC.lingxingPianCai(chart, y, shift);
   const YT = SC.monthTitle(chart, y, 0, shift);
-  el.innerHTML = `${head}${titleHtml(YT, '流年')}${condHtml(y, shift, luck)}${chg ? `<div class="say"><b>${chg}</b></div>` : ''}${decadeHtml(dx, shift)}
+  el.innerHTML = `${head}${titleHtml(YT, '流年')}${condHtml(y, shift, luck)}${chg ? `<div class="say"><b>${chg}</b></div>` : ''}${ling ? `<div class="say"><b>大悅老師：鈴星偏財</b><br>${ling.text}</div>` : ''}${decadeHtml(dx, shift)}
     <div class="muted">下面四張卡照看盤順序排，用來解釋，不用來預測（回測跟隨便一年差不多）。</div>${topicCards(y, 0, shift)}
     <details class="evdet"><summary>借錢、引動宮位（沒回測）</summary>${ul(oth)}</details>`;
   focusText = `${who}　大限 ${dx.from}–${dx.to} 歲\n要留意的事（提醒，不是一定會發生）：${luck ? `\n・運氣：${luck}` : ''}${condGrp(y, shift).filter(g => g[1][0].lv).map(([g, rs]) => `\n${g}：${bl(rs.map(r => `${r.name}：${r.say}`))}`).join('')}${chg ? `\n${chg}` : ''}\n四張卡（用來解釋，不用來預測）：${topicTxt(y, 0, shift)}${YT.rows.length ? `\n${YT.head}：${bl(YT.rows.map(r => `流年${r.line}線有${r.kinds.join('、')}引動（${r.list.join('、')}）`))}` : ''}\n本命：${bl(natL)}\n※ 排盤程式依筆記規則機械判讀，寫給人看前請人工看盤、先問現況。`;
