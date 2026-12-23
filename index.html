@@ -9628,6 +9628,17 @@ function yearTone(chart, year, shift = 0) {
   const stance = good >= 3 && red === 0 ? '積極' : good <= 1 && red >= 2 ? '降低投入' : '守成';
   return { tone, stance, good, red, triadSJ, dxEvent };
 }
+// 客人版流年摘要（昆鴻 2026-12-23 P1）：機遇／挑戰直接取 yearGood，好月＝有化祿／化科進命遷的月，謹慎月＝level=2（跡象多）。
+// 150 盤 probe：lu/ji/luSay/jiTopic/goodMonths 皆有值；redMonths 空的占 38%，呼叫端自行退場。
+function yearBrief(chart, year, shift = 0) {
+  const yg = yearGood(chart, year, { shift });
+  const mf = monthFocus(chart, year, shift);
+  return {
+    lu: yg.lu, luSay: yg.luSay, ji: yg.ji, jiTopic: yg.jiTopic,
+    goodMonths: mf.filter(m => m.good.length).map(m => m.m),
+    redMonths: mf.filter(m => m.level === 2).map(m => m.m),
+  };
+}
 // 運氣三盤白話（大耕「財福線」運氣段）；[本命, 大限, 流年] 煞忌數，大限 null＝童限
 function luckTxt([a, b, c]) {
   if (b == null) return '';
@@ -10626,7 +10637,7 @@ function noteCond(chart, year, type, shift = 0) {
   return { type, name: N.name || type, good: ['結婚', '懷孕生子', '賺錢', '升遷', '搬家買房'].includes(type), lv, bad: bad ?? f(N.main.flatMap(yl), SJ5).length, say: lv ? say2(lv) : '', cond: C, n: C.length, ok: C.filter(q => q.ok).length, also, note, see };
 }
 
-return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, kongjiePos, kongjieNote, GE_JU_SRC, yearGood, yearTone, luckTxt, MONEY, moneyWay, lingxingPianCai, WORK, workWay, THEME_PALS, themeFourLayers, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
+return { context, THEME_NAMES, scanMonth, scanYear, shiftCtx, yinDong, layerSigns, chartTags, kongjiePos, kongjieNote, GE_JU_SRC, yearGood, yearTone, yearBrief, luckTxt, MONEY, moneyWay, lingxingPianCai, WORK, workWay, THEME_PALS, themeFourLayers, studyTxt, loanTxt, amheOf, GOOD_EV, goodHit, taisui, SENT_UP, SENT_DN, AUX_ASP, STAR_PAL_NOTE, STAR_PAIR_NOTE, KIND_SAY, KIND_NAME, MARK_KINDS, dieSentence, STAR_REF, starTopics, EV_TYPES, LINES, dxPre, EV_GOOD, evMonths, flowWife, flowMingSha, flowLine, DX_RULE, yrSig, yrFlag, ganFly, hourScore, palHit, dayPick, chongs, monthLuPal, hpDaxianFly, hpStarMatch, monthSigns, monthMarks, monthFocus, monthLines, monthTitle, keyPoints, yearBackdrop, NOTE_EV, noteCond };
 })();
 
 const $ = s => document.querySelector(s);
@@ -10841,11 +10852,14 @@ function renderFocus() {
   const ul = a => `<ul>${a.map(t => `<li>${t}</li>`).join('')}</ul>`, bl = a => a.map(t => `\n・${t}`).join('');
   const who = `【${cur.name}】${y} ${g.stem}${g.branch}${shift ? `　以${sel.tjLabel}立太極` : ''}`, natL = natLists(shift, dx);
   const head = `<h3><button class="fcopy" data-fcopy>複製文字</button><button class="fcopy" data-flite>${lite ? '完整版' : '客人版'}</button>${y} ${g.stem}${g.branch}${lite ? ' 提醒' : ''}${shift ? `<small>　以${sel.tjLabel}立太極（看那個人）</small>` : ''}</h3>`;
+  const yb = SC.yearBrief(chart, y, shift);
+  const briefHtml = `<details class="evdet" open><summary>機遇／挑戰、重點月</summary><div>機遇在<b>${yb.lu}</b>宮：${yb.luSay}</div><div>挑戰在<b>${yb.ji}</b>宮：${yb.jiTopic}</div><div>好月：<b>${yb.goodMonths.join('、')}</b> 月</div>${yb.redMonths.length ? `<div>謹慎月（跡象多）：<b>${yb.redMonths.join('、')}</b> 月</div>` : ''}</details>`;
+  const briefText = `\n機遇在 ${yb.lu} 宮：${yb.luSay}\n挑戰在 ${yb.ji} 宮：${yb.jiTopic}\n好月：${yb.goodMonths.join('、')} 月${yb.redMonths.length ? `\n謹慎月（跡象多）：${yb.redMonths.join('、')} 月` : ''}`;
   if (lite) {
     const nat = natL.filter(t => age < 26 || !t.startsWith('讀書')).map(t => t.replace(/（[^）]*）/g, '').replace('這個大限', '這十年').replace('先照大限做', '先照這十年的想法做'));
     const one = chg && chg.replaceAll('大限', '十年大運');
-    el.innerHTML = `${head}<div class="key">${one ? `<div class="kh">這一年</div>${ul([one])}` : ''}<div class="kh">個性與工作</div>${ul(nat)}</div>`;
-    focusText = `${who}${one ? `\n這一年：${bl([one])}` : ''}\n個性與工作：${bl(nat)}`;
+    el.innerHTML = `${head}${briefHtml}<div class="key">${one ? `<div class="kh">這一年</div>${ul([one])}` : ''}<div class="kh">個性與工作</div>${ul(nat)}</div>`;
+    focusText = `${who}${briefText}${one ? `\n這一年：${bl([one])}` : ''}\n個性與工作：${bl(nat)}`;
     return;
   }
   const SJN = { 羊: '擎羊', 陀: '陀羅', 火鈴: '火鈴', 忌: '化忌' }, LN = SC.loanTxt(chart, y, shift), luck = SC.luckTxt(SC.yearGood(chart, y, { shift }).luck);
@@ -10855,10 +10869,10 @@ function renderFocus() {
   const ling = SC.lingxingPianCai(chart, y, shift);
   const yt = SC.yearTone(chart, y, shift);
   const YT = SC.monthTitle(chart, y, 0, shift);
-  el.innerHTML = `${head}${titleHtml(YT, '流年')}<div class="say"><b>年度定調：${yt.tone}　/　衝守：${yt.stance}</b><br>（好事${yt.good}／紅月${yt.red}／三方煞忌${yt.triadSJ}${yt.dxEvent !== 'none' ? '／' + (yt.dxEvent === 'enter' ? '進新大限' : '換大限') : ''}；提醒而已，不是斷定）</div>${condHtml(y, shift, luck)}${chg ? `<div class="say"><b>${chg}</b></div>` : ''}${ling ? `<div class="say"><b>大悅老師：鈴星偏財</b><br>${ling.text}</div>` : ''}${decadeHtml(dx, shift)}
+  el.innerHTML = `${head}${titleHtml(YT, '流年')}<div class="say"><b>年度定調：${yt.tone}　/　衝守：${yt.stance}</b><br>（好事${yt.good}／紅月${yt.red}／三方煞忌${yt.triadSJ}${yt.dxEvent !== 'none' ? '／' + (yt.dxEvent === 'enter' ? '進新大限' : '換大限') : ''}；提醒而已，不是斷定）</div>${briefHtml}${condHtml(y, shift, luck)}${chg ? `<div class="say"><b>${chg}</b></div>` : ''}${ling ? `<div class="say"><b>大悅老師：鈴星偏財</b><br>${ling.text}</div>` : ''}${decadeHtml(dx, shift)}
     <div class="muted">下面四張卡照看盤順序排，用來解釋，不用來預測（回測跟隨便一年差不多）。</div>${topicCards(y, 0, shift)}
     <details class="evdet"><summary>借錢、引動宮位（沒回測）</summary>${ul(oth)}</details>`;
-  focusText = `${who}　大限 ${dx.from}–${dx.to} 歲\n要留意的事（提醒，不是一定會發生）：${luck ? `\n・運氣：${luck}` : ''}${condGrp(y, shift).filter(g => g[1][0].lv).map(([g, rs]) => `\n${g}：${bl(rs.map(r => `${r.name}：${r.say}`))}`).join('')}${chg ? `\n${chg}` : ''}\n四張卡（用來解釋，不用來預測）：${topicTxt(y, 0, shift)}${YT.rows.length ? `\n${YT.head}：${bl(YT.rows.map(r => `流年${r.line}線有${r.kinds.join('、')}引動（${r.list.join('、')}）`))}` : ''}\n本命：${bl(natL)}\n※ 排盤程式依筆記規則機械判讀，寫給人看前請人工看盤、先問現況。`;
+  focusText = `${who}　大限 ${dx.from}–${dx.to} 歲${briefText}\n要留意的事（提醒，不是一定會發生）：${luck ? `\n・運氣：${luck}` : ''}${condGrp(y, shift).filter(g => g[1][0].lv).map(([g, rs]) => `\n${g}：${bl(rs.map(r => `${r.name}：${r.say}`))}`).join('')}${chg ? `\n${chg}` : ''}\n四張卡（用來解釋，不用來預測）：${topicTxt(y, 0, shift)}${YT.rows.length ? `\n${YT.head}：${bl(YT.rows.map(r => `流年${r.line}線有${r.kinds.join('、')}引動（${r.list.join('、')}）`))}` : ''}\n本命：${bl(natL)}\n※ 排盤程式依筆記規則機械判讀，寫給人看前請人工看盤、先問現況。`;
 }
 const tjShift = () => sel.taiji ? sel.tjShift || 0 : 0;
 // 這個人那年已婚沒、太太的盤（年、月訊號共用）。已婚：記過結婚的，從結婚隔年起算；沒記的只從今年起算（不回頭改過去的年份）。立太極看別人時不套用
